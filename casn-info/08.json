@@ -1,0 +1,291 @@
+{
+  "kode": "08",
+  "sumber_pdf": "08 - BGN - CPNS 2026.pdf",
+  "instansi": "Badan Gizi Nasional",
+  "instansi_pdf": "Badan Gizi Nasional",
+  "nomor_pengumuman": "001/PANSELNAS.BGN/XI/2026",
+  "tanggal_pengumuman": "27 November 2026",
+  "alokasi_total": 1618,
+  "jabatan_relevan": [
+    {
+      "nama": "Penelaah Teknis Kebijakan",
+      "alokasi_umum": null,
+      "alokasi_total": null,
+      "penghasilan": null,
+      "tugas": null,
+      "syarat_khusus": [
+        "S-1 Ilmu Komputer hanya diterima pada 76 rincian unit penempatan (masing-masing alokasi 1), seluruhnya di KPPG Kelas I (Bidang Layanan Pemenuhan Gizi atau Bidang Pemantauan dan Pelaporan Pelayanan Pemenuhan Gizi)",
+        "Rincian unit lain tidak mencantumkan S-1 Ilmu Komputer (sebagian hanya menerima S-1 Teknik Informatika, Teknologi Informasi, atau Sistem Informasi)"
+      ],
+      "materi_skb": [],
+      "halaman": [
+        4,
+        5,
+        27,
+        166
+      ]
+    },
+    {
+      "nama": "Pranata Komputer Ahli Pertama",
+      "alokasi_umum": 26,
+      "alokasi_total": 26,
+      "penghasilan": null,
+      "tugas": null,
+      "syarat_khusus": [
+        "Unit penempatan: Sekretariat Utama – Biro Manajemen Kinerja (4), Sekretariat Utama – Biro Sumber Daya Manusia dan Organisasi (4), Pusat Data dan Sistem Informasi (18)"
+      ],
+      "materi_skb": [],
+      "halaman": [
+        6,
+        166
+      ]
+    },
+    {
+      "nama": "Sandiman Ahli Pertama",
+      "alokasi_umum": 1,
+      "alokasi_total": 1,
+      "penghasilan": null,
+      "tugas": null,
+      "syarat_khusus": [
+        "Unit penempatan: Pusat Data dan Sistem Informasi"
+      ],
+      "materi_skb": [],
+      "halaman": [
+        7,
+        167
+      ]
+    },
+    {
+      "nama": "Manggala Informatika Ahli Pertama",
+      "alokasi_umum": 3,
+      "alokasi_total": 3,
+      "penghasilan": null,
+      "tugas": null,
+      "syarat_khusus": [
+        "Unit penempatan: Pusat Data dan Sistem Informasi"
+      ],
+      "materi_skb": [],
+      "halaman": [
+        4,
+        26
+      ]
+    }
+  ],
+  "syarat_umum": {
+    "usia": "18–35 tahun 0 bulan 0 hari pada saat menyelesaikan pendaftaran daring di sscasn.bkn.go.id, berdasarkan tanggal lahir pada ijazah",
+    "ipk_min": "3,00 (skala 4,00)",
+    "akreditasi": "Perguruan tinggi dan program studi terakreditasi paling rendah B/Baik Sekali pada BAN-PT dan/atau LAM pada saat kelulusan (tanggal kelulusan pada ijazah)",
+    "daftar": [
+      "Warga Negara Indonesia yang bertakwa kepada Tuhan Yang Maha Esa, setia dan taat kepada Pancasila, UUD 1945, dan NKRI",
+      "Tidak pernah dipidana penjara 2 tahun atau lebih berdasarkan putusan berkekuatan hukum tetap (dibuktikan dengan SKCK saat dinyatakan lulus pengumuman akhir)",
+      "Tidak pernah diberhentikan dengan hormat tidak atas permintaan sendiri atau tidak dengan hormat sebagai PNS, PPPK, prajurit TNI, atau anggota Polri, atau diberhentikan tidak dengan hormat sebagai pegawai swasta",
+      "Tidak berkedudukan sebagai calon PNS, PNS, prajurit TNI, atau anggota Polri",
+      "Tidak menjadi anggota atau pengurus partai politik atau terlibat politik praktis",
+      "Memiliki ijazah S-1 atau D-IV sesuai kualifikasi pendidikan jabatan dan formasi yang dilamar, telah dimiliki saat mendaftar (surat keterangan lulus atau ijazah sementara tidak berlaku)",
+      "Lulusan luar negeri wajib memiliki dokumen penyetaraan kualifikasi pendidikan",
+      "Sehat jasmani dan rohani sesuai persyaratan jabatan",
+      "Tidak sedang mengikuti seleksi pengadaan ASN lainnya",
+      "Tidak berstatus peserta lulus seleksi CPNS yang sedang dalam proses pengusulan NIP",
+      "Memenuhi persyaratan lain sesuai kebutuhan jabatan yang ditetapkan Pejabat Pembina Kepegawaian",
+      "Bersedia ditempatkan di seluruh wilayah NKRI atau negara lain yang ditentukan instansi, termasuk seluruh satuan kerja/unit di lingkungan Badan Gizi Nasional",
+      "Seluruh dokumen dan data yang diberikan benar dan bukan palsu",
+      "Tidak terlibat dalam organisasi kemasyarakatan yang dinyatakan terlarang oleh pemerintah",
+      "Bersedia mengabdi di Badan Gizi Nasional pada unit penempatan formasi yang dilamar dan tidak mengajukan pindah antarsatuan kerja maupun pindah instansi dengan alasan pribadi paling singkat 5 tahun sejak diangkat sebagai CPNS",
+      "Hanya melamar pada 1 instansi dan 1 jenis formasi jabatan"
+    ]
+  },
+  "dokumen": [
+    {
+      "nama": "Surat Pernyataan Diri (memuat surat lamaran)",
+      "ketentuan": "Dihasilkan SSCASN; ditandatangani dengan pena bertinta hitam; meterai elektronik atau meterai tempel Rp10.000."
+    },
+    {
+      "nama": "Surat pernyataan kesediaan penempatan",
+      "ketentuan": "Diketik dengan komputer, ditandatangani, meterai elektronik atau meterai tempel Rp10.000; format tersedia di laman resmi Badan Gizi Nasional."
+    },
+    {
+      "nama": "Transkrip nilai asli",
+      "ketentuan": "Bukan draf, konsep, sementara, atau legalisir; menampilkan seluruh halaman sesuai kualifikasi pendidikan yang dipersyaratkan."
+    },
+    {
+      "nama": "KTP atau surat keterangan perekaman kependudukan",
+      "ketentuan": "Apabila diperlukan untuk verifikasi alternatif."
+    },
+    {
+      "nama": "Bukti akreditasi perguruan tinggi dan program studi dari BAN-PT/LAM saat kelulusan",
+      "ketentuan": "Apabila tidak dapat diverifikasi otomatis oleh SSCASN."
+    }
+  ],
+  "ketentuan_unggah": "Format PDF, hasil pindai berkas asli berwarna (bukan hitam putih dan bukan fotokopi), dapat dibuka, terbaca, dan jelas. Meterai bekas, hasil unduh, atau hasil edit gambar menyebabkan dokumen TMS. Kekurangan dokumen atau kesalahan data dapat menyebabkan gugur. Ijazah, pasfoto, surat keterangan sehat jasmani, surat keterangan rohani, surat keterangan bebas NAPZA, dan SKCK diunggah saat pengisian DRH.",
+  "jadwal": [
+    {
+      "kegiatan": "Pengumuman seleksi",
+      "waktu": "25 November – 9 Desember 2026"
+    },
+    {
+      "kegiatan": "Pendaftaran",
+      "waktu": "27 November – 21 Desember 2026"
+    },
+    {
+      "kegiatan": "Seleksi administrasi",
+      "waktu": "27 November 2026 – 4 Januari 2027"
+    },
+    {
+      "kegiatan": "Pengumuman hasil seleksi administrasi",
+      "waktu": "5–8 Januari 2027"
+    },
+    {
+      "kegiatan": "Masa sanggah",
+      "waktu": "9–11 Januari 2027"
+    },
+    {
+      "kegiatan": "Jawab sanggah",
+      "waktu": "9–13 Januari 2027"
+    },
+    {
+      "kegiatan": "Pengumuman pascasanggah",
+      "waktu": "14–16 Januari 2027"
+    },
+    {
+      "kegiatan": "Pemetaan lokasi SKD",
+      "waktu": "17–22 Januari 2027"
+    },
+    {
+      "kegiatan": "Penjadwalan SKD",
+      "waktu": "23–26 Januari 2027"
+    },
+    {
+      "kegiatan": "Pengumuman peserta, waktu, dan tempat SKD",
+      "waktu": "27 Januari – 1 Februari 2027"
+    },
+    {
+      "kegiatan": "Pelaksanaan SKD",
+      "waktu": "2–21 Februari 2027"
+    },
+    {
+      "kegiatan": "Pengolahan nilai SKD",
+      "waktu": "17–28 Februari 2027"
+    },
+    {
+      "kegiatan": "Pengumuman hasil SKD",
+      "waktu": "1–7 Maret 2027"
+    },
+    {
+      "kegiatan": "Pemetaan titik lokasi SKB CAT",
+      "waktu": "16–17 Maret 2027"
+    },
+    {
+      "kegiatan": "Pemilihan titik lokasi SKB CAT oleh peserta",
+      "waktu": "18–20 Maret 2027"
+    },
+    {
+      "kegiatan": "Penjadwalan SKB CAT",
+      "waktu": "21–23 Maret 2027"
+    },
+    {
+      "kegiatan": "Pengumuman peserta, waktu, dan tempat SKB CAT",
+      "waktu": "24–29 Maret 2027"
+    },
+    {
+      "kegiatan": "Pelaksanaan SKB",
+      "waktu": "30 Maret – 6 April 2027"
+    },
+    {
+      "kegiatan": "Pelaksanaan SKB non-CAT",
+      "waktu": "3–12 April 2027"
+    },
+    {
+      "kegiatan": "Integrasi nilai SKD dan SKB",
+      "waktu": "13–17 April 2027"
+    },
+    {
+      "kegiatan": "Pengumuman hasil akhir",
+      "waktu": "15–20 April 2027"
+    },
+    {
+      "kegiatan": "Masa sanggah",
+      "waktu": "21–23 April 2027"
+    },
+    {
+      "kegiatan": "Jawab sanggah",
+      "waktu": "21–24 April 2027"
+    },
+    {
+      "kegiatan": "Pengolahan hasil sanggah",
+      "waktu": "25–28 April 2027"
+    },
+    {
+      "kegiatan": "Pengumuman pascasanggah",
+      "waktu": "29 April – 2 Mei 2027"
+    },
+    {
+      "kegiatan": "Pengisian DRH NIP",
+      "waktu": "3–17 Mei 2027"
+    },
+    {
+      "kegiatan": "Usul penetapan NIP",
+      "waktu": "8–22 Mei 2027"
+    }
+  ],
+  "jadwal_catatan": "Berpedoman pada Surat Kepala BKN Nomor 7758/B-KS.04.01/SD/K/2026 tanggal 24 November 2026; dapat berubah sewaktu-waktu. Informasi pada sscasn.bkn.go.id dan www.bgn.go.id.",
+  "tahapan": [
+    {
+      "nama": "Seleksi administrasi",
+      "metode": "Verifikasi data dan dokumen unggahan SSCASN",
+      "bobot": null,
+      "keterangan": "Bersifat menggugurkan (MS/TMS)."
+    },
+    {
+      "nama": "SKD",
+      "metode": "CAT BKN: TWK 30 soal, TIU 35 soal, TKP 45 soal (110 soal, 100 menit)",
+      "bobot": null,
+      "keterangan": "Nilai maksimal 550 (TWK 150, TIU 175, TKP 225). Ambang batas umum: TWK 65, TIU 80, TKP 166. Pelamar dapat memakai nilai SKD TA 2024 dengan syarat tertentu."
+    },
+    {
+      "nama": "SKB",
+      "metode": "CAT BKN, 90 menit; 80 soal (dominan perhitungan) atau 100 soal (tidak dominan perhitungan); benar bernilai 5, salah atau kosong 0",
+      "bobot": null,
+      "keterangan": "Peserta paling banyak 3 kali jumlah kebutuhan jabatan, berperingkat terbaik dan memenuhi ambang batas SKD."
+    }
+  ],
+  "bobot": {
+    "skd": null,
+    "skb": null,
+    "rincian_skb": [
+      {
+        "komponen": "SKB CAT BKN",
+        "bobot": null
+      }
+    ],
+    "catatan": "Bobot SKD dan SKB tidak disebut dalam pengumuman; integrasi nilai mengikuti Permen PANRB Nomor 18 Tahun 2026."
+  },
+  "kelulusan": [
+    "Kelulusan SKD berdasarkan nilai ambang batas kebutuhan umum: TWK 65, TIU 80, TKP 166.",
+    "Peserta SKB paling banyak 3 kali jumlah kebutuhan jabatan berdasarkan peringkat terbaik yang memenuhi ambang batas SKD.",
+    "Hasil akhir berdasarkan integrasi nilai SKD dan SKB, diperingkat pada tiap jenis kebutuhan, jabatan, dan unit penempatan.",
+    "Kebutuhan umum yang belum terpenuhi dapat diisi pelamar kebutuhan khusus pada jabatan, kualifikasi, dan unit yang sama yang memenuhi ambang batas umum.",
+    "Hasil akhir diumumkan Panitia Seleksi BGN setelah persetujuan Panitia Seleksi Nasional."
+  ],
+  "ketentuan_penting": [
+    "Tidak mengajukan pindah antarsatuan kerja BGN maupun pindah instansi dengan alasan pribadi paling singkat 5 tahun sejak diangkat sebagai CPNS.",
+    "Bersedia ditempatkan di seluruh wilayah NKRI atau negara lain yang ditentukan instansi.",
+    "Pendaftaran dan seluruh proses seleksi tidak dipungut biaya.",
+    "Pelamar yang tidak hadir pada tahapan seleksi dinyatakan gugur.",
+    "Transportasi dan akomodasi selama seleksi ditanggung pelamar.",
+    "Peserta lulus akhir yang mengundurkan diri setelah persetujuan NIP dikenai sanksi."
+  ],
+  "kontak": {
+    "laman": "https://www.bgn.go.id; https://sscasn.bkn.go.id",
+    "email": "cpns@bgn.go.id",
+    "telepon": "+62 888-0894-6045 (helpdesk)"
+  },
+  "catatan_ekstraksi": [
+    "Pengumuman tidak memuat penghasilan, tugas jabatan, materi SKB, maupun bobot SKD/SKB; semua diisi null.",
+    "Jadwal mencantumkan SKB non-CAT (3–12 April 2027), tetapi bagian tahapan hanya menjelaskan SKB CAT BKN.",
+    "Penelaah Teknis Kebijakan: rekap memuat 1.290 umum dan 1.329 formasi seluruh jenis kebutuhan. Lampiran hanya menyajikan alokasi total per unit, sehingga alokasi umum bagi S-1 Ilmu Komputer tidak dapat dipisahkan. S-1 Ilmu Komputer hanya ada pada 76 rincian unit KPPG Kelas I (alokasi 1 tiap unit), sebagian mungkin berupa kebutuhan khusus.",
+    "Rekap halaman 4 mencantumkan S-1 Ilmu Komputer pada Penelaah Teknis Kebijakan, tetapi sebagian besar unit penempatan di lampiran tidak memuatnya; pelamaran dilakukan per unit penempatan.",
+    "Analis Kebijakan dan Analis SDM Aparatur menerima S-1 Sistem Informasi tetapi tidak S-1 Ilmu Komputer, sehingga tidak dimasukkan.",
+    "Pranata Komputer: 4 + 4 + 18 = 26 sesuai rekap. Manggala 3 dan Sandiman 1 sesuai rekap dan lampiran."
+  ],
+  "peringatan": "Pengumuman tidak menyebut bobot SKD/SKB dan merujuk Permen PANRB 18/2026. Pengumuman 20 instansi lain menyebut 40% SKD dan 60% SKB berdasarkan aturan yang sama."
+}

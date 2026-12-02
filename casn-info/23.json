@@ -1,0 +1,113 @@
+{
+  "kode": "23",
+  "sumber_pdf": "23 - BSSN - CPNS 2026.pdf",
+  "instansi": null,
+  "instansi_pdf": "Badan Siber dan Sandi Negara",
+  "nomor_pengumuman": "PENG.102/BSSN/SU/KP.02.01/11/2026",
+  "tanggal_pengumuman": "26 November 2026",
+  "alokasi_total": 200,
+  "jabatan_relevan": [],
+  "syarat_umum": {
+    "usia": "18–35 tahun 0 bulan 0 hari pada saat menyelesaikan pendaftaran di SSCASN, berdasarkan tanggal lahir pada ijazah",
+    "ipk_min": null,
+    "akreditasi": null,
+    "daftar": [
+      "Warga Negara Indonesia yang bertakwa kepada Tuhan Yang Maha Esa, setia dan taat kepada Pancasila, UUD 1945, dan NKRI",
+      "Tidak pernah dipidana penjara 2 tahun atau lebih berdasarkan putusan berkekuatan hukum tetap (dibuktikan dengan SKCK saat dinyatakan lulus akhir)",
+      "Tidak pernah diberhentikan dengan hormat tidak atas permintaan sendiri atau tidak dengan hormat sebagai PNS/PPPK/TNI/Polri, atau diberhentikan tidak dengan hormat sebagai pegawai swasta",
+      "Tidak berkedudukan sebagai calon PNS, PNS, prajurit TNI, atau anggota Polri",
+      "Tidak menjadi anggota atau pengurus partai politik atau terlibat politik praktis",
+      "Memiliki ijazah dengan kualifikasi sesuai persyaratan jabatan yang dilamar; wajib sudah memiliki ijazah saat mendaftar (surat keterangan lulus atau ijazah sementara tidak berlaku)",
+      "Nilai rapor matematika dan bahasa Inggris (teori/pengetahuan) masing-masing minimal 80,00 dari skala 100,00 pada semester I–VI",
+      "Tidak buta warna, baik parsial maupun total",
+      "Sehat jasmani dan rohani sesuai persyaratan jabatan",
+      "Tidak mengonsumsi narkotika, psikotropika, prekursor, dan zat adiktif lainnya",
+      "Bersedia ditempatkan di seluruh unit organisasi/satuan kerja BSSN di seluruh wilayah NKRI atau negara lain yang ditentukan instansi pemerintah",
+      "Bersedia ditempatkan pada unit kerja dengan pola penugasan piket 24/7, termasuk hari libur dan hari besar",
+      "Bersedia mengabdi pada BSSN dan tidak mengajukan pindah dengan alasan pribadi paling singkat 5 tahun sejak diangkat menjadi PNS",
+      "Memenuhi seluruh persyaratan jabatan; dokumen dan data yang diunggah benar dan tidak palsu",
+      "Hanya melamar 1 jenis pengadaan ASN (CPNS/PPPK) dalam tahun anggaran 2026, pada 1 instansi dan 1 formasi jabatan"
+    ]
+  },
+  "dokumen": [
+    {"nama": "Surat lamaran", "ketentuan": "Scan berwarna; ditujukan kepada Kepala BSSN di Jakarta; diketik, ditandatangani bolpoin hitam, e-meterai Rp10.000; format diunduh dari https://s.id/FormatCPNSBSSN2026 (kode akses CPNSBSSN2026) atau https://www.bssn.go.id/cpns-bssn-2026/."},
+    {"nama": "e-KTP / Surat Keterangan Pengganti KTP / Surat Keterangan Perekaman e-KTP", "ketentuan": "Scan berwarna asli, masih berlaku."},
+    {"nama": "Surat pernyataan", "ketentuan": "Diketik, ditandatangani bolpoin hitam, e-meterai Rp10.000; format dari tautan yang sama dengan surat lamaran."},
+    {"nama": "Ijazah asli", "ketentuan": "Scan berwarna, sesuai kualifikasi pendidikan jabatan yang dilamar."},
+    {"nama": "Rapor asli", "ketentuan": "Digabung dalam satu pdf: halaman profil/biodata siswa; nilai matematika dan bahasa Inggris semester I–VI minimal 80,00; surat keterangan konversi nilai skala 0–100 yang dilegalisasi dan ditandatangani kepala sekolah (bila skala huruf); transkripsi nilai ke bahasa Indonesia (bila sekolah memakai bahasa lain)."},
+    {"nama": "Pas foto 4 x 6", "ketentuan": "Terbaru (3 bulan terakhir), latar belakang merah."},
+    {"nama": "Surat Keterangan Tidak Buta Warna", "ketentuan": null}
+  ],
+  "ketentuan_unggah": "Dokumen berupa pdf, scan berkas asli berwarna (tidak hitam putih), bukan fotokopi, dapat dibuka, terbaca, dan jelas. Dokumen tidak lengkap atau tidak sesuai persyaratan menyebabkan pelamar gugur. Swafoto (close up wajah) maksimal 200 kb, jpg/jpeg.",
+  "jadwal": [
+    {"kegiatan": "Pengumuman seleksi", "waktu": "25 November – 9 Desember 2026"},
+    {"kegiatan": "Pendaftaran", "waktu": "27 November – 21 Desember 2026"},
+    {"kegiatan": "Seleksi administrasi", "waktu": "27 November 2026 – 4 Januari 2027"},
+    {"kegiatan": "Pengumuman hasil seleksi administrasi", "waktu": "5–8 Januari 2027"},
+    {"kegiatan": "Masa sanggah", "waktu": "9–11 Januari 2027"},
+    {"kegiatan": "Jawab sanggah", "waktu": "9–13 Januari 2027"},
+    {"kegiatan": "Pengumuman pascasanggah", "waktu": "14–16 Januari 2027"},
+    {"kegiatan": "Pemetaan lokasi SKD", "waktu": "17–22 Januari 2027"},
+    {"kegiatan": "Penjadwalan SKD", "waktu": "23–26 Januari 2027"},
+    {"kegiatan": "Pengumuman peserta, waktu, dan tempat SKD", "waktu": "27 Januari – 1 Februari 2027"},
+    {"kegiatan": "Pelaksanaan SKD", "waktu": "2–21 Februari 2027"},
+    {"kegiatan": "Pengolahan nilai SKD", "waktu": "17–28 Februari 2027"},
+    {"kegiatan": "Pengumuman hasil SKD", "waktu": "1–7 Maret 2027"},
+    {"kegiatan": "Pemetaan titik lokasi SKB CAT", "waktu": "16–17 Maret 2027"},
+    {"kegiatan": "Pemilihan titik lokasi SKB CAT oleh peserta", "waktu": "18–20 Maret 2027"},
+    {"kegiatan": "Penjadwalan SKB CAT", "waktu": "21–23 Maret 2027"},
+    {"kegiatan": "Pengumuman peserta, waktu, dan tempat SKB CAT", "waktu": "24–29 Maret 2027"},
+    {"kegiatan": "Pelaksanaan SKB", "waktu": "30 Maret – 6 April 2027"},
+    {"kegiatan": "Pelaksanaan SKB non-CAT", "waktu": "3–12 April 2027"},
+    {"kegiatan": "Integrasi nilai SKD dan SKB", "waktu": "13–17 April 2027"},
+    {"kegiatan": "Pengumuman hasil akhir", "waktu": "15–20 April 2027"},
+    {"kegiatan": "Masa sanggah", "waktu": "21–23 April 2027"},
+    {"kegiatan": "Jawab sanggah", "waktu": "21–24 April 2027"},
+    {"kegiatan": "Pengolahan hasil sanggah", "waktu": "25–28 April 2027"},
+    {"kegiatan": "Pengumuman pascasanggah", "waktu": "29 April – 2 Mei 2027"},
+    {"kegiatan": "Pengisian DRH NIP", "waktu": "3–17 Mei 2027"},
+    {"kegiatan": "Usul penetapan NIP", "waktu": "8–22 Mei 2027"}
+  ],
+  "jadwal_catatan": "Tentatif sesuai ketentuan Panselnas atau BKN; perubahan diumumkan melalui media sosial resmi BSSN, https://www.bssn.go.id/cpns-bssn-2026/, dan https://sscasn.bkn.go.id.",
+  "tahapan": [
+    {"nama": "Seleksi administrasi", "metode": "Verifikasi dokumen yang diunggah di SSCASN secara daring", "bobot": null, "keterangan": "Sistem gugur; dapat disanggah."},
+    {"nama": "SKD", "metode": "CAT BKN: TWK, TIU, Tes Karakteristik Pribadi", "bobot": 40, "keterangan": "Wajib memenuhi nilai ambang batas (Kepmenpan RB 674 Tahun 2026). Nilai SKD tahun anggaran 2024 dapat digunakan sesuai ketentuan tersebut."},
+    {"nama": "SKB", "metode": "Substansi Jabatan (CAT BKN), Seleksi Potensi, Seleksi Kesehatan, Seleksi Litpers", "bobot": 60, "keterangan": "Peserta paling banyak 3 kali kebutuhan tiap jabatan, peringkat tertinggi yang memenuhi ambang batas SKD. Seleksi Potensi, Kesehatan, dan Litpers diselenggarakan di Kantor BSSN Jakarta/Depok/Bogor."}
+  ],
+  "bobot": {
+    "skd": 40,
+    "skb": 60,
+    "rincian_skb": [
+      {"komponen": "Substansi Jabatan (CAT BKN)", "bobot": 50},
+      {"komponen": "Seleksi Potensi", "bobot": 50},
+      {"komponen": "Seleksi Kesehatan", "bobot": null, "keterangan": "Sistem gugur"},
+      {"komponen": "Seleksi Penelitian Personel (Litpers), penelusuran rekam jejak", "bobot": null, "keterangan": "Sistem gugur"}
+    ],
+    "catatan": "Nilai akhir berasal dari integrasi nilai SKD (40%) dan SKB (60%) sesuai Permenpan RB 18 Tahun 2026."
+  },
+  "kelulusan": [
+    "Seleksi administrasi bersistem gugur berdasarkan kesesuaian dokumen dengan pengumuman.",
+    "Kelulusan SKD berdasarkan nilai ambang batas Kepmenpan RB 674 Tahun 2026.",
+    "Peserta SKB adalah pelamar lulus SKD dengan peringkat paling banyak 3 kali alokasi kebutuhan tiap jabatan.",
+    "Kelulusan akhir berdasarkan integrasi nilai SKD dan SKB.",
+    "Kebutuhan umum yang tidak terpenuhi dapat diisi pelamar kebutuhan khusus, dan sebaliknya, pada jabatan yang sama setelah persetujuan Panselnas."
+  ],
+  "ketentuan_penting": [
+    "Tidak mengajukan pindah dengan alasan pribadi paling singkat 5 tahun sejak diangkat menjadi PNS.",
+    "Penempatan di seluruh satuan kerja BSSN (Jakarta, Depok, Bogor, Yogyakarta, Batam) atau negara lain yang ditentukan; pola piket 24/7 termasuk hari libur.",
+    "Pelamar yang lulus lalu mengundurkan diri wajib membuat surat pernyataan bermeterai; yang sudah mendapat persetujuan NIP lalu mengundurkan diri dilarang mendaftar pada penerimaan CASN periode berikutnya.",
+    "Seluruh proses seleksi tidak dipungut biaya."
+  ],
+  "kontak": {
+    "laman": "https://www.bssn.go.id/cpns-bssn-2026/",
+    "email": "cpns@bssn.go.id",
+    "telepon": "WhatsApp (teks saja) +62 823-1627-3795",
+    "media_sosial": "@bssn_ri (X/Instagram)"
+  },
+  "catatan_ekstraksi": [
+    "Lampiran I hanya memuat satu jabatan, Pengadministrasi Perkantoran (200 formasi: 196 umum, 4 disabilitas), berkualifikasi SMA IPA/MA IPA/SMK tertentu. Tidak ada jabatan S-1 Ilmu Komputer/Informatika, Sandiman, Pranata Komputer, atau Analis Keamanan Siber pada pengumuman ini, sehingga jabatan_relevan kosong.",
+    "Syarat umum yang tercantum mengikuti formasi SMA/SMK (nilai rapor, tidak buta warna); syarat IPK dan akreditasi tidak ada.",
+    "Jadwal mencantumkan SKB non-CAT, sedangkan SKB terdiri dari CAT dan seleksi tambahan di Kantor BSSN.",
+    "Judul lampiran tertulis 'Badan Siber dan Siber Negara' (salah ketik di dokumen)."
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "kode": "04",
+  "sumber_pdf": "04 - KEMENAG - CPNS 2026.pdf",
+  "instansi": null,
+  "instansi_pdf": "Kementerian Agama Republik Indonesia",
+  "nomor_pengumuman": "1/SJ/KP.00.1/Peng/11/2026",
+  "tanggal_pengumuman": "30 November 2026",
+  "alokasi_total": 5840,
+  "jabatan_relevan": [],
+  "syarat_umum": {
+    "usia": "Paling rendah 18 tahun pada saat melamar. Batas atas yang tertulis hanya untuk S-2 (35 tahun) dan S-3 (40 tahun); batas atas S-1 tidak tercantum dalam pengumuman.",
+    "ipk_min": null,
+    "akreditasi": "Lulusan dalam negeri: ijazah dari perguruan tinggi dan/atau program studi terakreditasi BAN-PT dan/atau LAM pada saat kelulusan, dibuktikan dengan tanggal kelulusan pada ijazah. Lulusan luar negeri wajib memiliki dokumen kesetaraan pendidikan dari kementerian bidang pendidikan tinggi dan/atau bidang agama.",
+    "daftar": [
+      "Warga Negara Indonesia",
+      "Tidak pernah dipidana penjara 2 tahun atau lebih berdasarkan putusan berkekuatan hukum tetap",
+      "Tidak berkedudukan sebagai CPNS, PNS, prajurit TNI, atau anggota Polri pada saat melamar",
+      "Tidak pernah diberhentikan dengan hormat tidak atas permintaan sendiri atau tidak dengan hormat sebagai PNS, PPPK, prajurit TNI, atau anggota Polri, atau diberhentikan tidak dengan hormat sebagai pegawai swasta pada saat melamar",
+      "Tidak menjadi anggota atau pengurus partai politik atau terlibat politik praktis",
+      "Memiliki kualifikasi pendidikan sesuai persyaratan jabatan",
+      "Memiliki sertifikasi keahlian yang masih berlaku dari lembaga profesi berwenang, apabila dipersyaratkan jabatan",
+      "Sehat jasmani dan rohani sesuai persyaratan jabatan",
+      "Tidak pernah melakukan atau terlibat pelanggaran seleksi dalam 3 tahun terakhir",
+      "Tidak sedang mengikuti seleksi pengadaan ASN lain",
+      "Tidak berstatus peserta lulus seleksi CASN yang sedang dalam proses penetapan NIP",
+      "Tidak mengajukan pindah antarunit kerja atau antarinstansi dengan alasan pribadi paling singkat 5 tahun sejak diangkat sebagai CPNS",
+      "Memenuhi persyaratan lain sesuai kebutuhan jabatan yang ditetapkan Pejabat Pembina Kepegawaian",
+      "Bersedia ditempatkan di seluruh wilayah NKRI atau negara lain yang ditentukan Instansi Pemerintah",
+      "Hanya melamar pada 1 instansi dan 1 jenis formasi jabatan"
+    ]
+  },
+  "dokumen": [
+    {
+      "nama": "Surat lamaran dan pernyataan",
+      "ketentuan": "Dihasilkan dan diunduh dari https://daftar-sscasn.bkn.go.id; pindaian berwarna; tanda tangan basah atau elektronik; meterai tempel atau e-meterai Rp10.000."
+    },
+    {
+      "nama": "Transkrip nilai asli",
+      "ketentuan": "Pindaian berwarna."
+    },
+    {
+      "nama": "Surat penyetaraan ijazah (lulusan luar negeri)",
+      "ketentuan": "Pindaian berwarna surat penyetaraan ijazah asli dari kementerian bidang pendidikan tinggi dan/atau bidang agama, digabung dengan transkrip nilai."
+    },
+    {
+      "nama": "Bukti akreditasi program studi atau perguruan tinggi",
+      "ketentuan": "Tangkapan layar direktori akreditasi program studi BAN-PT (https://banpt.or.id) yang memuat status akreditasi, atau surat akreditasi perguruan tinggi dari kementerian bidang pendidikan tinggi; dapat juga dari pangkalan data pendidikan tinggi, termasuk akreditasi Lembaga Akreditasi Mandiri."
+    }
+  ],
+  "ketentuan_unggah": "Unggah di https://sscasn.bkn.go.id dengan memindai seluruh dokumen asli berwarna, format pdf/jpg, dan dipastikan dapat dibuka serta terbaca jelas. Dokumen yang tidak terbaca atau tidak dapat diverifikasi menyebabkan gugur/diskualifikasi.",
+  "jadwal": [],
+  "jadwal_catatan": "Pengumuman menyatakan jadwal pelaksanaan seleksi ada pada lampiran, tetapi PDF hanya memuat Lampiran II (rincian formasi, bertanggal 27 November 2026). Lampiran jadwal tidak ada dalam berkas.",
+  "tahapan": [
+    {"nama": "Seleksi administrasi", "metode": "Verifikasi data dan dokumen yang diunggah di SSCASN", "bobot": null, "keterangan": "Peserta tidak lulus dapat menyanggah pada masa sanggah; tidak lulus pascasanggah dinyatakan gugur."},
+    {"nama": "SKD", "metode": "CAT: TWK, TIU, TKP", "bobot": 40, "keterangan": "Kelulusan berdasarkan nilai ambang batas sesuai ketentuan yang berlaku."},
+    {"nama": "SKB", "metode": "CAT BKN; Praktik dan Sikap Kerja Berwawasan Moderasi Beragama; Wawancara Moderasi Beragama", "bobot": 60, "keterangan": "Peserta SKB paling banyak 3 kali jumlah kebutuhan berdasarkan peringkat tertinggi dari pelamar yang memenuhi nilai ambang batas SKD."}
+  ],
+  "bobot": {
+    "skd": 40,
+    "skb": 60,
+    "rincian_skb": [
+      {"komponen": "CAT BKN", "bobot": 50},
+      {"komponen": "Praktik dan Sikap Kerja Berwawasan Moderasi Beragama", "bobot": 40},
+      {"komponen": "Wawancara Moderasi Beragama", "bobot": 10}
+    ],
+    "catatan": "Bobot komponen SKB adalah persentase dari SKB (total 60%)."
+  },
+  "kelulusan": [
+    "Kelulusan administrasi berdasarkan kesesuaian data dan dokumen yang diunggah.",
+    "Kelulusan SKD berdasarkan nilai ambang batas sesuai ketentuan yang berlaku.",
+    "Peserta SKB paling banyak 3 kali jumlah kebutuhan berdasarkan peringkat tertinggi dari pelamar yang memenuhi nilai ambang batas.",
+    "Kelulusan akhir berdasarkan integrasi nilai SKD dan SKB sesuai ketentuan yang berlaku.",
+    "Kebutuhan umum/khusus yang belum terpenuhi diisi sesuai ketentuan yang berlaku.",
+    "Pelamar yang lulus akhir pascasanggah dapat mengajukan usul penetapan NIP."
+  ],
+  "ketentuan_penting": [
+    "Tidak boleh mengajukan pindah antarunit kerja atau antarinstansi dengan alasan pribadi paling singkat 5 tahun sejak diangkat sebagai CPNS.",
+    "Bersedia ditempatkan di seluruh wilayah NKRI atau negara lain yang ditentukan Instansi Pemerintah.",
+    "Pelamar hanya dapat melamar 1 instansi dan 1 jenis formasi jabatan.",
+    "Persyaratan khusus formasi UIII: diutamakan lulusan perguruan tinggi luar negeri dan wajib memiliki IELTS 7.0 / TOEFL iBT 94 / TOEFL ITP 600 / PTE Academic 65, serta mengunggah sertifikat bahasa asing asli.",
+    "Pelamar terbukti tidak memiliki komitmen kebangsaan yang kuat atau paham keagamaan yang moderat, atau memberikan data tidak sesuai, dinyatakan batal dan/atau diberhentikan sebagai CPNS/PNS.",
+    "Keputusan panitia bersifat mutlak dan tidak dapat diganggu gugat.",
+    "Seluruh proses seleksi tidak dipungut biaya."
+  ],
+  "kontak": {
+    "laman": "https://kemenag.go.id",
+    "email": null,
+    "telepon": "(021) 3811244",
+    "instagram": "@kemenag_ri, @sdmkemenag, @casnkemenag26",
+    "helpdesk": "https://helpdesk-sscasn.bkn.go.id/"
+  },
+  "catatan_ekstraksi": [
+    "Seluruh 2.319 baris formasi di Lampiran II adalah Dosen Asisten Ahli (kualifikasi S-2/Spesialis) atau Dosen Lektor (S-3/Subspesialis). Tidak ada formasi berkualifikasi S-1 maupun jabatan Pranata Komputer; jabatan_relevan dikosongkan. Baris dengan S-1 dalam teks hanya menyebut nama program studi unit penempatan.",
+    "Formasi dengan kualifikasi S-2/S-3 Ilmu Komputer, Informatika, Sistem Informasi, dan sejenisnya ada pada banyak unit (mis. UIN Antasari, UIN Sumatera Utara, IAKN Manado), tetapi tidak dapat dilamar lulusan S-1.",
+    "Baris TOTAL Lampiran II: Umum 5.711, Penyandang Disabilitas 117, Putra/Putri Papua 12 (jumlah 5.840, sesuai alokasi_total); angka 328 pada baris yang sama tidak jelas maknanya.",
+    "Batas usia S-1 tidak tertulis; pengumuman hanya menyebut 35 tahun untuk S-2 dan 40 tahun untuk S-3. IPK minimum tidak disebut.",
+    "Tanggal pengumuman 30 November 2026 (penandatanganan); Lampiran II bertanggal 27 November 2026.",
+    "Jadwal pelaksanaan seleksi dinyatakan terlampir tetapi lampirannya tidak ada dalam PDF."
+  ]
+}

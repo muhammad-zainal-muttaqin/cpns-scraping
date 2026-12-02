@@ -1,0 +1,116 @@
+{
+  "kode": "12",
+  "sumber_pdf": "12 - BPS - CPNS 2026.pdf",
+  "instansi": "Badan Pusat Statistik",
+  "instansi_pdf": "Badan Pusat Statistik",
+  "nomor_pengumuman": "B-2/02000/KP.100/2026",
+  "tanggal_pengumuman": "29 November 2026",
+  "alokasi_total": 7285,
+  "jabatan_relevan": [
+    {
+      "nama": "Pranata Komputer Ahli Pertama",
+      "alokasi_umum": 243,
+      "alokasi_total": 283,
+      "penghasilan": "Rp6.791.100 – Rp9.414.528",
+      "tugas": "Melaksanakan identifikasi kebutuhan, penyiapan rancangan, penerapan, pengujian, dan dokumentasi sistem teknologi informasi pada lingkup unit kerja; melaksanakan tata kelola dan tata laksana TI, infrastruktur TI, serta sistem informasi dan multimedia.",
+      "syarat_khusus": [],
+      "materi_skb": [],
+      "halaman": [1, 2, 5]
+    }
+  ],
+  "syarat_umum": {
+    "usia": "18–35 tahun pada saat menyelesaikan pendaftaran di SSCASN, berdasarkan tanggal lahir pada ijazah",
+    "ipk_min": "2,75 (skala 4,00)",
+    "akreditasi": "Program studi dan/atau perguruan tinggi terakreditasi BAN-PT pada saat kelulusan (tanggal lulus pada ijazah)",
+    "daftar": [
+      "Warga Negara Indonesia",
+      "Tidak pernah dipidana penjara 2 tahun atau lebih berdasarkan putusan berkekuatan hukum tetap",
+      "Tidak berkedudukan sebagai CPNS, PNS, prajurit TNI, atau anggota Polri saat melamar",
+      "Tidak pernah diberhentikan dengan hormat tidak atas permintaan sendiri atau tidak dengan hormat sebagai PNS/PPPK/TNI/Polri, atau diberhentikan tidak dengan hormat sebagai pegawai swasta",
+      "Tidak menjadi anggota atau pengurus partai politik atau terlibat politik praktis",
+      "Ijazah asli dan transkrip nilai asli dari perguruan tinggi dalam negeri (PTN/PTS)",
+      "Sehat jasmani dan rohani sesuai persyaratan jabatan",
+      "Tidak pernah melakukan atau terlibat pelanggaran seleksi dalam 3 tahun terakhir",
+      "Tidak sedang mengikuti seleksi pengadaan ASN lain",
+      "Tidak berstatus peserta lulus seleksi CASN yang sedang dalam proses penetapan NIP",
+      "Bersedia ditempatkan di BPS di seluruh wilayah NKRI",
+      "Hanya melamar pada 1 instansi dan 1 jenis jabatan dalam 1 periode tahun anggaran",
+      "Tidak memiliki ketergantungan narkotika dan obat terlarang",
+      "Berkelakuan baik",
+      "Dapat mengoperasikan komputer dan mampu bekerja dalam mobilitas tinggi"
+    ]
+  },
+  "dokumen": [
+    {
+      "nama": "Surat lamaran",
+      "ketentuan": "Dihasilkan otomatis oleh SSCASN (pdf), ditujukan kepada Kepala BPS c.q. Ketua Panitia Seleksi Pengadaan ASN BPS T.A. 2026 di Jakarta; tanda tangan basah atau elektronik; 1 meterai tempel atau elektronik."
+    },
+    {
+      "nama": "Transkrip nilai asli",
+      "ketentuan": "Pindaian berwarna, format pdf."
+    },
+    {
+      "nama": "Bukti akreditasi program studi",
+      "ketentuan": "Format pdf."
+    }
+  ],
+  "ketentuan_unggah": "Semua dokumen hasil pindai dokumen asli berwarna, format pdf, dapat dibuka dan terbaca jelas. Dokumen tidak lengkap atau tidak sesuai menyebabkan pelamar gugur.",
+  "jadwal": [
+    {"kegiatan": "Pengumuman seleksi", "waktu": "25 November – 9 Desember 2026"},
+    {"kegiatan": "Pendaftaran", "waktu": "27 November – 21 Desember 2026"},
+    {"kegiatan": "Seleksi administrasi", "waktu": "27 November 2026 – 4 Januari 2027"},
+    {"kegiatan": "Pengumuman hasil seleksi administrasi", "waktu": "5–8 Januari 2027"},
+    {"kegiatan": "Masa sanggah", "waktu": "9–11 Januari 2027"},
+    {"kegiatan": "Jawab sanggah", "waktu": "9–13 Januari 2027"},
+    {"kegiatan": "Pengumuman pascasanggah", "waktu": "14–16 Januari 2027"},
+    {"kegiatan": "Pemetaan lokasi SKD", "waktu": "17–22 Januari 2027"},
+    {"kegiatan": "Penjadwalan SKD", "waktu": "23–26 Januari 2027"},
+    {"kegiatan": "Pengumuman peserta, waktu, dan tempat SKD", "waktu": "27 Januari – 1 Februari 2027"},
+    {"kegiatan": "Pelaksanaan SKD", "waktu": "2–21 Februari 2027"},
+    {"kegiatan": "Pengolahan nilai SKD", "waktu": "17–28 Februari 2027"},
+    {"kegiatan": "Pengumuman hasil SKD", "waktu": "1–7 Maret 2027"},
+    {"kegiatan": "Pemetaan titik lokasi SKB CAT", "waktu": "16–17 Maret 2027"},
+    {"kegiatan": "Pemilihan titik lokasi SKB CAT oleh peserta", "waktu": "18–20 Maret 2027"},
+    {"kegiatan": "Penjadwalan SKB CAT", "waktu": "21–23 Maret 2027"},
+    {"kegiatan": "Pengumuman peserta, waktu, dan tempat SKB CAT", "waktu": "24–29 Maret 2027"},
+    {"kegiatan": "Pelaksanaan SKB", "waktu": "30 Maret – 6 April 2027"},
+    {"kegiatan": "Pelaksanaan SKB non-CAT", "waktu": "3–12 April 2027"},
+    {"kegiatan": "Integrasi nilai SKD dan SKB", "waktu": "13–17 April 2027"},
+    {"kegiatan": "Pengumuman hasil akhir", "waktu": "15–20 April 2027"},
+    {"kegiatan": "Masa sanggah", "waktu": "21–23 April 2027"},
+    {"kegiatan": "Jawab sanggah", "waktu": "21–24 April 2027"},
+    {"kegiatan": "Pengolahan hasil sanggah", "waktu": "25–28 April 2027"},
+    {"kegiatan": "Pengumuman pascasanggah", "waktu": "29 April – 2 Mei 2027"},
+    {"kegiatan": "Pengisian DRH NIP", "waktu": "3–17 Mei 2027"},
+    {"kegiatan": "Usul penetapan NIP", "waktu": "8–22 Mei 2027"}
+  ],
+  "jadwal_catatan": "Tentatif; perubahan diumumkan di casn.bps.go.id.",
+  "tahapan": [
+    {"nama": "Seleksi administrasi", "metode": "Verifikasi dokumen SSCASN", "bobot": null, "keterangan": "Sistem gugur."},
+    {"nama": "SKD", "metode": "CAT BKN: TWK, TIU, TKP", "bobot": 40, "keterangan": "Wajib memenuhi nilai ambang batas."},
+    {"nama": "SKB", "metode": "CAT BKN", "bobot": 60, "keterangan": "Peserta paling banyak 3 kali jumlah kebutuhan jabatan, peringkat tertinggi yang memenuhi ambang batas SKD."}
+  ],
+  "bobot": {
+    "skd": 40,
+    "skb": 60,
+    "rincian_skb": [{"komponen": "SKB CAT BKN", "bobot": 100}],
+    "catatan": "Nilai akhir = 40% SKD + 60% SKB."
+  },
+  "kelulusan": [
+    "Seleksi administrasi bersistem gugur berdasarkan kesesuaian dokumen dengan persyaratan.",
+    "Peserta SKB paling banyak 3 kali jumlah kebutuhan jabatan berdasarkan peringkat tertinggi yang memenuhi nilai ambang batas.",
+    "Hasil akhir diumumkan terbuka berdasarkan pengolahan Panitia Seleksi Nasional."
+  ],
+  "ketentuan_penting": [
+    "Bersedia ditempatkan di seluruh wilayah NKRI.",
+    "Seluruh proses seleksi tidak dipungut biaya."
+  ],
+  "kontak": {
+    "laman": "https://casn.bps.go.id",
+    "email": "casn@bps.go.id",
+    "telepon": "(021) 3841195"
+  },
+  "catatan_ekstraksi": [
+    "Jadwal mencantumkan SKB non-CAT (3–12 April 2027), tetapi tahapan hanya menyebut SKB CAT BKN berbobot 60%."
+  ]
+}

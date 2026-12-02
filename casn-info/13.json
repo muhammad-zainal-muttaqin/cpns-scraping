@@ -1,0 +1,231 @@
+{
+  "kode": "13",
+  "sumber_pdf": "13 - BPK - CPNS 2026.pdf",
+  "instansi": null,
+  "instansi_pdf": "Badan Pemeriksa Keuangan Republik Indonesia",
+  "nomor_pengumuman": "01/B/S.Peng/SETJEN/KPG.02.01/11/2026",
+  "tanggal_pengumuman": "27 November 2026",
+  "alokasi_total": 952,
+  "jabatan_relevan": [
+    {
+      "nama": "JF Pranata Komputer Ahli Pertama",
+      "kualifikasi": "S-1 Sistem Informasi / S-1 Teknik Komputer (S-1 Ilmu Komputer tidak disebut)",
+      "alokasi_umum": 9,
+      "alokasi_total": 9,
+      "alokasi_per_regional": "Regional Jawa 5; Regional Sulawesi, Maluku, Papua, Bali, dan Nusa Tenggara 4",
+      "penghasilan": null,
+      "tugas": "Manajemen layanan TI, pengelolaan data, pengumpulan data untuk audit TI, pengelolaan sistem jaringan komputer, manajemen infrastruktur TI, pengelolaan sistem informasi dan multimedia, serta bidang TI khusus, guna mendukung tata kelola dan tatalaksana TI, infrastruktur TI, dan sistem informasi dan multimedia.",
+      "syarat_khusus": [
+        "Mampu mengimplementasikan sistem komputer dan programming, database, dan sistem jaringan serta merancang sistem informasi",
+        "Mampu bekerja secara tim maupun individu"
+      ],
+      "materi_skb": [],
+      "halaman": [
+        2,
+        12,
+        34,
+        35
+      ]
+    },
+    {
+      "nama": "JF Pemeriksa Ahli Pertama",
+      "kualifikasi": "Salah satu dari banyak program studi, termasuk S-1 Sistem Informasi dan S-1 Teknik Komputer (S-1 Ilmu Komputer tidak disebut)",
+      "alokasi_umum": 564,
+      "alokasi_total": 570,
+      "alokasi_per_regional": "S-1 Sistem Informasi: Regional Jawa 22, Regional Sulawesi, Maluku, Papua, Bali, dan Nusa Tenggara 9 (total 31); S-1 Teknik Komputer: Regional Jawa 13",
+      "penghasilan": null,
+      "tugas": "Pemeriksaan pengelolaan dan tanggung jawab keuangan negara (keuangan, kinerja, tujuan tertentu, investigatif) dan kegiatan terkait sesuai rencana dan pedoman pemeriksaan.",
+      "syarat_khusus": [
+        "Mampu menjaga independensi dan integritas",
+        "Bersedia meninggalkan domisili untuk jangka waktu tertentu",
+        "Mampu bertugas di luar gedung (cek fisik) dan melakukan perjalanan dalam/luar negeri, termasuk daerah terpencil",
+        "Mampu bekerja di bawah tekanan, termasuk hari libur dan lebih dari 8 jam sehari"
+      ],
+      "materi_skb": [],
+      "halaman": [
+        1,
+        10,
+        11,
+        32
+      ]
+    }
+  ],
+  "syarat_umum": {
+    "usia": "18–35 tahun 0 bulan 0 hari pada saat mendaftar di SSCASN, berdasarkan tanggal lahir pada ijazah",
+    "ipk_min": "3,00",
+    "akreditasi": "Ijazah dari perguruan tinggi dalam negeri dan/atau program studi terakreditasi BAN-PT dan/atau Lembaga Akreditasi Mandiri pada saat kelulusan",
+    "daftar": [
+      "Warga Negara Indonesia yang bertakwa kepada Tuhan Yang Maha Esa, setia dan taat kepada Pancasila, UUD 1945, dan NKRI",
+      "Tidak pernah dipidana penjara 2 tahun atau lebih berdasarkan putusan berkekuatan hukum tetap",
+      "Tidak pernah diberhentikan dengan hormat tidak atas permintaan sendiri atau tidak dengan hormat sebagai PNS, PPPK, TNI, Polri, dan/atau pemberhentian sejenis bagi pegawai swasta/BUMN/BUMD",
+      "Tidak berkedudukan sebagai CPNS, PNS, prajurit TNI, dan anggota Polri",
+      "Tidak pernah melakukan atau terlibat pelanggaran seleksi dalam 3 tahun terakhir",
+      "Tidak berstatus peserta lulus seleksi calon ASN yang sedang dalam proses pengusulan NIP",
+      "Tidak sedang mengikuti seleksi pengadaan ASN lainnya",
+      "Tidak menjadi anggota atau pengurus partai politik atau terlibat politik praktis",
+      "Memiliki kualifikasi pendidikan sesuai persyaratan jabatan",
+      "Sehat jasmani dan rohani sesuai persyaratan jabatan",
+      "Tidak mengonsumsi NAPZA",
+      "Bersedia ditempatkan di seluruh wilayah NKRI",
+      "Hanya melamar 1 jabatan di 1 instansi pemerintah"
+    ]
+  },
+  "dokumen": [
+    {
+      "nama": "Surat Lamaran dan Pernyataan dari SSCASN",
+      "ketentuan": "Ditandatangani basah atau elektronik, meterai tempel atau e-meterai Rp10.000; dipindai berwarna format pdf dari dokumen asli."
+    },
+    {
+      "nama": "Surat pernyataan bermeterai (bebas masalah hukum, kondisi kesehatan, kesediaan tidak mengajukan mutasi)",
+      "ketentuan": "Format BPK dari rekrutmen-asn.bpk.go.id; diketik, dicetak, ditandatangani, meterai Rp10.000; pindaian berwarna format pdf."
+    },
+    {
+      "nama": "Transkrip nilai asli memuat IPK (bukan hasil legalisasi)",
+      "ketentuan": "Pindaian berwarna format pdf dari dokumen asli."
+    },
+    {
+      "nama": "Sertifikat atau tangkapan layar akreditasi perguruan tinggi dan/atau program studi pada saat kelulusan (BAN-PT atau PDDikti)",
+      "ketentuan": "Dua dokumen dijadikan satu file pdf."
+    }
+  ],
+  "ketentuan_unggah": "Semua dokumen berupa hasil pindaian dokumen asli dan berwarna, terbaca jelas, tidak blur, tidak terpotong. Panitia tidak menerima dokumen langsung maupun melalui jasa pengiriman.",
+  "jadwal": [
+    {
+      "kegiatan": "Pendaftaran seleksi online (sscasn.bkn.go.id)",
+      "waktu": "27 November – 21 Desember 2026"
+    },
+    {
+      "kegiatan": "Pengumuman hasil seleksi administrasi",
+      "waktu": "5–8 Januari 2027"
+    },
+    {
+      "kegiatan": "Masa sanggah",
+      "waktu": "9–11 Januari 2027"
+    },
+    {
+      "kegiatan": "Pengumuman hasil seleksi administrasi pasca sanggah",
+      "waktu": "14–16 Januari 2027"
+    },
+    {
+      "kegiatan": "SKD CAT BKN",
+      "waktu": "2–21 Februari 2027"
+    },
+    {
+      "kegiatan": "Pengumuman hasil SKD",
+      "waktu": "1–7 Maret 2027"
+    },
+    {
+      "kegiatan": "SKB CAT",
+      "waktu": "30 Maret – 6 April 2027"
+    },
+    {
+      "kegiatan": "SKB non-CAT",
+      "waktu": "3–12 April 2027"
+    },
+    {
+      "kegiatan": "Pengumuman hasil akhir",
+      "waktu": "15–20 April 2027"
+    },
+    {
+      "kegiatan": "Masa sanggah hasil akhir",
+      "waktu": "21–23 April 2027"
+    },
+    {
+      "kegiatan": "Pengumuman hasil akhir pasca sanggah",
+      "waktu": "29 April – 2 Mei 2027"
+    },
+    {
+      "kegiatan": "Pengisian DRH dan pemberkasan",
+      "waktu": "3–17 Mei 2027"
+    }
+  ],
+  "jadwal_catatan": "Tentatif sesuai Surat Kepala BKN Nomor 7758/B-KS.04.01/SD/K/2026 tanggal 24 November 2026; perubahan diumumkan di sscasn.bkn.go.id dan rekrutmen-asn.bpk.go.id.",
+  "tahapan": [
+    {
+      "nama": "Seleksi administrasi",
+      "metode": "Pencocokan persyaratan dan kualifikasi dengan dokumen lamaran",
+      "bobot": null,
+      "keterangan": "Sistem gugur; sanggah melalui sscasn.bkn.go.id."
+    },
+    {
+      "nama": "SKD",
+      "metode": "CAT BKN: TWK, TIU, TKP",
+      "bobot": 40,
+      "keterangan": "Ambang batas kebutuhan umum: TWK 65, TIU 80, TKP 166, nilai kumulatif 311."
+    },
+    {
+      "nama": "SKB CAT",
+      "metode": "Tes Kemampuan Umum dan Tes Kemampuan Khusus",
+      "bobot": 30,
+      "keterangan": "Peserta paling banyak 3 kali jumlah kebutuhan, peringkat tertinggi yang memenuhi ambang batas SKD. Bobot 30% = 50% dari SKB 60%."
+    },
+    {
+      "nama": "SKB Tambahan: Tes Psikologi Lanjutan",
+      "metode": "Tes psikologi",
+      "bobot": 15,
+      "keterangan": "Ambang batas 51,00; bersifat menggugurkan. Bobot 15% = 25% dari SKB 60%."
+    },
+    {
+      "nama": "SKB Tambahan: Tes Psikiatri",
+      "metode": "Tes psikiatri",
+      "bobot": 9,
+      "keterangan": "Ambang batas 51,00; bersifat menggugurkan. Bobot 9% = 15% dari SKB 60%."
+    },
+    {
+      "nama": "SKB Tambahan: Tes Wawancara Pengguna (User Interview)",
+      "metode": "Wawancara",
+      "bobot": 6,
+      "keterangan": "Tanpa ambang batas; tidak bersifat menggugurkan. Bobot 6% = 10% dari SKB 60%."
+    }
+  ],
+  "bobot": {
+    "skd": 40,
+    "skb": 60,
+    "rincian_skb": [
+      {
+        "komponen": "Tes SKB CAT",
+        "bobot": 50
+      },
+      {
+        "komponen": "Tes Psikologi Lanjutan (bagian SKB Tambahan, menggugurkan)",
+        "bobot": 25
+      },
+      {
+        "komponen": "Tes Psikiatri (bagian SKB Tambahan, menggugurkan)",
+        "bobot": 15
+      },
+      {
+        "komponen": "Tes Wawancara Pengguna (bagian SKB Tambahan, tidak menggugurkan)",
+        "bobot": 10
+      }
+    ],
+    "catatan": "Dokumen menyebut SKB CAT 50% dan SKB Tambahan 50% dengan Psikologi Lanjutan 25%, Psikiatri 15%, Wawancara Pengguna 10%; rincian ini dibaca sebagai persentase dari SKB (60%). Bobot terhadap nilai akhir pada kolom tahapan adalah hasil hitung."
+  },
+  "kelulusan": [
+    "Pelamar yang lulus adalah yang berperingkat terbaik berdasarkan hasil pengolahan nilai Panitia Seleksi Nasional.",
+    "Jabatan kebutuhan umum yang belum terpenuhi dapat diisi pelamar kebutuhan khusus pada jabatan, kualifikasi, dan regional penempatan yang sama.",
+    "Seleksi pada setiap tahap bersistem gugur; keputusan Panitia bersifat mutlak.",
+    "Hasil akhir diumumkan melalui rekrutmen-asn.bpk.go.id."
+  ],
+  "ketentuan_penting": [
+    "Pelamar memilih regional penempatan di SSCASN: Sumatera, Jawa, Kalimantan, atau Sulawesi, Maluku, Papua, Bali, dan Nusa Tenggara.",
+    "Tidak dapat menolak atau menunda penempatan pertama dan tidak boleh mengajukan pindah tugas selama ikatan wajib kerja 5 tahun.",
+    "CPNS yang ditempatkan pertama kali di regional Kalimantan atau Sulawesi, Maluku, Papua, Bali, dan Nusa Tenggara bersedia berkarier di regional itu minimal 8 tahun dan tidak boleh pindah keluar regional selama masa tersebut.",
+    "Ijazah asli yang lulus wajib diserahkan untuk disimpan di Biro SDM BPK selama 5 tahun.",
+    "Mundur setelah lulus akhir dan pemberkasan dikenai denda berdasarkan Surat Pernyataan Bersedia Membayar Ganti Rugi; mundur setelah persetujuan NIP juga dilarang mendaftar pada pengadaan ASN periode berikutnya.",
+    "Seluruh proses seleksi tidak dipungut biaya."
+  ],
+  "kontak": {
+    "laman": "https://rekrutmen-asn.bpk.go.id",
+    "email": "panitiacasn@bpk.go.id",
+    "telepon": "Helpdesk Telegram 0823 1111 4008 (hari kerja 09.00–15.00 WIB)",
+    "media_sosial": "X @CASNBPK"
+  },
+  "catatan_ekstraksi": [
+    "S-1 Ilmu Komputer tidak disebut pada kualifikasi jabatan mana pun; yang tercantum adalah S-1 Sistem Informasi dan S-1 Teknik Komputer (Pranata Komputer AP dan Pemeriksa AP). Kelayakan pelamar S-1 Ilmu Komputer perlu dipastikan di SSCASN.",
+    "Rentang penghasilan tidak dicantumkan di Lampiran 3; hanya tertulis dapat dilihat pada tautan sscasn.bkn.go.id.",
+    "Bobot SKB CAT 30%, Psikologi 15%, Psikiatri 9%, dan Wawancara 6% terhadap nilai akhir adalah hasil perhitungan dari persentase dalam SKB (60%), bukan angka yang tertulis langsung.",
+    "Lampiran 2 (halaman 13–31) memuat rincian penempatan per satuan kerja dan tidak dibaca seluruhnya."
+  ],
+  "peringatan": "Kualifikasi BPK tidak mencantumkan S-1 Ilmu Komputer; yang tercantum S-1 Sistem Informasi dan S-1 Teknik Komputer."
+}
