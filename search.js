@@ -3,9 +3,14 @@
 const Search = (() => {
   const norm = value => String(value ?? '').toLocaleLowerCase('id').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
-  // Kata hubung dan kata kunci filter tidak dicari sebagai teks; kata kunci filter ditangani pengurai.
-  const STOP = new Set(['di','ke','dari','yang','dan','untuk','atau','pada','dengan','sebagai','formasi','cpns','casn','lowongan','penyandang',
-    'usia','umur','tahun','thn','th','gaji','penghasilan','pendapatan','upah','juta','jt','ribu','rb','rp','min','minimal','minimum','mulai','diatas','atas','lebih']);
+  // Kata hubung, kata pengisi kalimat, dan kata kunci filter tidak dicari sebagai teks; kata kunci filter ditangani pengurai.
+  const STOP = new Set(['di','ke','dari','yang','yg','dan','untuk','utk','atau','pada','dengan','dgn','sebagai','buat','bagi','ini','itu',
+    'formasi','cpns','casn','pns','asn','lowongan','loker','penyandang','orang','cari','mencari','carikan','saya','aku','gue','gw','mau','ingin','pengen',
+    'pingin','ada','apa','mana','dong','tolong','semua','daftar','tampilkan','lihat','kerja','bekerja','posisi','jabatan','instansi','wilayah','daerah',
+    'provinsi','prov','kota','kabupaten','kab','penempatan','lokasi','s1','sarjana','lulusan','jurusan','fresh','graduate','terbuka','2025','2026',
+    'tidak','tak','ga','gak','nggak','enggak','no','perlu','wajib','butuh','pakai','pake','kuota','kebutuhan','banyak','pulau',
+    'usia','usianya','umur','umurnya','tahun','thn','th','gaji','gajinya','penghasilan','penghasilannya','pendapatan','upah','juta','jt','ribu','rb','rp',
+    'min','minimal','minimum','mulai','diatas','atas','keatas','lebih','paling','sedikit']);
   const terms = text => norm(text).split(' ').filter(t => t && !STOP.has(t));
 
   // Jarak Damerau (varian OSA); dua huruf tertukar berbobot 0,5 karena itu salah ketik paling umum. Berhenti lebih awal begitu seluruh baris melewati batas.
@@ -133,9 +138,12 @@ const Search = (() => {
   }
 
   const W = (...words) => new Set(words);
-  const AGE = W('usia', 'umur'), YEAR = W('tahun', 'thn', 'th');
-  const SALARY = W('gaji', 'penghasilan', 'pendapatan', 'upah'), CMP = W('min', 'minimal', 'minimum', 'mulai', 'diatas', 'lebih'), RP = W('rp');
-  const NO = W('tanpa', 'non', 'bebas'), TEST = W('tes', 'test', 'sertifikat'), LANG = W('toefl', 'ielts', 'toeic', 'bahasa');
+  const AGE = W('usia', 'usianya', 'umur', 'umurnya'), YEAR = W('tahun', 'thn', 'th');
+  const SALARY = W('gaji', 'gajinya', 'penghasilan', 'penghasilannya', 'pendapatan', 'upah'), CMP = W('min', 'minimal', 'minimum', 'mulai', 'diatas'), RP = W('rp');
+  const CMP2 = [[W('di', 'lebih'), W('atas', 'dari')], [W('paling'), W('sedikit')]];
+  const UP = [[W('keatas')], [W('ke'), W('atas')]];
+  const NO = W('tanpa', 'non', 'bebas', 'tidak', 'tak', 'ga', 'gak', 'nggak', 'enggak', 'no'), NEED = W('perlu', 'wajib', 'butuh', 'pakai', 'pake', 'ada');
+  const TEST = W('tes', 'test', 'sertifikat'), LANG = W('toefl', 'ielts', 'toeic', 'bahasa');
   const UNITS = {juta: 1e6, jt: 1e6, j: 1e6, ribu: 1e3, rb: 1e3, k: 1e3};
   const unit = Object.assign(t => UNITS[t], {open: part => Object.keys(UNITS).some(u => u.startsWith(part))});
   const digits = part => /^\d[\d.,]*$/.test(part);
@@ -161,9 +169,22 @@ const Search = (() => {
     {slots: [RP, amount, unit], make: ([, v, m]) => money(v * m), hold: true},
     {slots: [amount, unit], make: ([v, m]) => money(v * m)},
     {slots: [rupiah], make: ([v]) => money(v)},
+    ...CMP2.flatMap(cmp => [
+      {slots: [SALARY, ...cmp, amount], make: a => money(a.at(-1) * 1e6), hold: true},
+      {slots: [SALARY, ...cmp, amount, unit], make: a => money(a.at(-2) * a.at(-1)), hold: true},
+      {slots: [SALARY, ...cmp, rupiah], make: a => money(a.at(-1)), hold: true},
+    ]),
+    ...UP.flatMap(up => [
+      {slots: [amount, unit, ...up], make: ([v, m]) => money(v * m)},
+      {slots: [SALARY, amount, unit, ...up], make: ([, v, m]) => money(v * m), hold: true},
+    ]),
     {slots: [W('disabilitas', 'difabel', 'disabel')], make: () => ({key: 'disability', value: '1'})},
-    {slots: [NO, LANG], make: () => ({key: 'nolang', value: true}), hold: true},
-    {slots: [NO, TEST, LANG], make: () => ({key: 'nolang', value: true}), hold: true},
+    ...[[NO, LANG], [NO, TEST, LANG], [NO, NEED, LANG], [NO, NEED, TEST, LANG]].map(slots => ({slots, make: () => ({key: 'nolang', value: true}), hold: true})),
+    ...[[W('lebih'), W('dari'), W('1', 'satu')], [W('lebih'), W('dari'), W('1', 'satu'), W('orang')], [W('minimal', 'min', 'minimum'), W('2', 'dua'), W('orang')],
+      [W('kuota', 'kebutuhan'), W('banyak', 'besar')], [W('butuh'), W('banyak')]].map(slots => ({slots, make: () => ({key: 'multi', value: true}), hold: true})),
+    ...[[W('jobdesc', 'jobdesk')], [W('ada', 'dengan', 'punya'), W('jobdesc', 'jobdesk')], [W('uraian', 'deskripsi'), W('tugas', 'pekerjaan')],
+      [W('ada', 'dengan', 'punya'), W('uraian', 'deskripsi'), W('tugas', 'pekerjaan')]].map(slots => ({slots, make: () => ({key: 'task', value: true})})),
+    {slots: [W('tersimpan', 'disimpan', 'favorit', 'bookmark')], make: () => ({key: 'saved', value: true})},
   ];
   const phrase = (text, entity) => ({slots: norm(text).split(' ').map(w => W(w)), make: () => entity});
 
@@ -177,24 +198,71 @@ const Search = (() => {
     ['Sulawesi Tengah', 'sulteng'], ['Sulawesi Barat', 'sulbar'], ['Sulawesi Selatan', 'sulsel'], ['Sulawesi Tenggara', 'sultra'], ['Maluku'],
     ['Maluku Utara', 'malut'], ['Papua'], ['Papua Barat', 'pabar'], ['Papua Barat Daya'], ['Papua Tengah'], ['Papua Pegunungan'], ['Papua Selatan'],
   ];
-  const CITY_REGION = {bandung: 'Jawa Barat', bogor: 'Jawa Barat', surabaya: 'Jawa Timur', medan: 'Sumatera Utara', makassar: 'Sulawesi Selatan',
-    palembang: 'Sumatera Selatan', denpasar: 'Bali', padang: 'Sumatera Barat', banjarbaru: 'Kalimantan Selatan', samarinda: 'Kalimantan Timur',
-    kupang: 'Nusa Tenggara Timur', mataram: 'Nusa Tenggara Barat', jayapura: 'Papua', palu: 'Sulawesi Tengah', manokwari: 'Papua Barat'};
-  const SYNONYMS = {prakom: ['pranata komputer'], humas: ['hubungan masyarakat'], programmer: ['pranata komputer', 'pemrograman', 'pengembang'],
-    developer: ['pranata komputer', 'pemrograman', 'pengembang'], it: ['teknologi informasi', 'informatika'], ti: ['teknologi informasi', 'informatika'],
-    ilkom: ['ilmu komputer'], cyber: ['siber']};
-  const ROLE_ALIASES = {prakom: 'pranata komputer', humas: 'pranata hubungan masyarakat', 'pranata humas': 'pranata hubungan masyarakat'};
-  const AGENCY_ALIASES = {kemenlu: '20', kejagung: '11', 'kejaksaan agung': '11', imipas: '16', 'mahkamah agung': '09'};
+  const ISLANDS = [
+    ['Sumatera', ['sumatera', 'sumatra', 'pulau sumatera'], ['Aceh', 'Sumatera Utara', 'Sumatera Barat', 'Riau', 'Kepulauan Riau', 'Jambi', 'Sumatera Selatan', 'Kepulauan Bangka Belitung', 'Bengkulu', 'Lampung']],
+    ['Jawa', ['jawa', 'pulau jawa'], ['Jakarta', 'Jawa Barat', 'Banten', 'Jawa Tengah', 'DI Yogyakarta', 'Jawa Timur']],
+    ['Bali dan Nusa Tenggara', ['nusa tenggara', 'bali nusra', 'nusra', 'bali dan nusa tenggara'], ['Bali', 'Nusa Tenggara Barat', 'Nusa Tenggara Timur']],
+    ['Kalimantan', ['kalimantan', 'borneo', 'pulau kalimantan'], ['Kalimantan Barat', 'Kalimantan Tengah', 'Kalimantan Selatan', 'Kalimantan Timur', 'Kalimantan Utara']],
+    ['Sulawesi', ['sulawesi', 'celebes', 'pulau sulawesi'], ['Sulawesi Utara', 'Gorontalo', 'Sulawesi Tengah', 'Sulawesi Barat', 'Sulawesi Selatan', 'Sulawesi Tenggara']],
+    ['Maluku', ['kepulauan maluku', 'pulau maluku'], ['Maluku', 'Maluku Utara']],
+    ['Papua', ['tanah papua', 'pulau papua', 'papua raya'], ['Papua', 'Papua Barat', 'Papua Barat Daya', 'Papua Tengah', 'Papua Pegunungan', 'Papua Selatan']],
+  ];
+  const ISLAND_OF = new Map(ISLANDS.flatMap(([island, , provinces]) => provinces.map(p => [p, island])));
+  // Kota, taman nasional, dan balai DAS yang tertulis di nama penempatan, dipetakan ke provinsi kantornya.
+  const PLACE_REGION = {
+    'banda aceh': 'Aceh', lhokseumawe: 'Aceh', medan: 'Sumatera Utara', binjai: 'Sumatera Utara', 'pematang siantar': 'Sumatera Utara', pematangsiantar: 'Sumatera Utara',
+    padang: 'Sumatera Barat', bukittinggi: 'Sumatera Barat', pekanbaru: 'Riau', dumai: 'Riau', kampar: 'Riau', batam: 'Kepulauan Riau', 'tanjung pinang': 'Kepulauan Riau',
+    tanjungpinang: 'Kepulauan Riau', palembang: 'Sumatera Selatan', 'lubuk linggau': 'Sumatera Selatan', lubuklinggau: 'Sumatera Selatan', 'pangkal pinang': 'Kepulauan Bangka Belitung',
+    pangkalpinang: 'Kepulauan Bangka Belitung', 'bandar lampung': 'Lampung', serang: 'Banten', tangerang: 'Banten', cilegon: 'Banten',
+    bandung: 'Jawa Barat', bogor: 'Jawa Barat', depok: 'Jawa Barat', bekasi: 'Jawa Barat', cirebon: 'Jawa Barat', tasikmalaya: 'Jawa Barat', sukabumi: 'Jawa Barat',
+    semarang: 'Jawa Tengah', surakarta: 'Jawa Tengah', purwokerto: 'Jawa Tengah', baturraden: 'Jawa Tengah', magelang: 'Jawa Tengah', tegal: 'Jawa Tengah',
+    sleman: 'DI Yogyakarta', bantul: 'DI Yogyakarta', surabaya: 'Jawa Timur', malang: 'Jawa Timur', kediri: 'Jawa Timur', jember: 'Jawa Timur', madiun: 'Jawa Timur',
+    sidoarjo: 'Jawa Timur', banyuwangi: 'Jawa Timur', denpasar: 'Bali', mataram: 'Nusa Tenggara Barat', kupang: 'Nusa Tenggara Timur', 'labuan bajo': 'Nusa Tenggara Timur',
+    ende: 'Nusa Tenggara Timur', maumere: 'Nusa Tenggara Timur', pontianak: 'Kalimantan Barat', singkawang: 'Kalimantan Barat', 'palangka raya': 'Kalimantan Tengah',
+    palangkaraya: 'Kalimantan Tengah', banjarmasin: 'Kalimantan Selatan', banjarbaru: 'Kalimantan Selatan', samarinda: 'Kalimantan Timur', balikpapan: 'Kalimantan Timur',
+    bontang: 'Kalimantan Timur', 'tanjung selor': 'Kalimantan Utara', tarakan: 'Kalimantan Utara', manado: 'Sulawesi Utara', bitung: 'Sulawesi Utara', palu: 'Sulawesi Tengah',
+    mamuju: 'Sulawesi Barat', makassar: 'Sulawesi Selatan', parepare: 'Sulawesi Selatan', palopo: 'Sulawesi Selatan', kendari: 'Sulawesi Tenggara', baubau: 'Sulawesi Tenggara',
+    ambon: 'Maluku', tual: 'Maluku', ternate: 'Maluku Utara', sofifi: 'Maluku Utara', jayapura: 'Papua', biak: 'Papua', manokwari: 'Papua Barat', sorong: 'Papua Barat Daya',
+    nabire: 'Papua Tengah', timika: 'Papua Tengah', wamena: 'Papua Pegunungan', merauke: 'Papua Selatan',
+    'gunung leuser': ['Aceh', 'Sumatera Utara'], 'batang gadis': 'Sumatera Utara', 'tesso nilo': 'Riau', 'bukit tiga puluh': ['Riau', 'Jambi'], 'bukit dua belas': 'Jambi',
+    'kerinci seblat': 'Jambi', batanghari: 'Jambi', berbak: ['Jambi', 'Sumatera Selatan'], 'aliran sungai musi': 'Sumatera Selatan', ketahun: 'Bengkulu',
+    'bukit barisan selatan': ['Lampung', 'Bengkulu'], 'ujung kulon': 'Banten', halimun: ['Jawa Barat', 'Banten'], 'gede pangrango': 'Jawa Barat', 'gunung ciremai': 'Jawa Barat',
+    'citarum ciliwung': 'Jawa Barat', 'cimanuk citanduy': 'Jawa Barat', 'pemali jratun': 'Jawa Tengah', 'aliran sungai solo': 'Jawa Tengah',
+    'serayu opak progo': ['DI Yogyakarta', 'Jawa Tengah'], 'gunung merapi': ['DI Yogyakarta', 'Jawa Tengah'], 'bromo tengger semeru': 'Jawa Timur', 'meru betiri': 'Jawa Timur',
+    'unda anyar': 'Bali', 'gunung rinjani': 'Nusa Tenggara Barat', tambora: 'Nusa Tenggara Barat', 'dodokan moyosari': 'Nusa Tenggara Barat', kelimutu: 'Nusa Tenggara Timur',
+    komodo: 'Nusa Tenggara Timur', 'betung kerihun': 'Kalimantan Barat', 'gunung palung': 'Kalimantan Barat', 'aliran sungai kapuas': 'Kalimantan Barat',
+    'tanjung puting': 'Kalimantan Tengah', sebangau: 'Kalimantan Tengah', 'aliran sungai barito': 'Kalimantan Selatan', 'taman nasional kutai': 'Kalimantan Timur',
+    'mahakam berau': 'Kalimantan Timur', 'kayan mentarang': 'Kalimantan Utara', tondano: 'Sulawesi Utara', 'bogani nani wartabone': ['Sulawesi Utara', 'Gorontalo'],
+    'bone limboto': 'Gorontalo', 'lore lindu': 'Sulawesi Tengah', togean: 'Sulawesi Tengah', 'aliran sungai karama': 'Sulawesi Barat', 'bantimurung bulusaraung': 'Sulawesi Selatan',
+    konaweha: 'Sulawesi Tenggara', 'rawa aopa': 'Sulawesi Tenggara', waehapu: 'Maluku', memberamo: 'Papua', wasur: 'Papua Selatan',
+  };
+  const DEV = ['pranata komputer', 'pemrograman', 'pengembang', 'aplikasi', 'perangkat lunak'];
+  const SYNONYMS = {prakom: ['pranata komputer'], humas: ['hubungan masyarakat'], programmer: DEV, developer: DEV, coding: DEV, koding: DEV, software: DEV,
+    it: ['teknologi informasi', 'informatika'], ti: ['teknologi informasi', 'informatika'], tik: ['teknologi informasi', 'informatika'],
+    ilkom: ['ilmu komputer'], cyber: ['siber', 'sandi'], security: ['siber', 'keamanan informasi', 'sandi'], keamanan: ['siber', 'keamanan informasi', 'sandi'],
+    jaringan: ['jaringan', 'infrastruktur'], network: ['jaringan', 'infrastruktur'], database: ['basis data', 'database'],
+    web: ['website', 'laman', 'aplikasi'], digital: ['digital', 'transformasi digital', 'spbe']};
+  const ROLE_ALIASES = {prakom: 'pranata komputer', humas: 'pranata hubungan masyarakat', 'pranata humas': 'pranata hubungan masyarakat', arsip: 'arsiparis',
+    sandi: 'sandiman', persandian: 'sandiman', spbe: 'penata kelola informatika spbe', hki: 'analis kekayaan intelektual', 'kekayaan intelektual': 'analis kekayaan intelektual',
+    'analis imigrasi': 'analis keimigrasian', diplomatik: 'pranata informasi diplomatik', 'teknologi pembelajaran': 'pengembang teknologi pembelajaran',
+    perizinan: 'penata perizinan', manggala: 'manggala informatika'};
+  const AGENCY_ALIASES = {kemenlu: '20', kejagung: '11', 'kejaksaan agung': '11', imipas: '16', 'mahkamah agung': '09', kemendikbud: '02', diknas: '02',
+    kemkes: '03', kemhut: '05', klhk: '05', kemkop: '07', kemham: '17', kemkeu: '21', kemtan: '22', kemkum: '15', polisi: '24', kepolisian: '24'};
   const regionWords = new Map(REGIONS.map(([label, ...alias]) => [label, [norm(label), ...alias]]));
   // Frasa terpanjang diperiksa dulu lalu dikosongkan, sehingga "Papua Barat Daya" tidak ikut terhitung sebagai "Papua" atau "Papua Barat".
   const REGION_PHRASES = [...regionWords].flatMap(([label, words]) => words.map(p => [p, label])).sort((a, b) => b[0].length - a[0].length);
-  function regionsOf(place) {
+  // Nama pulau yang tersisa sesudah nama provinsi dikosongkan, misalnya "Wilayah Kalimantan", dihitung sebagai pulau.
+  const ISLAND_PHRASES = ISLANDS.flatMap(([island, words]) => words.map(p => [p, island])).sort((a, b) => b[0].length - a[0].length);
+  function locate(place) {
     let text = ` ${norm(place)} `;
-    const found = new Set();
-    for (const [p, label] of REGION_PHRASES) if (text.includes(` ${p} `)) { found.add(label); text = text.replaceAll(` ${p} `, ' | '); }
-    for (const [city, label] of Object.entries(CITY_REGION)) if (text.includes(` ${city} `)) found.add(label);
-    return found;
+    const regions = new Set(), islands = new Set();
+    for (const [p, label] of REGION_PHRASES) if (text.includes(` ${p} `)) { regions.add(label); text = text.replaceAll(` ${p} `, ' | '); }
+    for (const [p, labels] of Object.entries(PLACE_REGION)) if (text.includes(` ${p} `)) [labels].flat().forEach(l => regions.add(l));
+    for (const r of regions) islands.add(ISLAND_OF.get(r));
+    for (const [p, island] of ISLAND_PHRASES) if (text.includes(` ${p} `)) islands.add(island);
+    return {regions, islands};
   }
+  const regionsOf = place => locate(place).regions;
 
   // Alias instansi: nama di data formasi, nama di pengumuman, isi kurung, singkatan pada nama berkas PDF, dan alias tambahan.
   function agencyPhrases(agencies, names) {
@@ -219,7 +287,7 @@ const Search = (() => {
   const prepare = (raw, i) => {
     const requirements = raw.persyaratan.map(s => ({...s, nama: String(s.nama ?? '').trim()}));
     return {...raw, ix: i, no: i + 1, programs: pieces(raw.nama_pendidikan), requirements,
-      lang: requirements.some(s => Number(s.mandatory) === 1 && LANG_TEST.test(s.nama)), regions: regionsOf(raw.lokasi_formasi)};
+      lang: requirements.some(s => Number(s.mandatory) === 1 && LANG_TEST.test(s.nama)), ...locate(raw.lokasi_formasi)};
   };
 
   // Model filter: state berisi pilihan yang sudah dikunci; kueri menambah pratinjau dan kata bebas di atasnya.
@@ -229,6 +297,7 @@ const Search = (() => {
     const facets = {
       agency: {values: unique('instansi'), test: (r, v) => r.instansi === v},
       role: {values: unique('nama_jabatan'), test: (r, v) => r.nama_jabatan === v},
+      island: {values: ISLANDS.map(([label]) => label).filter(l => rows.some(r => r.islands.has(l))), test: (r, v) => r.islands.has(v)},
       region: {values: REGIONS.map(([label]) => label).filter(l => rows.some(r => r.regions.has(l))), test: (r, v) => r.regions.has(v)},
       disability: {values: ['1', '0', 'missing'], test: (r, v) => marker(r) === v},
     };
@@ -238,8 +307,11 @@ const Search = (() => {
     const roleAlias = facets.role.values.flatMap(role => { const full = norm(role); return [[full, role], [full.replace(/ ahli pertama$/, ''), role]]; });
     for (const [alias, base] of Object.entries(ROLE_ALIASES)) { const role = facets.role.values.find(v => norm(v).startsWith(base)); if (role) roleAlias.push([alias, role]); }
     const regionAlias = [...regionWords].flatMap(([label, words]) => words.map(p => [p, label]));
-    const named = [['agency', agencyAlias], ['role', roleAlias], ['region', regionAlias]];
-    const rules = [...RULES, ...named.flatMap(([key, list]) => list.map(([p, value]) => phrase(p, {key, value})))];
+    const islandAlias = ISLANDS.flatMap(([label, words]) => words.map(p => [p, label]));
+    const named = [['agency', agencyAlias], ['role', roleAlias], ['region', regionAlias], ['island', islandAlias]];
+    const outsideJava = facets.island.values.filter(v => v !== 'Jawa');
+    const rules = [...RULES, ...named.flatMap(([key, list]) => list.map(([p, value]) => phrase(p, {key, value}))),
+      ...['luar jawa', 'luar pulau jawa', 'di luar jawa'].map(p => phrase(p, {key: 'island', values: outsideJava, label: 'Luar Jawa'}))];
 
     const wordsOf = new Map();
     for (const [key, list] of named) for (const [p, value] of list) wordsOf.set(`${key}\n${value}`, `${wordsOf.get(`${key}\n${value}`) ?? ''} ${p}`);
@@ -248,19 +320,22 @@ const Search = (() => {
       ...[...r.regions].map(l => wordsOf.get(`region\n${l}`)), r.nama_pendidikan, r.jobdesc, r.jabatan_kode, code(r.no), ...r.requirements.map(s => s.nama)].join(' ')), SYNONYMS);
 
     const blank = () => ({facets: Object.fromEntries(Object.keys(facets).map(k => [k, new Set()])), flags: new Set(), age: NaN, salary: NaN});
-    function apply(state, {key, value}) {
-      if (facets[key]) state.facets[key].add(value);
+    function apply(state, {key, value, values = [value]}) {
+      if (facets[key]) values.forEach(v => state.facets[key].add(v));
       else if (flags[key]) state.flags.add(key);
       else state[key] = value;
     }
-    function read(query, state) {
-      const spans = parse(query, rules);
+    // Kata yang sama sekali tidak ada di data diabaikan agar kalimat bebas tidak mengosongkan hasil; kata itu dilaporkan lewat F.ignored.
+    function read(query, state, {forced = false} = {}) {
+      const spans = parse(query, rules, forced);
       const F = {facets: {}, flags: new Set(state.flags), age: state.age, salary: state.salary, previews: spans.filter(s => s.entity)};
       for (const k in facets) F.facets[k] = new Set(state.facets[k]);
       for (const s of F.previews) apply(F, s.entity);
       let rest = query;
       for (const s of [...spans].reverse()) rest = `${rest.slice(0, s.start)} ${rest.slice(s.end)}`;
-      F.terms = terms(rest).map(index.lookup);
+      const looked = terms(rest).map(index.lookup);
+      F.terms = looked.filter(t => t.rows.size);
+      F.ignored = looked.filter(t => !t.rows.size).map(t => t.term);
       return F;
     }
     function pass(r, F, skip) {
@@ -315,15 +390,25 @@ const Search = (() => {
       }
       return [];
     }
-    // Penjelasan untuk hasil kosong: kata yang tidak ada di data, instansi tanpa formasi, atau kombinasi filter.
+    // Penjelasan untuk hasil kosong: instansi tanpa formasi, atau daftar pelonggaran (hapus satu filter, turunkan penghasilan) beserta jumlah hasilnya.
     function why(F) {
-      const words = F.terms.filter(t => !t.rows.size).map(t => t.term);
-      if (words.length) return {kind: 'term', values: words};
       const absent = [...F.facets.agency].filter(v => !facets.agency.values.includes(v));
       if (absent.length) return {kind: 'agency', values: absent};
-      return {kind: 'combo', values: []};
+      const count = G => rows.filter(r => pass(r, G)).length;
+      const options = [];
+      for (const k in facets) if (F.facets[k].size) options.push({key: k, values: [...F.facets[k]], count: count({...F, facets: {...F.facets, [k]: new Set()}})});
+      for (const k of F.flags) options.push({key: k, count: count({...F, flags: new Set([...F.flags].filter(x => x !== k))})});
+      if (!Number.isNaN(F.age)) options.push({key: 'age', value: F.age, count: count({...F, age: NaN})});
+      if (!Number.isNaN(F.salary)) {
+        const floors = rows.filter(r => pass(r, {...F, salary: NaN}) && r.penghasilan_min != null).map(r => r.penghasilan_min);
+        const to = floors.length ? Math.max(...floors) : NaN;
+        options.push({key: 'salary', value: F.salary, to, count: count({...F, salary: to})});
+      }
+      for (const t of F.terms) options.push({key: 'term', value: t.term, count: count({...F, terms: F.terms.filter(x => x !== t)})});
+      return {kind: 'relax', options: options.filter(o => o.count).sort((x, y) => y.count - x.count)};
     }
-    return {rows, facets, flags, blank, apply, read, pass, commit, suggest, why, filter: (query, state) => { const F = read(query, state); return rows.filter(r => pass(r, F)); }};
+    const filter = (query, state, options) => { const F = read(query, state, options); return rows.filter(r => pass(r, F)); };
+    return {rows, facets, flags, blank, apply, read, pass, commit, suggest, why, filter};
   }
 
   return {norm, terms, distance, createIndex, tokenize, parse, cut, phrase, RULES, regionsOf, agencyPhrases, marker, code, createFinder};

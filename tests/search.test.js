@@ -36,6 +36,10 @@ test('menulis usia dalam berbagai bentuk', () => {
   for (const text of ['usia 27 ', 'umur 27 tahun ', '27 tahun ', '27th ']) assert.deepEqual(entities(text).map(e => e[2]), [27], text);
 });
 
+test('menulis kebutuhan lebih dari satu orang', () => {
+  for (const text of ['lebih dari 1 orang ', 'lebih dari satu orang ', 'minimal 2 orang ']) assert.deepEqual(entities(text).map(e => [e[1], e[3]]), [['multi', true]], text);
+});
+
 test('kata terakhir yang masih diketik tidak diterapkan', () => {
   assert.deepEqual(entities('bps'), []);
   assert.deepEqual(entities('prak'), []);

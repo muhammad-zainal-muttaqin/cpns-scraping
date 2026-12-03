@@ -36,7 +36,7 @@ test('saran dengan ejaan mirip mendahulukan kandidat terdekat walau jumlahnya no
 
 test('mengunci kata kunci ke filter tidak mengubah hasil', () => {
   for (const query of ['bps usia 25 tahun pranata', 'prakom jawa barat gaji 6 juta arsip', 'kemenkeu tanpa toefl ', 'papua barat daya ']) {
-    const before = finder.filter(query, finder.blank());
+    const before = finder.filter(query, finder.blank(), {forced: true});
     const state = finder.blank();
     const after = finder.commit(query, state, {forced: true});
     assert.deepEqual(ids(finder.filter(after.query, state)), ids(before), query);
@@ -64,8 +64,93 @@ test('instansi tanpa formasi S-1 Ilmu Komputer memberi hasil kosong dengan alasa
   assert.deepEqual(finder.why(F), {kind: 'agency', values: ['Kementerian Kesehatan']});
 });
 
-test('kata yang tidak ada di data dilaporkan sebagai penyebab hasil kosong', () => {
-  assert.deepEqual(finder.why(finder.read('qwertyx', finder.blank())), {kind: 'term', values: ['qwertyx']});
+test('kata yang tidak ada di data diabaikan dan dilaporkan', () => {
+  const F = finder.read('arsiparis qwertyx', finder.blank());
+  assert.deepEqual(F.ignored, ['qwertyx']);
+  assert.deepEqual(ids(finder.filter('arsiparis qwertyx', finder.blank())), ids(finder.filter('arsiparis', finder.blank())));
+});
+
+test('kata pengisi kalimat tidak mempersempit hasil', () => {
+  assert.deepEqual(ids(finder.filter('saya cari lowongan pranata komputer s1 yang ada di bps tahun 2026', finder.blank())), ids(finder.filter('pranata komputer bps ', finder.blank())));
+});
+
+test('mengetik "lebih dari 1 orang" sama dengan mencentang butuh lebih dari 1 orang', () => {
+  const typed = finder.blank();
+  typed.flags.add('nolang');
+  typed.salary = 8e6;
+  const ticked = finder.blank();
+  ticked.flags = new Set(['nolang', 'multi']);
+  ticked.salary = 8e6;
+  const want = finder.filter('', ticked);
+  assert.ok(want.length > 0);
+  assert.deepEqual(ids(finder.filter('lebih dari 1 orang minimal', typed)), ids(want));
+});
+
+test('hasil kosong menawarkan pelonggaran setiap filter beserta jumlah hasilnya', () => {
+  const state = finder.blank();
+  state.facets.region.add('Kalimantan Selatan');
+  state.flags.add('nolang');
+  state.salary = 8e6;
+  const F = finder.read('', state);
+  assert.equal(finder.rows.filter(r => finder.pass(r, F)).length, 0);
+  const {kind, options} = finder.why(F);
+  assert.equal(kind, 'relax');
+  assert.deepEqual(options.map(o => o.count), options.map(o => o.count).sort((a, b) => b - a));
+  const region = options.find(o => o.key === 'region');
+  const noRegion = finder.blank();
+  noRegion.flags.add('nolang');
+  noRegion.salary = 8e6;
+  assert.equal(region.count, finder.filter('', noRegion).length);
+  const salary = options.find(o => o.key === 'salary');
+  const kalsel = raw.filter(r => /kalimantan selatan|banjarbaru|banjarmasin|sungai barito/i.test(r.lokasi_formasi) && finder.flags.nolang(finder.rows[raw.indexOf(r)]));
+  assert.equal(salary.to, Math.max(...kalsel.map(r => r.penghasilan_min).filter(v => v != null)));
+  assert.ok(salary.to < 8e6);
+  assert.equal(salary.count, finder.filter('', {...state, salary: salary.to}).length);
+  assert.ok(salary.count > 0);
+});
+
+test('kata ketikan yang mengosongkan hasil ditawarkan untuk dihapus', () => {
+  const state = finder.blank();
+  state.flags.add('nolang');
+  state.salary = 8e6;
+  const {options} = finder.why(finder.read('pranata', state));
+  assert.deepEqual(options.find(o => o.key === 'term'), {key: 'term', value: 'pranata', count: finder.filter('', state).length});
+});
+
+test('pulau menyaring semua provinsi di pulau itu dan kantor yang menyebut wilayah pulau', () => {
+  const kalimantan = finder.filter('kalimantan ', finder.blank(), {forced: true});
+  const provinces = ['Kalimantan Barat', 'Kalimantan Tengah', 'Kalimantan Selatan', 'Kalimantan Timur', 'Kalimantan Utara'];
+  assert.ok(finder.rows.filter(r => provinces.some(p => r.regions.has(p))).every(r => kalimantan.includes(r)));
+  assert.ok(kalimantan.some(r => /wilayah kalimantan/i.test(r.lokasi_formasi)));
+  assert.ok(kalimantan.every(r => /kalimantan|banjar|samarinda|pontianak|balikpapan|tarakan|palangka|barito|kapuas|sebangau|tanjung puting|palung|kutai|mahakam|kayan|betung/i.test(r.lokasi_formasi)));
+  const state = finder.blank();
+  finder.commit('kalimantan', state, {forced: true});
+  assert.deepEqual([...state.facets.island], ['Kalimantan']);
+});
+
+test('luar jawa mengecualikan formasi di pulau Jawa', () => {
+  const state = finder.blank();
+  finder.commit('luar jawa', state, {forced: true});
+  const got = finder.filter('', state);
+  assert.ok(got.length > 0);
+  assert.ok(got.every(r => !['Jakarta', 'Jawa Barat', 'Banten', 'Jawa Tengah', 'DI Yogyakarta', 'Jawa Timur'].some(p => r.regions.has(p))));
+});
+
+test('taman nasional, balai DAS, dan kota kantor dihitung ke provinsinya', () => {
+  const region = place => finder.rows.find(r => r.lokasi_formasi.includes(place)).regions;
+  assert.ok(region('Gunung Rinjani').has('Nusa Tenggara Barat'));
+  assert.ok(region('Bromo Tengger Semeru').has('Jawa Timur'));
+  assert.ok(region('Daerah Aliran Sungai Barito').has('Kalimantan Selatan'));
+  assert.ok(region('Ujung Kulon').has('Banten'));
+});
+
+test('ragam penulisan filter dalam bahasa sehari-hari', () => {
+  const same = (typed, build) => { const s = finder.blank(); build(s); assert.deepEqual(ids(finder.filter(typed, finder.blank(), {forced: true})), ids(finder.filter('', s)), typed); };
+  for (const typed of ['tidak perlu toefl', 'gak wajib tes bahasa', 'no toefl', 'bebas toefl']) same(typed, s => s.flags.add('nolang'));
+  for (const typed of ['gaji di atas 6 juta', 'gaji lebih dari 6 jt', 'gajinya minimal 6 juta', '6 juta ke atas']) same(typed, s => { s.salary = 6e6; });
+  for (const typed of ['ada uraian tugas', 'ada jobdesc']) same(typed, s => s.flags.add('task'));
+  for (const typed of ['kuota banyak', 'lebih dari satu orang']) same(typed, s => s.flags.add('multi'));
+  same('umurnya 30', s => { s.age = 30; });
 });
 
 test('wilayah tidak tertukar dengan provinsi yang namanya lebih panjang', () => {
