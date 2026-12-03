@@ -11,7 +11,7 @@ const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;',
 const pieces = value => [...new Set(clean(value).split('|').map(clean).filter(Boolean))];
 const total = rows => rows.reduce((sum, row) => sum + row.jumlah, 0);
 const pct = (part, whole) => whole ? `${dec.format(part / whole * 100)}%` : '-';
-const marker = row => present(row.is_disabilitas) ? String(row.is_disabilitas) : 'missing';
+const {marker, code} = Search;
 const bands = value => !present(value) ? 'Tidak dicantumkan' : value < 4e6 ? '< Rp4 juta' : value < 6e6 ? 'Rp4 juta–< Rp6 juta' : value < 8e6 ? 'Rp6 juta–< Rp8 juta' : '≥ Rp8 juta';
 const quota = value => value === 1 ? '1 orang' : value < 5 ? '2–4 orang' : value < 20 ? '5–19 orang' : value < 100 ? '20–99 orang' : '≥ 100 orang';
 const EMPTY = 'Tidak dicantumkan';
@@ -19,7 +19,6 @@ const PAGE_SIZE = 12;
 const focusProgram = 'S-1 ILMU KOMPUTER';
 const labelMarker = value => ({'1':'Terbuka untuk disabilitas','0':'Tidak ditandai terbuka',missing:EMPTY})[value] ?? EMPTY;
 const strText = value => !present(value) ? EMPTY : Number(value) === 1 ? 'Wajib STR' : 'Tidak wajib STR';
-const code = no => `F-${String(no).padStart(3,'0')}`;
 const shortReq = value => {
   if (/^transkrip nilai asli/i.test(value)) return 'Transkrip nilai dan bukti akreditasi';
   if (/^scan berwarna surat lamaran/i.test(value)) return 'Surat lamaran dan pernyataan bermeterai';
@@ -35,6 +34,7 @@ const shortReq = value => {
 const dimensions = {
   agency: ['Instansi', r => [r.instansi]],
   role: ['Jabatan', r => [r.nama_jabatan]],
+  region: ['Wilayah', r => r.regions.size ? [...r.regions] : ['Tidak menyebut wilayah']],
   location: ['Nama penempatan', r => [r.lokasi_formasi]],
   salary: ['Penghasilan minimum', r => [bands(r.penghasilan_min)]],
   quota: ['Kebutuhan per formasi', r => [quota(r.jumlah)]],
@@ -81,14 +81,13 @@ const placeText = r => {
   const segs = pieces(r.lokasi_formasi).map(tidy).filter(s => !same(s));
   return segs.length ? segs.join(' · ') : 'Kantor pusat instansi';
 };
-const LANG = /\b(TOEFL|IELTS|TOEIC)\b/i;
 const STORE = 'peta-formasi:saved';
 const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
-const words = value => clean(value).toLocaleLowerCase('id').split(/\s+/).filter(Boolean);
-function highlight(text, terms) {
+function highlight(text, marks, wordStart = false) {
   const safe = esc(text);
-  if (!terms.length) return safe;
-  const pattern = new RegExp(`(${terms.map(t => esc(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
+  const list = [...new Set(marks.filter(Boolean))].sort((a, b) => b.length - a.length);
+  if (!list.length) return safe;
+  const pattern = new RegExp(`${wordStart ? '(?<![\\p{L}\\p{N}])' : ''}(${list.map(t => esc(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'giu');
   return safe.replace(pattern, '<mark>$1</mark>');
 }
 const normJob = s => clean(s).toLocaleLowerCase('id').replace(/^jf\s+/,'').replace(/\(.*?\)/g,'').replace(/\s+/g,' ').trim();
@@ -123,70 +122,56 @@ function agencyHtml(info, jobName) {
 
 function init() {
   const snapshot = JSON.parse($('formasi-data').textContent);
-  const data = snapshot.data.map((r, i) => {
-    const requirements = r.persyaratan.map(s => ({...s, nama: clean(s.nama)}));
-    return {...r, no: i + 1, programs: pieces(r.nama_pendidikan), requirements,
-      lang: requirements.some(s => Number(s.mandatory) === 1 && LANG.test(s.nama)),
-      loc: clean(r.lokasi_formasi).toLocaleLowerCase('id'),
-      search: [r.nama_jabatan,r.instansi,r.lokasi_formasi,r.nama_pendidikan,r.jobdesc,r.jabatan_kode,code(i + 1),...requirements.map(s => s.nama)].join(' ').toLocaleLowerCase('id')};
-  });
-  if (!data.length) throw new Error('Snapshot kosong');
   const agencies = JSON.parse($('instansi-data')?.textContent || '[]');
+  let saved = new Set();
+  const finder = Search.createFinder(snapshot.data, agencies, {isSaved: r => saved.has(r.id)});
+  const data = finder.rows;
+  if (!data.length) throw new Error('Snapshot kosong');
   const agencyOf = new Map(agencies.filter(a => a.instansi).map(a => [a.instansi, a]));
   const deadline = a => a.jadwal?.find(j => KEY_DATES[0][1].test(j.kegiatan))?.waktu?.split(/[–-]/).pop().trim() || '-';
   const comps = a => (a.bobot?.rincian_skb || []).filter(p => present(p.bobot)).map(p => `${p.komponen.replace(/\s*\(.*?\)/g,'')} ${p.bobot}%`).join(', ') || '-';
   $('agencyRows').innerHTML = [...agencies].sort((a,b) => (b.jabatan_relevan.length > 0) - (a.jabatan_relevan.length > 0) || collator.compare(a.instansi || a.instansi_pdf, b.instansi || b.instansi_pdf)).map(a => `<details class="agency" id="ins-${a.kode}"><summary><span class="a-name"><strong>${esc(a.instansi || a.instansi_pdf)}</strong><small>${a.jabatan_relevan.length ? esc([...new Set(a.jabatan_relevan.map(j => tidy(j.nama.replace(/\s*\(.*?\)/g,''))))].join(', ')) : 'Tidak ada formasi S-1 Ilmu Komputer'}</small></span><span class="a-cell"><small>Pendaftaran ditutup</small>${esc(deadline(a))}</span><span class="a-cell"><small>SKD / SKB</small>${present(a.bobot?.skd) ? `${a.bobot.skd} / ${a.bobot.skb}` : '-'}</span><span class="a-cell a-wide"><small>Komponen SKB</small>${esc(comps(a))}</span></summary><div class="agency-body">${agencyHtml(a)}</div></details>`).join('');
   const byId = new Map(data.map(r => [r.id,r]));
   const byNo = new Map(data.map(r => [String(r.no),r]));
-  let saved = new Set();
   try { saved = new Set(JSON.parse(localStorage.getItem(STORE) || '[]').filter(id => byId.has(id))); } catch {}
-  const persist = () => { try { localStorage.setItem(STORE, JSON.stringify([...saved])); } catch {} $('savedCount').textContent = `(${n(saved.size)})`; };
+  const persist = () => { try { localStorage.setItem(STORE, JSON.stringify([...saved])); } catch {} };
 
-  const highest = [...data].sort((a,b) => b.jumlah - a.jumlah)[0];
-  $('heroNumber').textContent = `${n(highest.jumlah)} orang`;
-  $('heroLabel').textContent = `${tidy(highest.nama_jabatan)} · ${highest.instansi}`;
-  $('heroDetail').disabled = false;
-  $('heroDetail').onclick = () => detail(highest);
   $('snapshot').dateTime = snapshot.scraped_at;
   $('snapshot').textContent = new Intl.DateTimeFormat('id-ID', {dateStyle:'long',timeStyle:'short', timeZone:'Asia/Jakarta'}).format(new Date(snapshot.scraped_at)) + ' WIB';
-  $('metrics').innerHTML = [[data.length,'formasi'],[total(data),'orang dibutuhkan'],[groups(data,'agency','count').length,'instansi'],[groups(data,'role','count').length,'jabatan']].map(([value,title]) => `<div class="metric"><strong>${n(value)}</strong><span>${title}</span></div>`).join('');
   $('dimension').replaceChildren(...Object.entries(dimensions).map(([key,[title]]) => new Option(title,key)));
 
-  // Saran penempatan memakai segmen setelah nama instansi pada lokasi_formasi.
-  const placeCounts = new Map();
-  for (const r of data) for (const s of new Set(pieces(placeText(r)).flatMap(p => p.split(' · ')))) placeCounts.set(s, (placeCounts.get(s) ?? 0) + 1);
-  placeCounts.delete('Kantor pusat instansi');
-  const places = [...placeCounts].sort((a, b) => b[1] - a[1] || collator.compare(a[0], b[0]));
-
-  const facets = {agency: 'instansi', role: 'nama_jabatan'};
-  const chosen = {agency: new Set(), role: new Set()};
-  for (const [key, field] of Object.entries(facets)) {
-    const values = [...new Set(data.map(r => r[field]))].sort(collator.compare);
-    $(key).innerHTML = values.map(v => `<label><input type="checkbox" value="${esc(v)}"><span>${esc(tidy(v))}</span><span class="c"></span></label>`).join('');
-    $(key).addEventListener('change', e => { const box = e.target; box.checked ? chosen[key].add(box.value) : chosen[key].delete(box.value); refilter(); });
+  const facetText = {agency: tidy, role: tidy, region: v => v, disability: labelMarker};
+  const facetChip = {agency: 'Instansi', role: 'Jabatan', region: 'Wilayah', disability: 'Penanda'};
+  const flagText = {multi: 'Butuh lebih dari 1 orang', nolang: 'Tanpa tes bahasa wajib', task: 'Ada uraian tugas', saved: 'Tersimpan'};
+  const KIND = {agency: 'Instansi', role: 'Jabatan', region: 'Wilayah'};
+  const box = (attr, value, text, i) => `<label data-order="${i}"><input type="checkbox" ${attr} value="${esc(value)}"><span>${esc(text)}</span><span class="c"></span></label>`;
+  for (const [key, facet] of Object.entries(finder.facets)) {
+    const values = ['agency', 'role'].includes(key) ? [...facet.values].sort((a, b) => collator.compare(tidy(a), tidy(b))) : facet.values;
+    $(`f-${key}`).innerHTML = values.map((v, i) => box(`data-facet="${key}"`, v, facetText[key](v), i)).join('');
   }
+  $('f-flags').innerHTML = Object.keys(finder.flags).map((k, i) => box('data-flag', k, flagText[k], i)).join('');
+  const entityText = e => finder.facets[e.key] ? facetText[e.key](e.value) : '';
+  const entityLabel = e => finder.facets[e.key] ? `${facetChip[e.key]}: ${entityText(e)}` : finder.flags[e.key] ? flagText[e.key] : e.key === 'age' ? `Usia ${e.value} tahun` : `Penghasilan min. ≥ ${rp(e.value)}`;
 
-  const fields = ['query','location','age','salary','disability'];
-  const flags = ['multi','nolang','task','saved'];
-  const flagLabels = {multi:'Kebutuhan > 1 orang', nolang:'Tanpa tes bahasa wajib', task:'Ada uraian tugas', saved:'Tersimpan'};
+  const q = $('q');
+  let state = finder.blank(), F = finder.read('', state);
   let pick = null, expanded = false, page = 0, results = [], buttons = [], current = null, chipActions = [];
   const pageSize = () => Number($('pageSize').value) || PAGE_SIZE;
   const match = (row, selection) => dimensions[selection.key][1](row).some(v => (clean(v) || EMPTY) === selection.value);
-  const base = () => data.filter(r => scope(r));
-
-  function scope(row, skip) {
-    const terms = words($('query').value), place = words($('location').value);
-    const age = $('age').valueAsNumber, salary = $('salary').valueAsNumber;
-    return (skip === 'agency' || !chosen.agency.size || chosen.agency.has(row.instansi)) &&
-      (skip === 'role' || !chosen.role.size || chosen.role.has(row.nama_jabatan)) &&
-      (!$('disability').value || marker(row) === $('disability').value) &&
-      (Number.isNaN(age) || (present(row.usia_min) && present(row.usia_max) && age >= row.usia_min && age <= row.usia_max)) &&
-      (Number.isNaN(salary) || (present(row.penghasilan_min) && row.penghasilan_min >= salary)) &&
-      (!$('multi').checked || row.jumlah > 1) &&
-      (!$('nolang').checked || !row.lang) &&
-      (!$('task').checked || !!clean(row.jobdesc)) &&
-      (!$('saved').checked || saved.has(row.id)) &&
-      place.every(w => row.loc.includes(w)) && terms.every(w => row.search.includes(w));
+  const base = () => data.filter(r => finder.pass(r, F));
+  const setNum = (id, value) => { const want = Number.isNaN(value) ? '' : String(value); if ($(id).valueAsNumber !== value && $(id).value !== want) $(id).value = want; };
+  function sync() {
+    $('advanced').querySelectorAll('input[data-facet]').forEach(b => { b.checked = state.facets[b.dataset.facet].has(b.value); });
+    $('advanced').querySelectorAll('input[data-flag]').forEach(b => { b.checked = state.flags.has(b.value); });
+    setNum('age', state.age);
+    setNum('salary', state.salary);
+  }
+  function lock(forced) {
+    const out = finder.commit(q.value, state, {forced, caret: q.selectionStart ?? q.value.length});
+    if (!out.entities.length) return;
+    q.value = out.query;
+    if (document.activeElement === q) q.setSelectionRange(out.caret, out.caret);
+    sync();
   }
   const sorters = {
     spots:(a,b) => b.jumlah-a.jumlah,
@@ -201,9 +186,11 @@ function init() {
   // Status filter disimpan di hash URL agar tautan dapat dibagikan.
   function writeHash() {
     const p = new URLSearchParams();
-    fields.forEach(id => { if (clean($(id).value)) p.set(id, clean($(id).value)); });
-    flags.forEach(id => { if ($(id).checked) p.set(id, '1'); });
-    for (const key of Object.keys(chosen)) chosen[key].forEach(v => p.append(key, v));
+    if (clean(q.value)) p.set('q', clean(q.value));
+    for (const key in state.facets) state.facets[key].forEach(v => p.append(key, v));
+    state.flags.forEach(key => p.set(key, '1'));
+    if (!Number.isNaN(state.age)) p.set('age', state.age);
+    if (!Number.isNaN(state.salary)) p.set('salary', state.salary);
     if (pick) p.set('pick', `${pick.key}:${pick.value}`);
     if ($('sort').value !== 'spots') p.set('sort', $('sort').value);
     if ($('pageSize').value !== String(PAGE_SIZE)) p.set('ps', $('pageSize').value);
@@ -213,60 +200,81 @@ function init() {
   }
   function readHash() {
     const raw = location.hash.slice(1);
-    if (!raw || ['analisis','formasi','sumber'].includes(raw)) return null;
+    if (!raw || ['analisis','formasi','instansi','sumber'].includes(raw) || raw.startsWith('ins-')) return null;
     const p = new URLSearchParams(raw);
-    fields.forEach(id => { $(id).value = p.get(id) ?? ''; });
-    flags.forEach(id => { $(id).checked = p.get(id) === '1'; });
-    for (const key of Object.keys(chosen)) {
-      chosen[key] = new Set(p.getAll(key));
-      $(key).querySelectorAll('input').forEach(box => { box.checked = chosen[key].has(box.value); });
-    }
+    // "query" dan "location" adalah nama parameter versi lama; keduanya digabung ke pencarian terpadu.
+    q.value = ['q', 'query', 'location'].map(k => p.get(k)).filter(Boolean).join(' ');
+    state = finder.blank();
+    for (const key in state.facets) p.getAll(key).forEach(v => state.facets[key].add(v));
+    for (const key of Object.keys(finder.flags)) if (p.get(key) === '1') state.flags.add(key);
+    const number = key => p.get(key) && Number.isFinite(Number(p.get(key))) ? Number(p.get(key)) : NaN;
+    state.age = number('age');
+    state.salary = number('salary');
     const pk = p.get('pick'), at = pk ? pk.indexOf(':') : -1;
     pick = at > 0 && dimensions[pk.slice(0,at)] ? {key: pk.slice(0,at), value: pk.slice(at+1)} : null;
     if (p.get('sort') && sorters[p.get('sort')]) $('sort').value = p.get('sort');
     if (p.get('ps')) $('pageSize').value = p.get('ps');
-    if (chosen.agency.size || chosen.role.size || $('disability').value) $('more-filters').open = true;
+    lock(true);
+    sync();
     return p.get('f');
   }
 
   function chips() {
     const list = [];
     const add = (text, clear) => list.push([text, clear]);
-    if (clean($('query').value)) add(`Kata kunci: ${clean($('query').value)}`, () => { $('query').value = ''; });
-    if (clean($('location').value)) add(`Penempatan: ${clean($('location').value)}`, () => { $('location').value = ''; });
-    if (clean($('age').value)) add(`Usia ${$('age').value} tahun`, () => { $('age').value = ''; });
-    if (clean($('salary').value)) add(`Penghasilan min. ≥ ${rp(Number($('salary').value))}`, () => { $('salary').value = ''; });
-    if ($('disability').value) add(`Disabilitas: ${labelMarker($('disability').value)}`, () => { $('disability').value = ''; });
-    flags.forEach(id => { if ($(id).checked) add(flagLabels[id], () => { $(id).checked = false; }); });
-    for (const key of Object.keys(chosen)) chosen[key].forEach(v => add(v, () => { chosen[key].delete(v); $(key).querySelectorAll('input').forEach(b => { if (b.value === v) b.checked = false; }); }));
+    for (const key in state.facets) for (const v of state.facets[key]) add(`${facetChip[key]}: ${facetText[key](v)}`, () => state.facets[key].delete(v));
+    for (const key of state.flags) add(flagText[key], () => state.flags.delete(key));
+    if (!Number.isNaN(state.age)) add(`Usia ${state.age} tahun`, () => { state.age = NaN; });
+    if (!Number.isNaN(state.salary)) add(`Penghasilan min. ≥ ${rp(state.salary)}`, () => { state.salary = NaN; });
+    for (const s of F.previews) add(entityLabel(s.entity), () => { q.value = Search.cut(q.value, s.start, s.end).text; });
     if (pick) add(`${dimensions[pick.key][0]}: ${label(pick.key,pick.value)}`, () => { pick = null; });
     chipActions = list.map(([,clear]) => clear);
     $('chips').innerHTML = list.map(([text],i) => `<li><button type="button" data-chip="${i}" aria-label="Hapus filter ${esc(text)}">${esc(text)} ×</button></li>`).join('');
-    $('reset').disabled = !list.length;
-    const facetN = chosen.agency.size + chosen.role.size + ($('disability').value ? 1 : 0);
-    $('facetCount').textContent = facetN ? `(${n(facetN)} aktif)` : '';
+    $('reset').disabled = !list.length && !clean(q.value);
+    const active = Object.values(state.facets).reduce((sum, set) => sum + set.size, 0) + state.flags.size + !Number.isNaN(state.age) + !Number.isNaN(state.salary);
+    $('advCount').textContent = active ? `(${n(active)})` : '';
   }
 
-  function facetCounts() {
-    for (const [key, field] of Object.entries(facets)) {
-      const counts = new Map();
-      for (const r of data) if (scope(r, key)) counts.set(r[field], (counts.get(r[field]) ?? 0) + 1);
-      $(key).querySelectorAll('label').forEach(l => {
-        const c = counts.get(l.querySelector('input').value) ?? 0;
+  function counts() {
+    for (const [key, facet] of Object.entries(finder.facets)) {
+      const scoped = data.filter(r => finder.pass(r, F, key));
+      $(`f-${key}`).querySelectorAll('label').forEach(l => {
+        const c = scoped.filter(r => facet.test(r, l.querySelector('input').value)).length;
         l.querySelector('.c').textContent = n(c);
         l.classList.toggle('zero', c === 0);
       });
     }
+    $('f-flags').querySelectorAll('label').forEach(l => {
+      const key = l.querySelector('input').value;
+      const c = data.filter(r => finder.pass(r, F, key) && finder.flags[key](r)).length;
+      l.querySelector('.c').textContent = n(c);
+      l.classList.toggle('zero', c === 0);
+    });
+  }
+
+  function reason() {
+    const why = finder.why(F);
+    if (why.kind === 'term') return `Kata ${why.values.map(v => `“${v}”`).join(', ')} tidak ditemukan di data formasi.`;
+    if (why.kind === 'agency') return `${why.values.join(', ')} tidak membuka formasi untuk S-1 Ilmu Komputer.`;
+    return 'Tidak ada formasi yang memenuhi semua filter sekaligus. Hapus salah satu filter.';
+  }
+  function summary() {
+    const whole = results.length === data.length;
+    $('scope').innerHTML = `<strong>${n(results.length)}</strong> ${whole ? 'formasi' : `dari ${n(data.length)} formasi`} · <strong>${n(total(results))}</strong> orang · ${n(new Set(results.map(r => r.instansi)).size)} instansi · ${n(new Set(results.map(r => r.nama_jabatan)).size)} jabatan`;
+    $('jump').textContent = results.length ? `Lihat ${n(results.length)} formasi` : 'Lihat daftar formasi';
+    const fixes = F.terms.filter(t => t.near.length).map(t => `${t.term} → ${t.near.slice(0, 3).join(', ')}`);
+    $('note').textContent = !results.length ? reason() : fixes.length ? `Ejaan disesuaikan: ${fixes.join('; ')}` : '';
   }
 
   function render({restoreBar} = {}) {
+    F = finder.read(q.value, state);
     const rows = base();
     results = (pick ? rows.filter(row => match(row,pick)) : rows.slice()).sort(sorters[$('sort').value]);
     const max = Math.max(0, Math.ceil(results.length / pageSize()) - 1);
     if (page > max) page = max;
-    $('scope').textContent = `${n(results.length)} dari ${n(data.length)} formasi · ${n(total(results))} orang`;
+    summary();
     chips();
-    facetCounts();
+    counts();
     renderChart(rows);
     renderInsights();
     renderTable();
@@ -281,7 +289,7 @@ function init() {
     const denom = measure === 'slots' ? total(rows) : rows.length;
     const shown = expanded ? categories : categories.slice(0,8);
     const unit = measure === 'slots' ? 'orang' : 'formasi';
-    $('chartHelp').textContent = `${n(ranked.length)} kategori · basis: ${n(denom)} ${unit}.` + (pick ? ' Pilihan baru mengganti kategori aktif; filter lain tetap berlaku.' : '') + (['program','requirement','mandatory'].includes(key) ? ' Kategori dapat bertumpang tindih.' : '');
+    $('chartHelp').textContent = `${n(ranked.length)} kategori · basis: ${n(denom)} ${unit}.` + (pick ? ' Pilihan baru mengganti kategori aktif; filter lain tetap berlaku.' : '') + (['program','requirement','mandatory','region'].includes(key) ? ' Kategori dapat bertumpang tindih.' : '');
     buttons = shown.map(([value]) => value);
     $('chart').innerHTML = shown.length ? shown.map(([value,count],i) => `<button type="button" class="bar-row" data-bar="${i}" aria-pressed="${pick?.key === key && pick.value === value}"><span class="bar-label"><span>${esc(tidy(label(key,value)))}</span><span class="bar-num"><strong>${n(count)}</strong> <small>${pct(count,denom)}</small></span></span><span class="track" aria-hidden="true"><span class="fill" style="width:${ranked[0][1] ? count/ranked[0][1]*100 : 0}%"></span></span></button>`).join('') : '<p class="muted">Tidak ada kategori yang cocok.</p>';
     $('more').hidden = categories.length <= 8;
@@ -305,23 +313,24 @@ function init() {
     const missingMarker = results.filter(r => marker(r) === 'missing').length;
     const money = lows.length && highs.length ? `Median batas minimum ${rp(median(lows))}; median batas maksimum ${rp(median(highs))}. Rentang keseluruhan ${rp(Math.min(...lows))}–${rp(Math.max(...highs))}.` : 'Estimasi penghasilan tidak lengkap.';
     const onlyAction = '<button data-group="program" data-metric="count">Bandingkan pendidikan lain →</button>';
-    const langAction = language && language < results.length && !$('nolang').checked ? '<button data-flag="nolang">Sembunyikan yang wajib tes bahasa →</button>' : '<button data-group="mandatory" data-metric="count">Lihat dokumen berpenanda wajib →</button>';
+    const langAction = language && language < results.length && !F.flags.has('nolang') ? '<button data-flag="nolang">Sembunyikan yang wajib tes bahasa →</button>' : '<button data-group="mandatory" data-metric="count">Lihat dokumen berpenanda wajib →</button>';
     $('insights').innerHTML = `<li><p><strong>${esc(tidy(agency))}</strong> membutuhkan ${n(agencySlots)} orang (${pct(agencySlots,slots)}), terbanyak dalam hasil ini. Instansi dengan formasi terbanyak: ${esc(broadAgency)} (${n(broadCount)}).</p><button data-group="agency" data-metric="slots">Bandingkan instansi →</button></li>
     <li><p><strong>${esc(tidy(job))}</strong> membutuhkan paling banyak orang menurut jabatan (${n(jobSlots)}). ${n(one)} formasi (${pct(one,results.length)}) hanya membutuhkan satu orang.</p><button data-group="quota" data-metric="count">Lihat ukuran kebutuhan →</button></li>
     <li><p><strong>Estimasi penghasilan.</strong> ${money}</p><button data-group="salary" data-metric="count">Lihat sebaran penghasilan →</button></li>
     <li><p><strong>${only ? n(only)+' formasi' : 'Semua formasi'}</strong> ${only ? 'hanya mencantumkan S-1 Ilmu Komputer' : 'juga menerima jurusan lain'}. Median jumlah pilihan pendidikan: ${dec.format(median(results.map(r => r.programs.length)))}.</p>${onlyAction}</li>
     <li><p><strong>${n(Math.min(...docs))}–${n(Math.max(...docs))} dokumen</strong> per formasi; ${n(universal)} jenis dokumen berpenanda wajib tercatat di semua hasil. ${n(language)} formasi memuat tes bahasa pada syarat berpenanda wajib (periksa pengecualian). ${n(blankTasks)} formasi tanpa uraian tugas.</p>${langAction}</li>
-    <li><p><strong>${n(placements)} nama penempatan</strong> tercatat. Penanda disabilitas tidak dicantumkan pada ${n(missingMarker)} formasi (${pct(missingMarker,results.length)}).</p><button data-group="location" data-metric="slots">Bandingkan penempatan →</button></li>`;
+    <li><p><strong>${n(placements)} nama penempatan</strong> tercatat. Penanda disabilitas tidak dicantumkan pada ${n(missingMarker)} formasi (${pct(missingMarker,results.length)}).</p><button data-group="region" data-metric="slots">Bandingkan wilayah →</button></li>`;
   }
   const salaryText = r => present(r.penghasilan_min) || present(r.penghasilan_max) ? `${present(r.penghasilan_min) ? rp(r.penghasilan_min) : '-'} – ${present(r.penghasilan_max) ? rp(r.penghasilan_max) : '-'}` : EMPTY;
   const ageText = r => `${r.usia_min}–${r.usia_max} tahun`;
   const starLabel = id => saved.has(id) ? 'Tersimpan' : 'Simpan';
   function renderTable() {
     const size = pageSize(), start = page * size, end = Math.min(start + size,results.length);
-    const terms = words($('query').value), place = words($('location').value);
+    const marks = F.terms.flatMap(t => t.marks), places = [...marks, ...F.facets.region];
     $('tableWrap').hidden = !results.length;
     $('empty').hidden = !!results.length;
-    $('rows').innerHTML = results.slice(start,end).map(r => `<tr class="${saved.has(r.id) ? 'is-saved' : ''}"><td><strong>${highlight(tidy(r.nama_jabatan),terms)}</strong><small>${highlight(r.instansi,terms)}</small><small>${highlight(placeText(r),[...terms,...place])}</small><small class="code">${code(r.no)}</small></td><td data-label="Kebutuhan">${n(r.jumlah)} orang</td><td data-label="Estimasi penghasilan">${esc(salaryText(r))}</td><td data-label="Usia">${esc(ageText(r))}</td><td><div class="row-tools"><button class="star" data-save="${esc(r.id)}" aria-pressed="${saved.has(r.id)}" aria-label="${starLabel(r.id)}: ${esc(r.nama_jabatan)} · ${esc(r.lokasi_formasi)}">${starLabel(r.id)}</button><button data-id="${esc(r.id)}" aria-label="Detail ${esc(r.nama_jabatan)} · ${esc(r.lokasi_formasi)}">Detail</button></div></td></tr>`).join('');
+    if (!results.length) $('emptyText').textContent = reason();
+    $('rows').innerHTML = results.slice(start,end).map(r => `<tr class="${saved.has(r.id) ? 'is-saved' : ''}"><td><strong>${highlight(tidy(r.nama_jabatan),marks)}</strong><small>${highlight(r.instansi,marks)}</small><small>${highlight(placeText(r),places)}</small><small class="code">${code(r.no)}</small></td><td data-label="Kebutuhan">${n(r.jumlah)} orang</td><td data-label="Estimasi penghasilan">${esc(salaryText(r))}</td><td data-label="Usia">${esc(ageText(r))}</td><td><div class="row-tools"><button class="star" data-save="${esc(r.id)}" aria-pressed="${saved.has(r.id)}" aria-label="${starLabel(r.id)}: ${esc(r.nama_jabatan)} · ${esc(r.lokasi_formasi)}">${starLabel(r.id)}</button><button data-id="${esc(r.id)}" aria-label="Detail ${esc(r.nama_jabatan)} · ${esc(r.lokasi_formasi)}">Detail</button></div></td></tr>`).join('');
     $('pageStatus').textContent = results.length ? `${n(start+1)}–${n(end)} dari ${n(results.length)} formasi · halaman ${n(page+1)} dari ${n(Math.ceil(results.length/size))}` : '0 formasi';
     $('prev').disabled = page === 0;
     $('next').disabled = end >= results.length;
@@ -331,7 +340,7 @@ function init() {
   function toggleSave(id) {
     saved.has(id) ? saved.delete(id) : saved.add(id);
     persist();
-    if ($('saved').checked) render(); else renderTable();
+    if (F.flags.has('saved')) render(); else { renderTable(); counts(); }
     if (current?.id === id) syncDialog();
   }
   function syncDialog() {
@@ -345,7 +354,7 @@ function init() {
   function detail(r) {
     current = r;
     $('detailTitle').textContent = tidy(r.nama_jabatan);
-    const attrs = [['Instansi',r.instansi],['Penempatan',placeText(r)],['Kebutuhan',`${n(r.jumlah)} orang`],['Estimasi penghasilan',salaryText(r)],['Usia',ageText(r)],['Kelompok pendidikan',pieces(r.group_pendidikan).join(', ')],['Disabilitas',labelMarker(marker(r))],['STR',strText(r.is_butuh_str)],['Jenis',`${r.jenis_pengadaan} ${tidy(r.jenis_formasi).replace(/^UMUM$/,'Umum')} · Periode ${r.periode}`],['Kode jabatan',r.jabatan_kode],['Nomor formasi',code(r.no)]];
+    const attrs = [['Instansi',r.instansi],['Penempatan',placeText(r)],['Wilayah',[...r.regions].join(', ') || 'Tidak menyebut wilayah'],['Kebutuhan',`${n(r.jumlah)} orang`],['Estimasi penghasilan',salaryText(r)],['Usia',ageText(r)],['Kelompok pendidikan',pieces(r.group_pendidikan).join(', ')],['Disabilitas',labelMarker(marker(r))],['STR',strText(r.is_butuh_str)],['Jenis',`${r.jenis_pengadaan} ${tidy(r.jenis_formasi).replace(/^UMUM$/,'Umum')} · Periode ${r.periode}`],['Kode jabatan',r.jabatan_kode],['Nomor formasi',code(r.no)]];
     $('detailBody').innerHTML = `<dl>${attrs.map(([k,v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl><h3>Uraian tugas</h3><p>${esc(clean(r.jobdesc) || EMPTY)}</p><h3>Pendidikan yang diterima (${n(r.programs.length)})</h3><ul class="tokens">${r.programs.map(p => `<li>${esc(tidy(p))}</li>`).join('')}</ul><h3>Persyaratan (${n(r.requirements.length)})</h3>${r.requirements.length ? `<ol>${r.requirements.map(s => `<li><strong>${Number(s.mandatory) === 1 ? 'Wajib' : 'Tidak berpenanda wajib'}</strong>: ${esc(s.nama)}</li>`).join('')}</ol>` : `<p>${EMPTY}</p>`}<section class="agency-info"><h3>Seleksi di ${esc(r.instansi)}</h3>${agencyHtml(agencyOf.get(r.instansi), r.nama_jabatan)}</section>`;
     syncDialog();
     if (!$('detail').open) { $('detail').showModal(); $('detailTitle').focus(); }
@@ -369,60 +378,101 @@ function init() {
   }
 
   function refilter() { page = 0; render(); }
+  const typed = debounce(refilter, 120);
+  const toList = () => $('formasi').scrollIntoView({block:'start'});
+  // Saat panel dibuka, pilihan yang sudah dicentang dinaikkan ke atas daftar; urutan tidak berubah selama panel terbuka.
+  function setAdvanced(open) {
+    if (open) for (const key in finder.facets) {
+      const box = $(`f-${key}`), labels = [...box.children];
+      box.append(...labels.filter(l => l.querySelector('input').checked), ...labels.filter(l => !l.querySelector('input').checked).sort((a, b) => a.dataset.order - b.dataset.order));
+      box.scrollTop = 0;
+    }
+    $('advanced').hidden = !open;
+    $('advToggle').setAttribute('aria-expanded', String(open));
+  }
 
-  // Saran penempatan: maksimal 8 entri yang cocok dengan semua kata yang diketik.
   let active = -1, shown = [];
-  const loc = $('location'), box = $('locSuggest');
-  function closeSuggest() { box.hidden = true; loc.setAttribute('aria-expanded', 'false'); loc.removeAttribute('aria-activedescendant'); active = -1; }
+  const list$ = $('qSuggest');
+  function closeSuggest() { list$.hidden = true; q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant'); active = -1; }
   function openSuggest() {
-    const terms = words(loc.value);
-    shown = places.filter(([p]) => { const low = p.toLocaleLowerCase('id'); return terms.every(t => low.includes(t)); }).slice(0, 8);
+    shown = finder.suggest(q.value, state);
     active = -1;
-    box.innerHTML = shown.length
-      ? shown.map(([p, c], i) => `<li role="option" id="loc-${i}" aria-selected="false" data-i="${i}"><span>${highlight(p, terms)}</span><span class="c">${n(c)}</span></li>`).join('')
-      : '<li class="none" role="option" aria-disabled="true">Tidak ada penempatan yang cocok</li>';
-    box.hidden = false;
-    loc.setAttribute('aria-expanded', 'true');
+    if (!shown.length) { closeSuggest(); return; }
+    list$.innerHTML = shown.map((s, i) => `<li role="option" id="sg-${i}" aria-selected="false" data-i="${i}" aria-label="${esc(`${KIND[s.key]} ${entityText(s)}, ${n(s.count)} formasi`)}"><span class="k" aria-hidden="true">${KIND[s.key]}</span><span class="t" aria-hidden="true">${highlight(entityText(s), Search.norm(q.value.slice(s.start, s.end)).split(' '), true)}</span><span class="c" aria-hidden="true">${n(s.count)}</span></li>`).join('');
+    list$.hidden = false;
+    q.setAttribute('aria-expanded', 'true');
   }
   function mark(i) {
     active = i;
-    box.querySelectorAll('li[data-i]').forEach(li => li.setAttribute('aria-selected', String(Number(li.dataset.i) === i)));
-    const li = $(`loc-${i}`);
-    if (li) { loc.setAttribute('aria-activedescendant', li.id); li.scrollIntoView({block: 'nearest'}); }
+    list$.querySelectorAll('li[data-i]').forEach(li => li.setAttribute('aria-selected', String(Number(li.dataset.i) === i)));
+    const li = $(`sg-${i}`);
+    if (li) { q.setAttribute('aria-activedescendant', li.id); li.scrollIntoView({block: 'nearest'}); }
   }
-  function choose(i) { loc.value = shown[i][0]; closeSuggest(); refilter(); }
-  loc.addEventListener('focus', openSuggest);
-  loc.addEventListener('input', openSuggest);
-  loc.addEventListener('keydown', e => {
-    if (e.key === 'ArrowDown') { e.preventDefault(); if (box.hidden) openSuggest(); if (shown.length) mark((active + 1) % shown.length); }
+  function choose(i) {
+    const s = shown[i], c = Search.cut(q.value, s.start, s.end);
+    q.value = c.text;
+    q.setSelectionRange(c.start, c.start);
+    finder.apply(state, s);
+    sync();
+    closeSuggest();
+    refilter();
+  }
+  q.addEventListener('input', e => {
+    if (e.isComposing) return;
+    lock(false);
+    openSuggest();
+    typed();
+  });
+  q.addEventListener('focus', openSuggest);
+  q.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); if (list$.hidden) openSuggest(); if (shown.length) mark((active + 1) % shown.length); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); if (shown.length) mark(active <= 0 ? shown.length - 1 : active - 1); }
-    else if (e.key === 'Enter' && !box.hidden && active >= 0) { e.preventDefault(); choose(active); }
-    else if (e.key === 'Escape' && !box.hidden) { e.preventDefault(); e.stopPropagation(); closeSuggest(); }
+    else if (e.key === 'Enter' && !e.isComposing) {
+      e.preventDefault();
+      if (!list$.hidden && active >= 0) { choose(active); return; }
+      lock(true);
+      closeSuggest();
+      refilter();
+      toList();
+    }
+    else if (e.key === 'Escape' && !list$.hidden) { e.preventDefault(); e.stopPropagation(); closeSuggest(); }
     else if (e.key === 'Tab') closeSuggest();
   });
-  box.addEventListener('mousedown', e => e.preventDefault());
-  box.addEventListener('click', e => { const li = e.target.closest('li[data-i]'); if (li) choose(Number(li.dataset.i)); });
+  list$.addEventListener('mousedown', e => e.preventDefault());
+  list$.addEventListener('click', e => { const li = e.target.closest('li[data-i]'); if (li) choose(Number(li.dataset.i)); });
   document.addEventListener('click', e => { if (!e.target.closest('.combo')) closeSuggest(); });
-  const typed = debounce(refilter, 160);
-  ['query','location','age','salary'].forEach(id => $(id).addEventListener('input', typed));
-  $('disability').addEventListener('change', refilter);
-  flags.forEach(id => $(id).addEventListener('change', refilter));
+
+  $('advToggle').onclick = () => setAdvanced($('advanced').hidden);
+  $('advanced').addEventListener('keydown', e => { if (e.key === 'Escape') { setAdvanced(false); $('advToggle').focus(); } });
+  $('advanced').addEventListener('change', e => {
+    const b = e.target, set = b.dataset.facet ? state.facets[b.dataset.facet] : b.hasAttribute('data-flag') ? state.flags : null;
+    if (!set) return;
+    b.checked ? set.add(b.value) : set.delete(b.value);
+    refilter();
+  });
+  ['age','salary'].forEach(id => $(id).addEventListener('input', () => { state[id] = $(id).valueAsNumber; typed(); }));
   $('sort').addEventListener('change', refilter);
   $('pageSize').addEventListener('change', refilter);
   $('chips').onclick = e => {
     const b = e.target.closest('button[data-chip]');
     if (!b) return;
     chipActions[Number(b.dataset.chip)]();
+    sync();
     refilter();
-    ($('chips').querySelector('button') ?? $('query')).focus();
+    ($('chips').querySelector('button') ?? q).focus();
   };
-  $('reset').onclick = () => {
-    fields.forEach(id => { $(id).value = ''; });
-    flags.forEach(id => { $(id).checked = false; });
-    for (const key of Object.keys(chosen)) { chosen[key].clear(); $(key).querySelectorAll('input').forEach(b => { b.checked = false; }); }
-    pick = null; refilter(); $('query').focus();
-  };
+  function reset() {
+    q.value = '';
+    state = finder.blank();
+    pick = null;
+    sync();
+    refilter();
+    q.focus();
+  }
+  $('reset').onclick = reset;
+  $('emptyReset').onclick = reset;
   $('share').onclick = () => copy('Tautan filter disalin.');
+  $('jump').onclick = () => { setAdvanced(false); toList(); };
   $('dimension').onchange = () => { $('category').value = ''; expanded = false; renderChart(base()); };
   $('category').oninput = () => { expanded = false; renderChart(base()); };
   $('measure').onchange = () => renderChart(base());
@@ -438,7 +488,7 @@ function init() {
   $('insights').onclick = e => {
     const trigger = e.target.closest('button');
     if (!trigger) return;
-    if (trigger.dataset.flag) { const box = $(trigger.dataset.flag); box.checked = true; refilter(); box.focus(); return; }
+    if (trigger.dataset.flag) { state.flags.add(trigger.dataset.flag); sync(); refilter(); $('insights').querySelector('button')?.focus(); return; }
     $('dimension').value = trigger.dataset.group;
     $('measure').value = trigger.dataset.metric;
     $('dimension').onchange();
@@ -450,7 +500,6 @@ function init() {
     const button = e.target.closest('button[data-id]');
     if (button) detail(byId.get(button.dataset.id));
   };
-  const toList = () => $('formasi').scrollIntoView({block:'start'});
   $('next').onclick = () => { page++; renderTable(); toList(); ($('next').disabled ? $('prev') : $('next')).focus({preventScroll:true}); };
   $('prev').onclick = () => { page--; renderTable(); toList(); ($('prev').disabled ? $('next') : $('prev')).focus({preventScroll:true}); };
   $('top').onclick = () => { toList(); $('sort').focus({preventScroll:true}); };
@@ -458,8 +507,8 @@ function init() {
     if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || $('detail').open) return;
     if (e.target.closest('input,select,textarea,[contenteditable]')) return;
     e.preventDefault();
-    $('query').focus();
-    $('query').select();
+    q.focus();
+    q.select();
   });
   $('export').onclick = () => {
     const cols = Object.keys(snapshot.data[0]);
@@ -473,7 +522,6 @@ function init() {
     const link = Object.assign(document.createElement('a'),{href:url,download:'formasi-hasil-filter.csv'});
     document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url),1000);
   };
-  persist();
   const openId = readHash();
   render();
   if (openId && byNo.has(openId)) detail(byNo.get(openId));
