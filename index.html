@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Cari dan bandingkan formasi CPNS 2026 yang menerima S-1 Ilmu Komputer.">
   <title>Formasi Ilkom · CPNS 2026</title>
-  <link rel="stylesheet" href="style.css?v=filter-search-2">
-  <script type="module" src="app.js?v=filter-search-2"></script>
+  <link rel="stylesheet" href="style.css?v=search-agency-1">
+  <script type="module" src="app.js?v=search-agency-1"></script>
 </head>
 <body>
   <a class="skip" href="#main">Ke konten</a>
@@ -95,8 +95,16 @@
             <div class="region-toolbar"><button type="button" class="text-button" id="clear-region">Semua wilayah</button><span class="muted" id="region-selected" role="status"></span></div>
             <div class="regions" id="regions" aria-label="Daftar wilayah"></div>
           </details>
-          <div class="searchbar"><label class="field">Cari jabatan, unit, atau kata kunci<span class="search-input"><span data-icon="search"></span><input id="search" type="search" placeholder="Contoh Sandiman atau Pranata Komputer"></span></label><label class="field">Urutkan<select id="sort"><option value="quota">Kuota terbesar</option><option value="salary">Penghasilan minimum tertinggi</option><option value="degrees">Jurusan paling sedikit</option><option value="balance">Kuota per jurusan terbesar</option><option value="title">Nama jabatan</option></select></label></div>
-          <div class="results-head"><h2 id="count" aria-live="polite">Memuat hasil…</h2><div class="result-tools"><button type="button" class="outline" id="export-results"><span data-icon="download"></span> CSV</button><button type="button" id="compare-toggle" class="outline">Bandingkan (0)</button></div></div>
+          <div class="searchbar">
+            <div class="field smart-search">
+              <label for="search">Cari jabatan atau ketik kriteria</label>
+              <span class="search-input"><span data-icon="search"></span><input id="search" type="search" role="combobox" aria-controls="search-suggestions" aria-expanded="false" aria-autocomplete="list" autocomplete="off" placeholder="Contoh BPS di Sumatera Utara usia 30"></span>
+              <ul class="search-suggestions" id="search-suggestions" role="listbox" aria-label="Saran pencarian" hidden></ul>
+            </div>
+            <label class="field">Urutkan<select id="sort"><option value="quota">Kuota terbesar</option><option value="salary">Penghasilan minimum tertinggi</option><option value="degrees">Jurusan paling sedikit</option><option value="balance">Kuota per jurusan terbesar</option><option value="title">Nama jabatan</option></select></label>
+          </div>
+          <div class="search-feedback" id="search-feedback" hidden><div id="search-intents"></div><div class="muted" id="search-notes" role="status"></div></div>
+          <div class="results-head"><h2 id="count" tabindex="-1" aria-live="polite">Memuat hasil…</h2><div class="result-tools"><button type="button" class="outline" id="export-results"><span data-icon="download"></span> CSV</button><button type="button" id="compare-toggle" class="outline">Bandingkan (0)</button></div></div>
           <div id="results"></div>
           <button class="outline more" id="more" hidden>Muat lebih banyak</button>
         </div>

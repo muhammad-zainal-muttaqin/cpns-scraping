@@ -1,3 +1,5 @@
+import { createAgencyNotes } from './agency-notes.js?v=search-agency-1';
+import { createExplorerSearch, describeIntent } from './explorer-search.js?v=search-agency-1';
 import { enhanceSearchableSelect, refreshSearchableSelect } from './searchable-select.js?v=filter-search-2';
 import { icon } from './icons.js?v=filter-search-2';
 import { mapPoint } from './regions.js';
@@ -13,7 +15,8 @@ const date = new Intl.DateTimeFormat('id-ID', {dateStyle:'medium',timeZone:'Asia
 const officialLink = (url, name) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(name)}</a>`;
 const views = ['formasi', 'pelamar', 'dokumen', 'jadwal'];
 const pageSize = 24;
-let catalog, references, snapshots, records, byId, selected;
+let catalog, references, snapshots, records, byId, selected, search, agencyNotes;
+let relaxations = [];
 let visible = pageSize;
 let agencyLogos = {};
 
@@ -58,8 +61,8 @@ $('#theme-toggle').addEventListener('click', () => {
 });
 
 
-async function load(name) {
-  const response = await fetch(`data/${name}.json`);
+async function load(name, version = '') {
+  const response = await fetch(`data/${name}.json${version ? '?v=' + version : ''}`);
   if (!response.ok) throw new Error(`HTTP ${response.status} · ${name}`);
   return response.json();
 }
@@ -173,8 +176,7 @@ function exportResults() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function matches(record, filters, query) {
-  if (!query.every(word => record.search.includes(word))) return false;
+function matches(record, filters) {
   if (filters.jalur && record.jenis_formasi !== filters.jalur) return false;
   if (filters.instansi && record.instansi !== filters.instansi) return false;
   if (filters.provinsi && record.region?.provinsi !== filters.provinsi) return false;
@@ -228,10 +230,89 @@ function card(record) {
     </div></article>`;
 }
 
+function evaluation() {
+  return search.evaluate($('#search').value,Object.fromEntries(new FormData(form)));
+}
+
 function filteredRecords() {
-  const filters = Object.fromEntries(new FormData(form));
-  const query = normal($('#search').value).trim().split(/\s+/).filter(Boolean);
-  return records.filter(record => matches(record, filters, query)).sort(sorts[$('#sort').value]);
+  return evaluation().rows.sort(sorts[$('#sort').value]);
+}
+
+function searchFeedback(parsed, intents) {
+  const fixes = parsed.terms.filter(term => term.near.length)
+    .map(term => `${term.term} → ${term.near.slice(0,2).join(', ')}`);
+  const labels = [...new Set(intents.map(span => describeIntent(span.entity)))];
+  $('#search-feedback').hidden = !labels.length && !fixes.length && !parsed.ignored.length;
+  $('#search-intents').innerHTML = labels.map(label => `<span class="tag green">${icon('filter')} ${escapeHtml(label)}</span>`).join('');
+  $('#search-notes').textContent = [
+    fixes.length ? `Ejaan disesuaikan: ${fixes.join(' · ')}.` : '',
+    parsed.ignored.length ? `Kata tanpa kecocokan: ${parsed.ignored.join(', ')}.` : '',
+  ].filter(Boolean).join(' ');
+}
+
+function wireSearch() {
+  const input = $('#search');
+  const list = $('#search-suggestions');
+  let candidates = [];
+  let active = -1;
+  function close() {
+    list.hidden = true;
+    active = -1;
+    input.setAttribute('aria-expanded','false');
+    input.removeAttribute('aria-activedescendant');
+  }
+  function show() {
+    candidates = search.suggest(input.value,Object.fromEntries(new FormData(form)));
+    if (!candidates.length) return close();
+    active = -1;
+    list.innerHTML = candidates.map((item,index) => `<li id="search-option-${index}" role="option" aria-selected="false" data-index="${index}"><span><small>${escapeHtml(item.type)}</small>${escapeHtml(item.value)}</span><small>${quantity(item.count)} formasi</small></li>`).join('');
+    list.hidden = false;
+    input.setAttribute('aria-expanded','true');
+    input.removeAttribute('aria-activedescendant');
+  }
+  function choose(index) {
+    const item = candidates[index];
+    input.value = input.value.slice(0,item.start) + item.value + input.value.slice(item.end);
+    close();
+    renderResults();
+    input.focus();
+  }
+  input.addEventListener('input',event => {
+    if (event.isComposing) return;
+    renderResults();
+    show();
+  });
+  input.addEventListener('focus',show);
+  input.addEventListener('blur',close);
+  input.addEventListener('keydown',event => {
+    if (event.isComposing) return;
+    if (event.key === 'Escape' && !list.hidden) {
+      event.preventDefault();
+      close();
+    } else if (event.key === 'Enter' && !list.hidden) {
+      event.preventDefault();
+      if (active >= 0) choose(active);
+      else close();
+    } else if (['ArrowDown','ArrowUp'].includes(event.key)) {
+      if (list.hidden) show();
+      if (list.hidden) return;
+      event.preventDefault();
+      list.children[active]?.setAttribute('aria-selected','false');
+      active = event.key === 'ArrowDown' ? (active + 1) % candidates.length
+        : active <= 0 ? candidates.length - 1 : active - 1;
+      const row = list.children[active];
+      row.setAttribute('aria-selected','true');
+      input.setAttribute('aria-activedescendant',row.id);
+      row.scrollIntoView({block:'nearest'});
+    }
+  });
+  list.addEventListener('mousedown',event => {
+    if (event.target.closest('[role="option"]')) event.preventDefault();
+  });
+  list.addEventListener('click',event => {
+    const row = event.target.closest('[data-index]');
+    if (row) choose(Number(row.dataset.index));
+  });
 }
 
 function updateCompare() {
@@ -243,11 +324,14 @@ function updateCompare() {
 
 function renderResults(reset = true) {
   if (reset) visible = pageSize;
-  const result = filteredRecords();
+  const {rows, parsed, intents} = evaluation();
+  const result = rows.sort(sorts[$('#sort').value]);
+  searchFeedback(parsed,intents);
+  relaxations = result.length ? [] : search.relaxations($('#search').value,Object.fromEntries(new FormData(form)),parsed);
   const seats = result.reduce((total, record) => total + record.jumlah, 0);
   $('#count').textContent = `${quantity(result.length)} formasi · ${quantity(seats)} kursi`;
   $('#results').innerHTML = result.length ? result.slice(0,visible).map(card).join('')
-    : `<p class="empty">${icon('search')} Belum ada formasi untuk kombinasi ini. Longgarkan filter atau ubah kata kunci.</p>`;
+    : `<div class="empty"><p>${icon('search')} Belum ada formasi untuk kombinasi ini.</p>${relaxations.length ? `<div class="relax-options">${relaxations.map((item,index) => `<button class="outline" data-relax="${index}">${escapeHtml(item.label)} · ${quantity(item.count)} formasi</button>`).join('')}</div>` : ''}</div>`;
   $('#more').hidden = result.length <= visible;
   $('#export-results').disabled = !result.length;
   updateRegionSelection();
@@ -294,6 +378,7 @@ function showDetail(record) {
     ${section('Tahapan seleksi', `<ol><li><strong>Administrasi.</strong> Kelengkapan dokumen diperiksa sesuai jalur dan pengumuman instansi.</li><li><strong>SKD CAT.</strong> ${skdThreshold(record.jenis_formasi) ? `Ambang jalur ini adalah ${skdThreshold(record.jenis_formasi)}. ` : ""}Peserta yang memenuhi ketentuan ambang batas dan peringkat dapat lanjut ke SKB, pada umumnya sampai tiga kali kuota (ada ketentuan nilai seri). ${officialLink(official.selection,'Aturan seleksi 2026')}</li><li><strong>${escapeHtml(sk.label)}.</strong> ${escapeHtml(sk.text)} ${officialLink(sk.url,'Pengumuman atau sumber')}</li><li><strong>Hasil akhir.</strong> Pembobotan dasar adalah SKD 40% dan SKB 60%. Periksa aturan 2026 untuk ketentuan khusus pada formasi yang dilamar. Peserta yang lolos mengikuti proses DRH dan penetapan NIP.</li></ol>`)}
     ${section('Kualifikasi pendidikan', `<p>${quantity(record.pendidikan_list.length)} jurusan tercantum. ${quantity(record.jumlah)} kursi dibagi jumlah jurusan = ${quantity(record.jumlah / record.pendidikan_list.length)}. Angka ini hanya membandingkan struktur formasi dan tidak menunjukkan jumlah pesaing.</p>${list(record.pendidikan_list)}`)}
     ${section('Daftar dokumen SSCASN', requirements.length ? list(requirements) : '<p>Belum tercantum pada salinan ini.</p>')}
+    ${agencyNotes.forRecord(record)}
     ${section('Statistik dan pengumuman', `<p>Jumlah pesaing per formasi belum tersedia. <a href="#pelamar" data-close>Periksa statistik instansi</a>.</p>
       ${docs.map(doc => `<p>${officialLink(doc.url,doc.name)}</p>`).join('')}
       <p>${officialLink(official.sscasn,'Daftar formasi resmi SSCASN')} · Kode ${escapeHtml(record.jabatan_kode || '—')}</p>`)}`;
@@ -345,8 +430,10 @@ function renderStats() {
 function renderDocuments() {
   const view = $('#dokumen');
   view.innerHTML = `<div class="intro"><h1>Dokumen <em>seleksi</em></h1><p>Pengumuman instansi, jadwal, dan dasar hukum CPNS 2026.</p></div>
-    <label class="field">Cari instansi atau dokumen<input type="search" id="doc-search" placeholder="Contoh Kejaksaan"></label><div class="document-layout"><ul class="doclist" id="doc-list"></ul><section id="doc-preview" hidden aria-label="Pratinjau dokumen"></section></div>`;
-  const names = new Set(records.map(record => normal(record.instansi)));
+    <label class="field">Cari instansi atau dokumen<input type="search" id="doc-search" placeholder="Contoh Kejaksaan"></label><div class="document-layout"><ul class="doclist" id="doc-list"></ul><section id="doc-preview" hidden aria-label="Pratinjau dokumen"></section></div>
+    <section class="agency-directory"><h2>Ringkasan seleksi per instansi</h2><div id="agency-directory"></div></section>`;
+  const activeAgencies = new Set(records.map(record => record.instansi));
+  const names = new Set([...activeAgencies].map(normal));
   const docs = [
     {name:'KepmenPANRB No. 674 Tahun 2026 · mekanisme dan ambang batas SKD',url:official.selection},
     {name:'Surat Kepala BKN No. 7758/B-KS.04.01/SD/K/2026 · jadwal seleksi',url:references.schedule_url},
@@ -356,6 +443,7 @@ function renderDocuments() {
   ];
   function refresh() {
     const query = normal($('#doc-search').value);
+    $('#agency-directory').innerHTML = agencyNotes.archive(query,activeAgencies);
     const items = docs.filter(item => normal(`${item.name} ${item.instansi || ''}`).includes(query));
     $('#doc-list').innerHTML = items.length ? items.map(item => {
       const previewable = /drive\.google\.com\/file\/d\//.test(item.url) || /\.pdf(?:$|#)/i.test(item.url);
@@ -424,8 +512,13 @@ function route() {
 }
 
 async function initialize() {
-  const result = await Promise.all([load('formasi'),load('referensi'),load('pelamar-2026-12-04'),load('pelamar-langitcasn')]);
-  [catalog,references,...snapshots] = result;
+  const [data, sources, agencies, ...counts] = await Promise.all([
+    load('formasi'), load('referensi'), load('instansi','search-agency-1'), load('pelamar-2026-12-04'), load('pelamar-langitcasn'),
+  ]);
+  catalog = data;
+  references = sources;
+  snapshots = counts;
+  agencyNotes = createAgencyNotes(agencies,escapeHtml,officialLink,list);
   try {
     const logos = await fetch('assets/logos/index.json');
     if (logos.ok) agencyLogos = await logos.json();
@@ -433,11 +526,10 @@ async function initialize() {
   records = catalog.records.map(record => ({
     ...record, balance:record.jumlah >= record.pendidikan_list.length ? 'wide' : record.jumlah >= record.pendidikan_list.length / 2 ? 'medium' : 'tight',
     career:careerOf(record), language:languageOf(record), selection:selectionOf(record,references.docs),
-    search:normal([record.nama_jabatan,record.instansi,record.lokasi_raw,record.jabatan_kode,
-      record.region?.provinsi,record.region?.kab_kota, ...record.pendidikan_list].join(' ')),
   }));
   byId = new Map(records.map(record => [record.id,record]));
   selected = new Set(saved('ilkom-compare',[]).filter(id => byId.has(id)).slice(0,4));
+  search = createExplorerSearch(records,agencies,matches,record => selected.has(record.id));
   const profile = saved('ilkom-filters',{jalur:'UMUM'});
   applyFilters(profile);
   document.querySelectorAll('#filters select, #sort').forEach(enhanceSearchableSelect);
@@ -471,7 +563,7 @@ async function initialize() {
     refreshFormDropdowns();
     renderResults();
   }));
-  $('#search').addEventListener('input',() => renderResults());
+  wireSearch();
   $('#sort').addEventListener('change',() => renderResults());
   $('#more').addEventListener('click',() => {
     visible += pageSize;
@@ -482,6 +574,14 @@ async function initialize() {
     if (!button) return;
     if (button.dataset.id) showDetail(byId.get(button.dataset.id));
     if (button.dataset.pick) editSelection(button.dataset.pick,button);
+    if (button.dataset.relax !== undefined) {
+      const item = relaxations[Number(button.dataset.relax)];
+      const filters = currentFilters();
+      if (item.key) filters[item.key] = '';
+      applyFilters({...filters,search:item.query});
+      renderResults();
+      $('#count').focus();
+    }
   });
   $('#filter-toggle').addEventListener('click',event => {
     const button = event.currentTarget;
