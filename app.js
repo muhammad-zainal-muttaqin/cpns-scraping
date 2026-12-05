@@ -11,7 +11,6 @@ const dialog = $('#detail');
 const content = $('#detail-content');
 const number = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 });
 const rupiah = new Intl.NumberFormat('id-ID', { style:'currency', currency:'IDR', maximumFractionDigits:0 });
-const date = new Intl.DateTimeFormat('id-ID', {dateStyle:'medium',timeZone:'Asia/Jakarta'});
 const officialLink = (url, name) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(name)}</a>`;
 const views = ['formasi', 'pelamar', 'dokumen', 'jadwal'];
 const pageSize = 24;
@@ -550,8 +549,7 @@ async function initialize() {
   });
   $('#export-results').addEventListener('click', exportResults);
   $('#compare-open').addEventListener('click', openCompare);
-  const sourceDate = catalog.source_date ? date.format(new Date(catalog.source_date)) : 'tanggal tidak tercantum';
-  $('#source').innerHTML = `${quantity(records.length)} formasi dari ${quantity(catalog.records_scanned)} entri sumber · Snapshot SSCASN ${sourceDate} via ${officialLink('https://casn.reqolbi.my.id/','LangitCASN')}`;
+  $('#source').textContent = `${quantity(records.length)} formasi dari ${quantity(catalog.records_scanned)} entri sumber`;
   form.addEventListener('input',event => {
     if (event.target.id === 'provinsi') cityOptions();
     renderResults();
