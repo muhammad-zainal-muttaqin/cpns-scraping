@@ -225,3 +225,10 @@ th{background:var(--soft);font-size:.875rem}tbody tr:last-child td{border-bottom
 .agency-facts div{max-width:45ch}
 .agency-facts dt{color:var(--muted);font-size:.82rem}
 .agency-facts dd{margin:0;font-weight:650}
+#stats-table th{padding:0;white-space:nowrap}
+.stats-heading{display:flex;align-items:center;gap:6px;width:100%;padding:10px 11px;border:0;background:transparent;color:inherit;text-align:left;font-weight:700}
+#stats-table th.num .stats-heading{justify-content:flex-end;text-align:right}
+.stats-heading:hover,.stats-heading:focus-visible,#stats-table th[aria-sort] .stats-heading{background:var(--soft);color:var(--accent)}
+.stats-heading:focus-visible{outline-offset:-3px}
+.stats-sort-indicator{display:inline-flex;color:var(--accent)}
+#stats-table th[aria-sort=ascending] .stats-sort-indicator{transform:rotate(180deg)}

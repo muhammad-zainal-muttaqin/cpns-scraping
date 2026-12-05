@@ -1,7 +1,7 @@
 import { createAgencyNotes } from './agency-notes.js?v=search-agency-1';
 import { createExplorerSearch, describeIntent } from './explorer-search.js?v=search-agency-1';
 import { enhanceSearchableSelect, refreshSearchableSelect } from './searchable-select.js?v=filter-search-2';
-import { icon } from './icons.js?v=filter-search-2';
+import { icon } from './icons.js?v=stats-sort-1';
 import { mapPoint } from './regions.js';
 import { official, careerOf, languageOf, selectionOf, skdThreshold, allowanceOf } from './analysis.js';
 
@@ -394,17 +394,60 @@ function openCompare() {
   if (!dialog.open) dialog.showModal();
 }
 
+const statsColumns = [
+  {key:'instansi', label:'Instansi', direction:'ascending'},
+  {key:'pelamar', label:'Pelamar', direction:'descending'},
+  {key:'submit', label:'Submit', direction:'descending'},
+  {key:'ilkom', label:'Kursi Ilkom umum', direction:'descending'},
+  {key:'proxy', label:'Submit/kursi Ilkom umum', option:'Submit per kursi Ilkom umum', direction:'ascending'},
+  {key:'all', label:'Semua kursi', direction:'descending'},
+  {key:'macro', label:'Submit/semua kursi', option:'Submit per seluruh kursi', direction:'ascending'},
+  {key:'completion', label:'% submit', option:'Persentase submit', direction:'descending'},
+];
+const statsCollator = new Intl.Collator('id-ID', {sensitivity:'base'});
+let statsDirection = 'ascending';
+
+function compareStats(a,b,key) {
+  const tie = statsCollator.compare(a.instansi,b.instansi);
+  const direction = statsDirection === 'ascending' ? 1 : -1;
+  if (key === 'instansi') return direction * tie;
+  const left = a[key], right = b[key];
+  if (!Number.isFinite(left)) return Number.isFinite(right) ? 1 : tie;
+  if (!Number.isFinite(right)) return -1;
+  return direction * (left - right) || tie;
+}
+
 function renderStats() {
   const view = $('#pelamar');
   if (!view.querySelector('select')) {
     view.innerHTML = `<div class="intro"><h1>Statistik <em>pelamar</em></h1><p>Perbandingan instansi yang membuka formasi S-1 Ilmu Komputer.</p></div>
       <div class="toolbar"><label class="field">Cari instansi<input id="stats-search" type="search" placeholder="Contoh Kejaksaan"></label><label class="field">Snapshot<select id="snapshot"></select></label>
-      <label class="field">Urutkan<select id="stats-sort"><option value="proxy">Submit per kursi Ilkom umum</option><option value="macro">Submit per seluruh kursi</option><option value="submit">Jumlah submit</option><option value="pelamar">Jumlah pelamar</option><option value="all">Jumlah seluruh kursi</option><option value="completion">Persentase submit</option></select></label></div>
-      <div id="stats-table"></div>`;
+      <label class="field">Urutkan<select id="stats-sort">${statsColumns.map(column => `<option value="${column.key}"${column.key === 'proxy' ? ' selected' : ''}>${column.option || column.label}</option>`).join('')}</select></label></div>
+      <div id="stats-table"><p class="muted">Jumlah pelamar dan submit mencakup seluruh jabatan di instansi. Rasio Ilkom memakai penyebut kursi jalur umum yang menerima S-1 Ilmu Komputer. Data ini menunjukkan persaingan tingkat instansi.</p>
+        <div class="table-wrap" tabindex="0" aria-label="Tabel pelamar per instansi"><table><thead><tr>
+          ${statsColumns.map(column => `<th scope="col" class="${column.key === 'instansi' ? '' : 'num'}"><button type="button" class="stats-heading" data-sort="${column.key}">${column.label}<span class="stats-sort-indicator">${icon('sort')}</span></button></th>`).join('')}
+        </tr></thead><tbody></tbody></table></div>
+        <p class="source" id="stats-source"></p>
+      </div>`;
     snapshots.forEach((snapshot,index) => $('#snapshot').add(new Option(snapshot.as_of_label, index)));
     $('#snapshot').addEventListener('change',renderStats);
-    $('#stats-sort').addEventListener('change',renderStats);
+    $('#stats-sort').addEventListener('change',event => {
+      statsDirection = statsColumns.find(column => column.key === event.target.value).direction;
+      renderStats();
+    });
     $('#stats-search').addEventListener('input',renderStats);
+    $('#stats-table thead').addEventListener('click',event => {
+      const button = event.target.closest('[data-sort]');
+      if (!button) return;
+      const select = $('#stats-sort');
+      const key = button.dataset.sort;
+      statsDirection = select.value === key
+        ? (statsDirection === 'ascending' ? 'descending' : 'ascending')
+        : statsColumns.find(column => column.key === key).direction;
+      select.value = key;
+      refreshSearchableSelect(select);
+      renderStats();
+    });
     view.querySelectorAll('select').forEach(enhanceSearchableSelect);
   }
   const snapshot = snapshots[Number($('#snapshot').value)];
@@ -417,13 +460,23 @@ function renderStats() {
   const rows = snapshot.agencies.filter(agency => seats.has(agency.instansi) && normal(agency.instansi).includes(query)).map(agency => {
     const ilkom = seats.get(agency.instansi);
     const all = catalog.agency_capacity?.[agency.instansi];
-    return {...agency, ilkom, all, proxy:agency.submit / ilkom, macro:all ? agency.submit / all : Infinity, completion:agency.pelamar ? agency.submit / agency.pelamar * 100 : 0};
-  }).sort((a,b) => ['proxy','macro'].includes(sort) ? a[sort] - b[sort] : (b[sort] || 0) - (a[sort] || 0));
-  $('#stats-table').innerHTML = `<p class="muted">Jumlah pelamar dan submit mencakup seluruh jabatan di instansi. Rasio Ilkom memakai penyebut kursi jalur umum yang menerima S-1 Ilmu Komputer, sehingga jumlah pesaing pada satu formasi dan peluang lolos SKD belum bisa disimpulkan.</p>
-    <div class="table-wrap" tabindex="0" aria-label="Tabel pelamar per instansi"><table><thead><tr>
-      <th>Instansi</th><th class="num">Pelamar</th><th class="num">Submit</th><th class="num">Kursi Ilkom umum</th><th class="num">Submit/kursi Ilkom umum</th><th class="num">Semua kursi</th><th class="num">Submit/semua kursi</th><th class="num">% submit</th>
-    </tr></thead><tbody>${rows.map(r => `<tr><td>${escapeHtml(r.instansi)}</td>${[r.pelamar,r.submit,r.ilkom,r.proxy,r.all,r.macro].map(value => `<td class="num">${Number.isFinite(value) ? quantity(value) : '—'}</td>`).join('')}<td class="num">${quantity(r.completion)}%</td></tr>`).join('') || '<tr><td colspan="8">Instansi tidak ditemukan.</td></tr>'}</tbody></table></div>
-    <p class="source">${officialLink(snapshot.source_url,snapshot.source)} · ${escapeHtml(snapshot.as_of_label)}</p>`;
+    return {...agency, ilkom, all, proxy:agency.submit / ilkom, macro:all ? agency.submit / all : null,
+      completion:agency.pelamar ? agency.submit / agency.pelamar * 100 : null};
+  }).sort((a,b) => compareStats(a,b,sort));
+  for (const button of view.querySelectorAll('[data-sort]')) {
+    const head = button.closest('th');
+    const indicator = button.querySelector('.stats-sort-indicator');
+    const direction = button.dataset.sort === sort ? statsDirection : '';
+    if (direction) head.setAttribute('aria-sort',direction);
+    else head.removeAttribute('aria-sort');
+    indicator.innerHTML = icon(direction ? 'chevron' : 'sort');
+  }
+  $('#stats-table tbody').innerHTML = rows.map(row => `<tr>${statsColumns.map(({key}) => {
+    if (key === 'instansi') return `<td>${escapeHtml(row.instansi)}</td>`;
+    const value = row[key];
+    return `<td class="num">${Number.isFinite(value) ? quantity(value) + (key === 'completion' ? '%' : '') : '—'}</td>`;
+  }).join('')}</tr>`).join('') || `<tr><td colspan="${statsColumns.length}">Instansi tidak ditemukan.</td></tr>`;
+  $('#stats-source').innerHTML = `${officialLink(snapshot.source_url,snapshot.source)} · ${escapeHtml(snapshot.as_of_label)}`;
 }
 
 function renderDocuments() {
