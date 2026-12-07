@@ -1,6 +1,6 @@
 import { createAgencyNotes } from './agency-notes.js?v=search-agency-1';
-import { createExplorerSearch, describeIntent } from './explorer-search.js?v=search-agency-1';
-import { enhanceSearchableSelect, refreshSearchableSelect } from './searchable-select.js?v=filter-search-2';
+import { createExplorerSearch, describeIntent } from './explorer-search.js?v=multi-region-1';
+import { enhanceSearchableSelect, refreshSearchableSelect } from './searchable-select.js?v=multi-region-1';
 import { icon } from './icons.js?v=stats-sort-1';
 import { mapPoint } from './regions.js';
 import { official, careerOf, languageOf, selectionOf, skdThreshold, allowanceOf } from './analysis.js';
@@ -66,23 +66,52 @@ async function load(name, version = '') {
   return response.json();
 }
 
+function normalizeList(value) {
+  if (Array.isArray(value)) return [...new Set(value.filter(Boolean))];
+  return value ? [String(value)] : [];
+}
+
+function selectedProvinces() {
+  return [...$('#provinsi').selectedOptions].map(option => option.value).filter(Boolean);
+}
+
+function setSelectedProvinces(values) {
+  const chosen = new Set(normalizeList(values));
+  const select = $('#provinsi');
+  for (const option of select.options) {
+    option.selected = option.value === '' ? chosen.size === 0 : chosen.has(option.value);
+  }
+  refreshSearchableSelect(select);
+}
+
 function options(element, values, any, preferred = '') {
   element.replaceChildren(new Option(any,''));
   for (const name of [...new Set(values.filter(Boolean))].sort((a,b) => a.localeCompare(b,'id'))) {
     element.add(new Option(name, name));
   }
-  element.value = [...element.options].some(option => option.value === preferred) ? preferred : '';
+  if (element.multiple) {
+    const chosen = new Set(normalizeList(preferred));
+    for (const option of element.options) {
+      option.selected = option.value === '' ? chosen.size === 0 : chosen.has(option.value);
+    }
+  } else {
+    element.value = [...element.options].some(option => option.value === preferred) ? preferred : '';
+  }
   refreshSearchableSelect(element);
 }
 
 function cityOptions(preferred = '') {
-  const province = $('#provinsi').value;
-  options($('#kota'), records.filter(r => !province || r.region?.provinsi === province)
+  const provinces = selectedProvinces();
+  options($('#kota'), records.filter(r => !provinces.length || provinces.includes(r.region?.provinsi))
     .map(r => r.region?.kab_kota), 'Semua kabupaten / kota', preferred);
 }
 
+function formFilters() {
+  return {...Object.fromEntries(new FormData(form)), provinsi: selectedProvinces()};
+}
+
 function currentFilters() {
-  return {...Object.fromEntries(new FormData(form)), search:$('#search').value, sort:$('#sort').value};
+  return {...formFilters(), search:$('#search').value, sort:$('#sort').value};
 }
 
 function applyFilters(profile) {
@@ -129,7 +158,7 @@ function renderRegions() {
   }
   const ordered = [...regions].sort(([a],[b]) => a.localeCompare(b,'id'));
   $('#regions').innerHTML = ordered.map(([name,region]) => (
-    `<button type="button" class="region-chip" data-region="${escapeHtml(name)}" aria-pressed="false">${escapeHtml(name)} <span>${quantity(region.count)}</span></button>`
+    `<button type="button" class="region-chip" data-region="${escapeHtml(name)}" aria-pressed="false"><span class="region-check">${icon('check')}</span>${escapeHtml(name)} <span class="region-count">${quantity(region.count)}</span></button>`
   )).join('');
   $('#region-map').innerHTML = `<img src="assets/indonesia.svg" alt="" width="576" height="224">` + ordered.map(([name,region]) => {
     const point = mapPoint(region.id);
@@ -137,24 +166,35 @@ function renderRegions() {
     const [x,y] = point;
     return `<button type="button" class="map-point" style="--x:${x}%;--y:${y}%" data-region="${escapeHtml(name)}" title="${escapeHtml(name)}" aria-label="${escapeHtml(name)}" aria-pressed="false"></button>`;
   }).join('');
-  function selectRegion(name) {
-    $('#provinsi').value = name;
-    refreshSearchableSelect($('#provinsi'));
-    cityOptions();
+  function toggleRegion(name) {
+    const chosen = new Set(selectedProvinces());
+    if (chosen.has(name)) chosen.delete(name);
+    else chosen.add(name);
+    setSelectedProvinces([...chosen]);
+    cityOptions($('#kota').value);
     renderResults();
   }
   $('#region-panel').addEventListener('click', event => {
     const name = event.target.closest('[data-region]')?.dataset.region;
-    if (name) selectRegion(name);
+    if (name) toggleRegion(name);
   });
-  $('#clear-region').addEventListener('click', () => selectRegion(''));
+  $('#clear-region').addEventListener('click', () => {
+    setSelectedProvinces([]);
+    cityOptions($('#kota').value);
+    renderResults();
+  });
 }
 
 function updateRegionSelection() {
-  const province = $('#provinsi').value;
-  $('#region-selected').textContent = province || 'Semua wilayah dipilih';
+  const provinces = selectedProvinces();
+  const chosen = new Set(provinces);
+  $('#region-selected').textContent = !provinces.length
+    ? 'Semua wilayah dipilih'
+    : provinces.length <= 2
+      ? provinces.join(', ')
+      : `${quantity(provinces.length)} wilayah dipilih · ${provinces.slice(0, 2).join(', ')}, +${quantity(provinces.length - 2)}`;
   document.querySelectorAll('[data-region]').forEach(button => {
-    button.setAttribute('aria-pressed', String(button.dataset.region === province));
+    button.setAttribute('aria-pressed', String(chosen.has(button.dataset.region)));
   });
 }
 
@@ -178,7 +218,8 @@ function exportResults() {
 function matches(record, filters) {
   if (filters.jalur && record.jenis_formasi !== filters.jalur) return false;
   if (filters.instansi && record.instansi !== filters.instansi) return false;
-  if (filters.provinsi && record.region?.provinsi !== filters.provinsi) return false;
+  const provinces = normalizeList(filters.provinsi);
+  if (provinces.length && !provinces.includes(record.region?.provinsi)) return false;
   if (filters.kota && record.region?.kab_kota !== filters.kota) return false;
   if (filters.kuota === 'one' && record.jumlah !== 1) return false;
   if (+filters.kuota && record.jumlah < +filters.kuota) return false;
@@ -230,7 +271,7 @@ function card(record) {
 }
 
 function evaluation() {
-  return search.evaluate($('#search').value,Object.fromEntries(new FormData(form)));
+  return search.evaluate($('#search').value,formFilters());
 }
 
 function filteredRecords() {
@@ -261,7 +302,7 @@ function wireSearch() {
     input.removeAttribute('aria-activedescendant');
   }
   function show() {
-    candidates = search.suggest(input.value,Object.fromEntries(new FormData(form)));
+    candidates = search.suggest(input.value,formFilters());
     if (!candidates.length) return close();
     active = -1;
     list.innerHTML = candidates.map((item,index) => `<li id="search-option-${index}" role="option" aria-selected="false" data-index="${index}"><span><small>${escapeHtml(item.type)}</small>${escapeHtml(item.value)}</span><small>${quantity(item.count)} formasi</small></li>`).join('');
@@ -326,7 +367,7 @@ function renderResults(reset = true) {
   const {rows, parsed, intents} = evaluation();
   const result = rows.sort(sorts[$('#sort').value]);
   searchFeedback(parsed,intents);
-  relaxations = result.length ? [] : search.relaxations($('#search').value,Object.fromEntries(new FormData(form)),parsed);
+  relaxations = result.length ? [] : search.relaxations($('#search').value,formFilters(),parsed);
   const seats = result.reduce((total, record) => total + record.jumlah, 0);
   $('#count').textContent = `${quantity(result.length)} formasi · ${quantity(seats)} kursi`;
   $('#results').innerHTML = result.length ? result.slice(0,visible).map(card).join('')
@@ -604,12 +645,13 @@ async function initialize() {
   $('#compare-open').addEventListener('click', openCompare);
   $('#source').textContent = `${quantity(records.length)} formasi dari ${quantity(catalog.records_scanned)} entri sumber`;
   form.addEventListener('input',event => {
-    if (event.target.id === 'provinsi') cityOptions();
+    if (event.target.id === 'provinsi') cityOptions($('#kota').value);
     renderResults();
   });
   form.addEventListener('reset',() => requestAnimationFrame(() => {
     $('#search').value = '';
     $('#sort').value = 'quota';
+    setSelectedProvinces([]);
     cityOptions();
     refreshFormDropdowns();
     renderResults();
@@ -628,7 +670,7 @@ async function initialize() {
     if (button.dataset.relax !== undefined) {
       const item = relaxations[Number(button.dataset.relax)];
       const filters = currentFilters();
-      if (item.key) filters[item.key] = '';
+      if (item.key) filters[item.key] = Array.isArray(filters[item.key]) ? [] : '';
       applyFilters({...filters,search:item.query});
       renderResults();
       $('#count').focus();

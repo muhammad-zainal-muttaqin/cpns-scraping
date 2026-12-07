@@ -44,7 +44,9 @@ export function createExplorerSearch(records, agencies, matches, isSaved) {
       if (count) options.push({label, query:nextQuery, key, count});
     }
     for (const [key,label] of Object.entries(manual)) {
-      if (filters[key]) add(`Hapus ${label}`,query,{...filters,[key]:''},key);
+      const value = filters[key];
+      const active = Array.isArray(value) ? value.length > 0 : Boolean(value);
+      if (active) add(`Hapus ${label}`,query,{...filters,[key]:Array.isArray(value) ? [] : ''},key);
     }
     for (const span of parsed.previews) {
       add(`Hapus “${query.slice(span.start,span.end)}”`,Search.cut(query,span.start,span.end).text,filters);

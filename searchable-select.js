@@ -48,12 +48,33 @@ export function enhanceSearchableSelect(select) {
   const panel = wrapper.querySelector('.dropdown-panel');
   const list = wrapper.querySelector('.dropdown-options');
   const empty = wrapper.querySelector('.dropdown-empty');
+  const isMulti = select.multiple;
   const searchLabel = `Cari ${labelText.toLocaleLowerCase('id-ID')}`;
   input.placeholder = searchLabel;
   input.setAttribute('aria-label', searchLabel);
   list.setAttribute('aria-label', labelText);
+  if (isMulti) list.setAttribute('aria-multiselectable', 'true');
   let shown = [];
   let active = -1;
+
+  function updateDisplay() {
+    if (!isMulti) {
+      display.textContent = select.selectedOptions[0]?.text ?? 'Pilih opsi';
+      trigger.removeAttribute('title');
+      return;
+    }
+    const chosen = [...select.selectedOptions].filter(option => option.value !== '');
+    if (!chosen.length) {
+      display.textContent = select.options[0]?.text ?? 'Semua';
+      trigger.removeAttribute('title');
+    } else if (chosen.length === 1) {
+      display.textContent = chosen[0].text;
+      trigger.title = chosen[0].text;
+    } else {
+      display.textContent = `${chosen.length} ${labelText.toLocaleLowerCase('id-ID')} dipilih`;
+      trigger.title = chosen.map(option => option.text).join(', ');
+    }
+  }
 
   function revealOption(row) {
     const top = row.offsetTop;
@@ -85,28 +106,39 @@ export function enhanceSearchableSelect(select) {
     list.style.maxHeight = `${Math.max(80, Math.min(256, (opensUp ? above : below) - 62))}px`;
   }
 
-  function render(query) {
+  function render(query, preserveScroll = false) {
+    const previousScroll = list.scrollTop;
+    const previousActive = active;
     const words = searchableText(query).trim().split(/\s+/);
+    const hasSpecific = isMulti && [...select.selectedOptions].some(option => option.value !== '');
     shown = [...select.options].filter(option => {
       const text = searchableText(option.text);
       return !option.disabled && words.every(word => text.includes(word));
     });
     list.replaceChildren(...shown.map((option, index) => {
       const row = document.createElement('li');
+      const isSelected = isMulti
+        ? (option.value === '' ? !hasSpecific : option.selected)
+        : option.selected;
       row.id = `${id}-option-${index}`;
       row.dataset.index = index;
       row.setAttribute('role', 'option');
-      row.setAttribute('aria-selected', String(option.selected));
+      row.setAttribute('aria-selected', String(isSelected));
       row.textContent = option.text;
-      if (option.selected) row.insertAdjacentHTML('beforeend', icon('check'));
+      if (isSelected) row.insertAdjacentHTML('beforeend', icon('check'));
       return row;
     }));
     empty.hidden = shown.length > 0;
     list.hidden = !shown.length;
     active = -1;
     positionPanel();
-    setActive(query ? (shown.length ? 0 : -1) : shown.findIndex(option => option.selected), false);
-    list.scrollTop = 0;
+    if (preserveScroll) {
+      setActive(previousActive >= 0 && previousActive < shown.length ? previousActive : -1, false);
+      list.scrollTop = previousScroll;
+    } else {
+      setActive(query ? (shown.length ? 0 : -1) : shown.findIndex(option => option.selected), false);
+      list.scrollTop = 0;
+    }
   }
 
   function close(restoreFocus = false) {
@@ -114,7 +146,7 @@ export function enhanceSearchableSelect(select) {
     trigger.setAttribute('aria-expanded', 'false');
     input.setAttribute('aria-expanded', 'false');
     input.removeAttribute('aria-activedescendant');
-    display.textContent = select.selectedOptions[0]?.text ?? 'Pilih opsi';
+    updateDisplay();
     if (restoreFocus) trigger.focus({preventScroll:true});
   }
 
@@ -131,6 +163,26 @@ export function enhanceSearchableSelect(select) {
   function choose(index) {
     const option = shown[index];
     if (!option) return;
+    if (isMulti) {
+      if (option.value === '') {
+        const hadSpecific = [...select.selectedOptions].some(item => item.value !== '');
+        for (const item of select.options) item.selected = item.value === '';
+        updateDisplay();
+        render(input.value, true);
+        if (!hadSpecific) return;
+      } else {
+        option.selected = !option.selected;
+        const anySpecific = [...select.options].some(item => item.value !== '' && item.selected);
+        for (const item of select.options) {
+          if (item.value === '') item.selected = !anySpecific;
+        }
+        updateDisplay();
+        render(input.value, true);
+      }
+      select.dispatchEvent(new Event('input', {bubbles:true}));
+      select.dispatchEvent(new Event('change', {bubbles:true}));
+      return;
+    }
     const changed = select.value !== option.value;
     select.value = option.value;
     close(true);
@@ -184,7 +236,11 @@ export function enhanceSearchableSelect(select) {
   function sync() {
     trigger.disabled = select.disabled;
     input.disabled = select.disabled;
-    close();
+    if (panel.hidden) updateDisplay();
+    else {
+      updateDisplay();
+      render(input.value, true);
+    }
   }
   select.addEventListener('change', sync);
   controls.set(select, sync);
