@@ -61,12 +61,23 @@ export function allowanceOf(record) {
   return rule ? {amount:rule[1], url:rule[2]} : null;
 }
 
+const reqLangCache = new WeakMap();
+const LANG_TERMS = /\b(toefl|ielts|toeic|ept|cefr|toafl|duolingo|bahasa inggris|bahasa asing)\b/i;
+
 export function languageOf(record) {
-  const terms = /\b(toefl|ielts|toeic|ept|cefr|toafl|duolingo|bahasa inggris|bahasa asing)\b/i;
-  const matches = (record.persyaratan || []).filter(item => terms.test(item.nama || ''));
-  const required = matches.filter(item => item.mandatory !== false);
-  if (required.length) {
-    return {type:'admin', label:'Syarat bahasa saat daftar', text:required.map(item => item.nama).join(' '), url:official.sscasn};
+  const reqs = record.persyaratan || [];
+  let cached = reqLangCache.get(reqs);
+  if (!cached) {
+    const matches = reqs.filter(item => LANG_TERMS.test(item.nama || ''));
+    const required = matches.filter(item => item.mandatory !== false);
+    cached = {
+      requiredText: required.length ? required.map(item => item.nama).join(' ') : '',
+      optionalText: matches.length ? matches.map(item => item.nama).join(' ') : '',
+    };
+    reqLangCache.set(reqs, cached);
+  }
+  if (cached.requiredText) {
+    return {type:'admin', label:'Syarat bahasa saat daftar', text:cached.requiredText, url:official.sscasn};
   }
   if (record.instansi === 'Mahkamah Agung RI' && /penata kelola sistem/i.test(record.nama_jabatan)) {
     return {type:'post', label:'Sertifikat bahasa setelah SKD',
@@ -76,8 +87,8 @@ export function languageOf(record) {
     return {type:'admin',label:'TOEFL untuk penempatan Deputi Luar Negeri',
       text:'Ringkasan pengumuman BIN menyebut TOEFL minimal 500 untuk penempatan Deputi Bidang Intelijen Luar Negeri. Cek lampiran instansi untuk bentuk dan masa berlaku sertifikat.',url:'https://casn.reqolbi.my.id/'};
   }
-  if (matches.length) {
-    return {type:'optional', label:'Bahasa tercantum sebagai opsional',text:matches.map(item => item.nama).join(' '),url:official.sscasn};
+  if (cached.optionalText) {
+    return {type:'optional', label:'Bahasa tercantum sebagai opsional',text:cached.optionalText,url:official.sscasn};
   }
   return {type:'none',label:'Syarat bahasa tidak tercantum',
     text:'Pencarian dalam syarat SSCASN untuk baris ini tidak menemukan sertifikat bahasa. Periksa ketentuan instansi, termasuk syarat setelah SKD.',url:official.sscasn};
@@ -103,9 +114,21 @@ const selectionRules = new Map([
   ['Kementerian Kependudukan Dan Pembangunan Keluarga/Badan Kependudukan Dan Keluarga Berencana Nasional', ['cat', 'Pengumuman mencantumkan SKB CAT BKN.']],
 ]);
 
+const docMapCache = new WeakMap();
+
 export function selectionOf(record, docs) {
+  let byAgency = docMapCache.get(docs);
+  if (!byAgency) {
+    byAgency = new Map();
+    for (const item of docs) {
+      if (item.instansi && /pengumuman/i.test(item.name) && !byAgency.has(item.instansi)) {
+        byAgency.set(item.instansi, item);
+      }
+    }
+    docMapCache.set(docs, byAgency);
+  }
   const rule = selectionRules.get(record.instansi);
-  const document = docs.find(item => item.instansi === record.instansi && /pengumuman/i.test(item.name));
+  const document = byAgency.get(record.instansi);
   if (rule && (rule[2] || document)) {
     return {type:rule[0],label:rule[0] === 'cat' ? 'SKB CAT saja' : 'CAT dan SKB tambahan',text:rule[1],url:rule[2] || document.url};
   }

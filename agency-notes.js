@@ -1,4 +1,4 @@
-import Search from './search-engine.js?v=kemdiktisaintek-1';
+import Search from './search-engine.js';
 
 const archive = 'https://github.com/muhammad-zainal-muttaqin/cpns-scraping/blob/25eb506a0359007ba1a8858dd3b9bf9a7adfd09c/CASN/';
 const jobKey = (name) => Search.norm(name?.split('(')[0]);
@@ -59,18 +59,39 @@ export function createAgencyNotes(agencies, escapeHtml, link, list) {
     `;
   }
 
+  const indexed = agencies.map((info, index) => ({
+    index,
+    info,
+    name: info.instansi || info.instansi_pdf,
+    haystack: Search.norm(`${info.instansi_pdf} ${info.sumber_pdf}`),
+  }));
+
   return {
     forRecord(record) {
       const info = byAgency.get(record.instansi);
       return info ? details('Ringkasan pengumuman instansi',summary(info,record.nama_jabatan)) : '';
     },
+    forRecordLazy(record) {
+      const info = byAgency.get(record.instansi);
+      return info ? `<details class="agency-section" data-agency-lazy="${escapeHtml(record.instansi)}" data-job="${escapeHtml(record.nama_jabatan)}"><summary>Ringkasan pengumuman instansi</summary></details>` : '';
+    },
+    renderAgency(instansi, jobName) {
+      const info = byAgency.get(instansi);
+      return info ? summary(info, jobName) : '';
+    },
+    archiveEntries() {
+      return indexed;
+    },
+    renderArchiveBody(index) {
+      const item = indexed[index];
+      return item ? summary(item.info) : '';
+    },
     archive(query, activeAgencies) {
       const words = Search.norm(query).split(' ');
-      const filtered = agencies.filter(info => words.every(word => Search.norm(`${info.instansi_pdf} ${info.sumber_pdf}`).includes(word)));
-      return filtered.length ? filtered.map(info => {
-        const name = info.instansi || info.instansi_pdf;
-        return `<details class="agency-archive"><summary><span>${escapeHtml(name)}</span>${activeAgencies.has(name) ? '' : '<small>Di luar katalog Ilkom</small>'}</summary><div>${summary(info)}</div></details>`;
-      }).join('') : '<p class="muted">Ringkasan instansi tidak ditemukan.</p>';
+      const filtered = indexed.filter(item => words.every(word => item.haystack.includes(word)));
+      return filtered.length ? filtered.map(({info, name}) =>
+        `<details class="agency-archive"><summary><span>${escapeHtml(name)}</span>${activeAgencies.has(name) ? '' : '<small>Di luar katalog Ilkom</small>'}</summary><div>${summary(info)}</div></details>`
+      ).join('') : '<p class="muted">Ringkasan instansi tidak ditemukan.</p>';
     },
   };
 }

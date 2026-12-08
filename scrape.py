@@ -74,6 +74,11 @@ PLACES = {
 # Words that mark a unit outside the head office, so a missing province is an error, not "pusat".
 REGIONAL_UNIT = re.compile(r'\b(UNIVERSITAS|INSTITUT|POLITEKNIK|AKADEMI|SEKOLAH|SMA|SMK|BALAI|UPT|'
                            r'KANTOR WILAYAH|LEMBAGA LAYANAN)\b')
+SORTED_PLACES = tuple((key, PLACES[key]) for key in sorted(PLACES, key=len, reverse=True))
+SORTED_PROVINCE_ALIASES = tuple(
+    (re.compile(r'\b' + re.escape(alias) + r'\b'), PROVINCE_ALIASES[alias])
+    for alias in sorted(PROVINCE_ALIASES, key=len, reverse=True)
+)
 
 
 def fetch(url, headers):
@@ -105,20 +110,58 @@ def location(raw):
 
 def region(lokasi, instansi):
     text = lokasi.upper()
-    for key in sorted(PLACES, key=len, reverse=True):
+    for key, (pid, city) in SORTED_PLACES:
         if key in text:
-            pid, city = PLACES[key]
             return {'scope': 'Daerah / UPT', 'provinsi_id': pid, 'provinsi': PROVINCES[pid],
                     'kab_kota': city, 'parse_confidence': 'exact'}
-    for alias in sorted(PROVINCE_ALIASES, key=len, reverse=True):
-        if re.search(r'\b' + re.escape(alias) + r'\b', text):
-            pid = PROVINCE_ALIASES[alias]
+    for pattern, pid in SORTED_PROVINCE_ALIASES:
+        if pattern.search(text):
             return {'scope': 'Daerah / UPT', 'provinsi_id': pid, 'provinsi': PROVINCES[pid],
                     'kab_kota': f'Wilayah {PROVINCES[pid]}', 'parse_confidence': 'exact'}
     if REGIONAL_UNIT.search(text.replace(instansi.upper(), '')):
         return None
     return {'scope': 'Kantor Pusat', 'provinsi_id': 'pusat', 'provinsi': 'Kantor Pusat / Nasional',
             'kab_kota': 'Pusat (Umumnya Jabodetabek)', 'parse_confidence': 'inferred_central'}
+
+
+def compact_catalog(catalog):
+    """Build a lossless deduplicated catalog representation for fast browser loading."""
+    tables = {k: [] for k in ('instansi', 'jabatan', 'jenis', 'pendidikan', 'pendidikan_lists', 'regions', 'jobdescs', 'persyaratan_lists')}
+    idx = {k: {} for k in tables}
+
+    def intern(name, value, key=None):
+        k = value if key is None else key
+        pos = idx[name].get(k)
+        if pos is None:
+            pos = len(tables[name])
+            idx[name][k] = pos
+            tables[name].append(value)
+        return pos
+
+    rows = []
+    for r in catalog['records']:
+        pend_ids = [intern('pendidikan', p) for p in r['pendidikan_list']]
+        pend_list_i = intern('pendidikan_lists', pend_ids, tuple(pend_ids))
+        reg = r.get('region')
+        reg_i = -1 if reg is None else intern('regions', reg, json.dumps(reg, sort_keys=True, ensure_ascii=False))
+        jd = r.get('jobdesc')
+        jd_i = -1 if jd is None else intern('jobdescs', jd)
+        req = r.get('persyaratan') or []
+        req_i = intern('persyaratan_lists', req, json.dumps(req, sort_keys=True, ensure_ascii=False))
+        flags = (1 if r.get('is_butuh_str') else 0) | (2 if r.get('is_disabilitas') else 0)
+        rows.append([
+            r['id'], r.get('jabatan_kode'), intern('jabatan', r['nama_jabatan']),
+            intern('instansi', r['instansi']), intern('jenis', r['jenis_formasi']),
+            r['jumlah'], pend_list_i, r['lokasi_raw'], reg_i,
+            r.get('penghasilan_min'), r.get('penghasilan_max'),
+            r.get('usia_min'), r.get('usia_max'), flags, jd_i, req_i,
+        ])
+    return {
+        'v': 1, 'source': catalog.get('source'), 'official_source': catalog.get('official_source'),
+        'source_date': catalog.get('source_date'), 'downloaded_at': catalog.get('downloaded_at'),
+        'records_scanned': catalog.get('records_scanned'), 'agency_capacity': catalog.get('agency_capacity'),
+        'tables': tables, 'records': rows,
+    }
 
 
 # SSCASN asks every disability applicant for these, but the API does not list them per formation.
@@ -186,10 +229,12 @@ def main():
         if record['jenis_pengadaan'] == 'CPNS':
             capacity[record['instansi']] += record['jumlah']
     now = datetime.now(timezone.utc).isoformat()
-    write_json('formasi.json', {
+    catalog = {
         'source': API, 'official_source': OFFICIAL_PAGE, 'source_date': now, 'downloaded_at': now,
         'records_scanned': len(records), 'records': match, 'agency_capacity': dict(capacity),
-    })
+    }
+    write_json('formasi.json', catalog)
+    write_json('formasi-compact.json', compact_catalog(catalog))
     if not args.skip_pelamar:
         write_json('pelamar-langitcasn.json', fetch(MIRROR + 'pelamar_snapshot.json', {'Accept': 'application/json'}))
 

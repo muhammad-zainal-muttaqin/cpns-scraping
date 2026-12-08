@@ -1,10 +1,16 @@
-import { icon } from './icons.js?v=filter-search-2';
+import { icon } from './icons.js';
 
 const controls = new WeakMap();
 const menuKeys = ['ArrowDown', 'ArrowUp', 'Enter', 'Escape'];
+const NON_ASCII = /[^\x00-\x7F]/;
 
 function searchableText(value) {
-  return value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('id-ID');
+  return NON_ASCII.test(value)
+    ? value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('id-ID')
+    : value.toLowerCase();
+}
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
 }
 
 export function refreshSearchableSelect(select) {
@@ -110,24 +116,24 @@ export function enhanceSearchableSelect(select) {
     const previousScroll = list.scrollTop;
     const previousActive = active;
     const words = searchableText(query).trim().split(/\s+/);
+    const hasFilter = words[0].length > 0;
     const hasSpecific = isMulti && [...select.selectedOptions].some(option => option.value !== '');
-    shown = [...select.options].filter(option => {
-      const text = searchableText(option.text);
-      return !option.disabled && words.every(word => text.includes(word));
-    });
-    list.replaceChildren(...shown.map((option, index) => {
-      const row = document.createElement('li');
+    shown = [];
+    for (const option of select.options) {
+      if (option.disabled) continue;
+      if (hasFilter) {
+        const text = option._norm ?? (option._norm = searchableText(option.text));
+        if (!words.every(word => text.includes(word))) continue;
+      }
+      shown.push(option);
+    }
+    const checkSvg = icon('check');
+    list.innerHTML = shown.map((option, index) => {
       const isSelected = isMulti
         ? (option.value === '' ? !hasSpecific : option.selected)
         : option.selected;
-      row.id = `${id}-option-${index}`;
-      row.dataset.index = index;
-      row.setAttribute('role', 'option');
-      row.setAttribute('aria-selected', String(isSelected));
-      row.textContent = option.text;
-      if (isSelected) row.insertAdjacentHTML('beforeend', icon('check'));
-      return row;
-    }));
+      return `<li id="${id}-option-${index}" data-index="${index}" role="option" aria-selected="${isSelected}">${escapeHtml(option.text)}${isSelected ? checkSvg : ''}</li>`;
+    }).join('');
     empty.hidden = shown.length > 0;
     list.hidden = !shown.length;
     active = -1;

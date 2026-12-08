@@ -30,6 +30,7 @@ const paths = {
   download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
 };
 
+const cache = Object.create(null);
 export function icon(name) {
-  return `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">${paths[name] || ''}</svg>`;
+  return cache[name] ??= `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">${paths[name] || ''}</svg>`;
 }

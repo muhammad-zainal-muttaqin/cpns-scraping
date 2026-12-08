@@ -22,6 +22,7 @@ const RICE_PER_PERSON = 72420; // Rp7.242/kg x 10 kg
 const PROBATION = 0.8;
 
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+const ratioFmt = new Intl.NumberFormat('id-ID', {maximumFractionDigits: 1});
 const CENTRAL = new Set(['pusat', 'jakarta']);
 const JAVA_BALI = new Set(['jabar', 'jateng', 'jatim', 'diy', 'banten', 'bali']);
 const REMOTE = new Set(['papua', 'papbar', 'papbar_daya', 'pap_sel', 'pap_tengah', 'pap_peg', 'maluku', 'malut', 'ntt']);
@@ -50,7 +51,7 @@ export function chance(record, agencyStats) {
   else if (top && top < 7000000) add('Penghasilan di bawah rata-rata katalog', 2);
   if (agencyStats?.ratio) {
     const r = agencyStats.ratio;
-    add(`Pelamar submit di instansi ${r.toLocaleString('id-ID', {maximumFractionDigits: 1})} kali jumlah kursinya`,
+    add(`Pelamar submit di instansi ${ratioFmt.format(r)} kali jumlah kursinya`,
       r > 20 ? -8 : r > 10 ? -4 : r > 5 ? 0 : 4);
   }
   const score = clamp(50 + factors.reduce((sum, f) => sum + f.points, 0), 5, 95);

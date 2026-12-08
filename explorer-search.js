@@ -1,4 +1,4 @@
-import Search from './search-engine.js?v=kemdiktisaintek-1';
+import Search from './search-engine.js';
 
 const types = {agency:'Instansi', role:'Jabatan', island:'Pulau', region:'Wilayah', disability:'Disabilitas'};
 const flags = {multi:'Lebih dari satu kursi', nolang:'Tanpa tes bahasa wajib', task:'Ada uraian tugas', saved:'Dalam perbandingan'};
@@ -12,7 +12,7 @@ const number = new Intl.NumberFormat('id-ID');
 
 export function createExplorerSearch(records, agencies, matches, isSaved) {
   const adapted = records.map(record => ({
-    ...record, lokasi_formasi:record.lokasi_raw, nama_pendidikan:record.pendidikan_list.join(' | '),
+    ...record, lokasi_formasi:record.lokasi_raw,
     persyaratan:record.persyaratan || [], is_disabilitas:record.is_disabilitas == null ? null : Number(record.is_disabilitas),
   }));
   const finder = Search.createFinder(adapted, agencies, {isSaved});

@@ -1,7 +1,12 @@
 'use strict';
 // Mesin pencarian tanpa DOM: normalisasi teks, indeks kata dengan toleransi salah ketik, dan pengurai kata kunci terstruktur.
 const Search = (() => {
-  const norm = value => String(value ?? '').toLocaleLowerCase('id').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const NON_ASCII = /[^\x00-\x7F]/;
+  const norm = value => {
+    const s = String(value ?? '');
+    if (!NON_ASCII.test(s)) return s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    return s.toLocaleLowerCase('id').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  };
 
   // Kata hubung, kata pengisi kalimat, dan kata kunci filter tidak dicari sebagai teks; kata kunci filter ditangani pengurai.
   const STOP = new Set(['di','ke','dari','yang','yg','dan','untuk','utk','atau','pada','dengan','dgn','sebagai','buat','bagi','ini','itu',
@@ -41,30 +46,160 @@ const Search = (() => {
     return scored.filter(([, d]) => d === best).map(([item]) => item);
   }
 
-  // docs[i] adalah seluruh teks yang dapat dicari untuk baris i.
+  // docs[i] adalah teks (string) atau daftar potongan teks/array untuk baris i.
   function createIndex(docs, synonyms = {}) {
-    const texts = docs.map(doc => ` ${norm(doc)} `);
-    const postings = new Map();
-    texts.forEach((text, i) => {
-      for (const word of new Set(text.trim().split(' '))) if (word) (postings.get(word) ?? postings.set(word, []).get(word)).push(i);
-    });
-    const vocab = [...postings.keys()];
+    const strNorm = new Map();
+    const strIds = new Map();
+    const arrIds = new WeakMap();
+    const wordToId = new Map();
+    const vocab = [];
+    const postings = [];
+    let lastDoc = new Int32Array(256).fill(-1);
+
+    const internWord = word => {
+      let id = wordToId.get(word);
+      if (id === undefined) {
+        id = vocab.length;
+        wordToId.set(word, id);
+        vocab.push(word);
+        postings.push([]);
+        if (id >= lastDoc.length) {
+          const grown = new Int32Array(lastDoc.length * 2).fill(-1);
+          grown.set(lastDoc);
+          lastDoc = grown;
+        }
+      }
+      return id;
+    };
+    const normCached = s => {
+      if (!s) return '';
+      let v = strNorm.get(s);
+      if (v === undefined) { v = norm(s); strNorm.set(s, v); }
+      return v;
+    };
+    const idsOfStr = s => {
+      if (!s) return [];
+      let ids = strIds.get(s);
+      if (ids === undefined) {
+        const n = normCached(s);
+        if (!n) ids = [];
+        else {
+          const parts = n.split(' ');
+          const out = [];
+          for (let j = 0; j < parts.length; j++) out.push(internWord(parts[j]));
+          ids = out;
+        }
+        strIds.set(s, ids);
+      }
+      return ids;
+    };
+    const idsOfArr = arr => {
+      let ids = arrIds.get(arr);
+      if (ids !== undefined) return ids;
+      const seen = new Set();
+      for (let i = 0; i < arr.length; i++) {
+        const item = arr[i];
+        const parts = idsOfStr(typeof item === 'string' ? item : item?.nama);
+        for (let j = 0; j < parts.length; j++) seen.add(parts[j]);
+      }
+      ids = [...seen];
+      arrIds.set(arr, ids);
+      return ids;
+    };
+
+    const docTextCache = new Array(docs.length);
+    const getDocText = i => {
+      let t = docTextCache[i];
+      if (t !== undefined) return t;
+      const d = docs[i];
+      if (typeof d === 'string') {
+        t = ` ${normCached(d)} `;
+      } else {
+        const parts = [];
+        for (let k = 0; k < d.length; k++) {
+          const chunk = d[k];
+          if (!chunk) continue;
+          if (Array.isArray(chunk)) {
+            for (let m = 0; m < chunk.length; m++) {
+              const s = typeof chunk[m] === 'string' ? chunk[m] : chunk[m]?.nama;
+              const n = normCached(s);
+              if (n) parts.push(n);
+            }
+          } else {
+            const n = normCached(chunk);
+            if (n) parts.push(n);
+          }
+        }
+        t = ` ${parts.join(' ')} `;
+      }
+      docTextCache[i] = t;
+      return t;
+    };
+
+    const addIds = (ids, docIdx) => {
+      for (let j = 0; j < ids.length; j++) {
+        const id = ids[j];
+        if (lastDoc[id] !== docIdx) {
+          lastDoc[id] = docIdx;
+          postings[id].push(docIdx);
+        }
+      }
+    };
+    for (let i = 0; i < docs.length; i++) {
+      const d = docs[i];
+      if (typeof d === 'string') {
+        addIds(idsOfStr(d), i);
+      } else {
+        for (let k = 0; k < d.length; k++) {
+          const chunk = d[k];
+          if (!chunk) continue;
+          addIds(Array.isArray(chunk) ? idsOfArr(chunk) : idsOfStr(chunk), i);
+        }
+      }
+    }
+
     const cache = new Map();
     function lookup(term) {
       if (cache.has(term)) return cache.get(term);
       const rows = new Set();
-      const add = word => postings.get(word).forEach(i => rows.add(i));
-      const direct = vocab.filter(w => w.startsWith(term) || (term.length >= 3 && w.includes(term)));
-      direct.forEach(add);
+      const addId = id => {
+        const list = postings[id];
+        for (let i = 0; i < list.length; i++) rows.add(list[i]);
+      };
+      let directCount = 0;
+      for (let i = 0; i < vocab.length; i++) {
+        const w = vocab[i];
+        if (w.startsWith(term) || (term.length >= 3 && w.includes(term))) {
+          directCount++;
+          addId(i);
+        }
+      }
       // Koreksi ejaan hanya dipakai bila kata yang diketik tidak ditemukan sama sekali.
       let near = [];
-      if (!direct.length && term.length >= 4) {
+      if (!directCount && term.length >= 4) {
         const max = term.length >= 8 ? 2 : 1;
         near = nearest(vocab.filter(w => w[0] === term[0]), w => closeness(term, w, max), max);
-        near.forEach(add);
+        for (let i = 0; i < near.length; i++) addId(wordToId.get(near[i]));
       }
       const alike = synonyms[term] ?? [];
-      for (const phrase of alike) texts.forEach((text, i) => { if (text.includes(` ${phrase}`)) rows.add(i); });
+      for (const phrase of alike) {
+        const sp = phrase.indexOf(' ');
+        if (sp < 0) {
+          for (let i = 0; i < vocab.length; i++) {
+            if (vocab[i].startsWith(phrase)) addId(i);
+          }
+        } else {
+          const firstId = wordToId.get(phrase.slice(0, sp));
+          const cand = firstId === undefined ? null : postings[firstId];
+          if (cand) {
+            const needle = ` ${phrase}`;
+            for (let i = 0; i < cand.length; i++) {
+              const idx = cand[i];
+              if (!rows.has(idx) && getDocText(idx).includes(needle)) rows.add(idx);
+            }
+          }
+        }
+      }
       const hit = {term, rows, near, marks: [term, ...near, ...alike]};
       cache.set(term, hit);
       return hit;
@@ -93,6 +228,29 @@ const Search = (() => {
     return entity ? {len: rule.slots.length, entity} : null;
   }
 
+  const ruleIndexCache = new WeakMap();
+  function indexRules(rules) {
+    let idx = ruleIndexCache.get(rules);
+    if (idx) return idx;
+    const byWord = new Map();
+    const dynamic = [];
+    for (const rule of rules) {
+      const first = rule.slots[0];
+      if (first instanceof Set) {
+        for (const w of first) {
+          let list = byWord.get(w);
+          if (!list) byWord.set(w, list = []);
+          list.push(rule);
+        }
+      } else {
+        dynamic.push(rule);
+      }
+    }
+    idx = {byWord, dynamic, keys: [...byWord.keys()]};
+    ruleIndexCache.set(rules, idx);
+    return idx;
+  }
+
   // Hasil: daftar rentang {start, end, entity, commit} atau {start, end, hold}.
   // commit: kecocokan lengkap dan tidak mungkin diperpanjang lagi. Tanpa commit, entitas tetap berlaku sebagai pratinjau.
   // hold: token yang sedang membentuk kata kunci filter, sehingga tidak dicari sebagai teks.
@@ -100,15 +258,32 @@ const Search = (() => {
     const toks = tokenize(text);
     const at = forced ? -1 : caret;
     const out = [];
+    const {byWord, dynamic, keys} = indexRules(rules);
     for (let i = 0; i < toks.length;) {
       let best = null;
       const opened = [];
-      for (const rule of rules) {
+      const tok = toks[i];
+      const check = rule => {
         const r = attempt(rule, toks, i, at);
-        if (!r) continue;
+        if (!r) return;
         if (r.open) opened.push([rule, r]);
         else if (!best || r.len > best.len) best = r;
+      };
+      if (tok.end === at) {
+        const seen = new Set();
+        for (let k = 0; k < keys.length; k++) {
+          if (keys[k].startsWith(tok.n)) {
+            const list = byWord.get(keys[k]);
+            for (let m = 0; m < list.length; m++) {
+              if (!seen.has(list[m])) { seen.add(list[m]); check(list[m]); }
+            }
+          }
+        }
+      } else {
+        const list = byWord.get(tok.n);
+        if (list) for (let m = 0; m < list.length; m++) check(list[m]);
       }
+      for (let m = 0; m < dynamic.length; m++) check(dynamic[m]);
       if (best) {
         const longer = forced ? [] : opened.filter(([rule]) => rule.slots.length > best.len);
         out.push({start: toks[i].start, end: toks[i + best.len - 1].end, entity: best.entity, commit: !longer.length});
@@ -254,16 +429,33 @@ const Search = (() => {
   const REGION_PHRASES = [...regionWords].flatMap(([label, words]) => words.map(p => [p, label])).sort((a, b) => b[0].length - a[0].length);
   // Nama pulau yang tersisa sesudah nama provinsi dikosongkan, misalnya "Wilayah Kalimantan", dihitung sebagai pulau.
   const ISLAND_PHRASES = ISLANDS.flatMap(([island, words]) => words.map(p => [p, island])).sort((a, b) => b[0].length - a[0].length);
+  const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const REGION_LABEL = new Map(REGION_PHRASES);
+  const REGION_RE = new RegExp(`(?<= )(${REGION_PHRASES.map(([p]) => escapeRe(p)).join('|')})(?= )`, 'g');
+  const PLACE_KEYS = Object.keys(PLACE_REGION).sort((a, b) => b.length - a.length);
+  const PLACE_RE = new RegExp(`(?<= )(${PLACE_KEYS.map(escapeRe).join('|')})(?= )`, 'g');
+  const ISLAND_LABEL = new Map(ISLAND_PHRASES);
+  const ISLAND_RE = new RegExp(`(?<= )(${ISLAND_PHRASES.map(([p]) => escapeRe(p)).join('|')})(?= )`, 'g');
+  const locateCache = new Map();
   function locate(place) {
-    let text = ` ${norm(place)} `;
+    const key = String(place ?? '');
+    let cached = locateCache.get(key);
+    if (cached) return cached;
+    let text = ` ${norm(key)} `;
     const regions = new Set(), islands = new Set();
-    for (const [p, label] of REGION_PHRASES) if (text.includes(` ${p} `)) { regions.add(label); text = text.replaceAll(` ${p} `, ' | '); }
-    for (const [p, labels] of Object.entries(PLACE_REGION)) if (text.includes(` ${p} `)) [labels].flat().forEach(l => regions.add(l));
+    text = text.replace(REGION_RE, m => { regions.add(REGION_LABEL.get(m)); return '|'; });
+    for (const m of text.matchAll(PLACE_RE)) {
+      const labels = PLACE_REGION[m[1]];
+      if (Array.isArray(labels)) for (let i = 0; i < labels.length; i++) regions.add(labels[i]);
+      else regions.add(labels);
+    }
     for (const r of regions) islands.add(ISLAND_OF.get(r));
-    for (const [p, island] of ISLAND_PHRASES) if (text.includes(` ${p} `)) islands.add(island);
-    return {regions, islands};
+    for (const m of text.matchAll(ISLAND_RE)) islands.add(ISLAND_LABEL.get(m[1]));
+    cached = {regions, islands};
+    locateCache.set(key, cached);
+    return cached;
   }
-  const regionsOf = place => locate(place).regions;
+  const regionsOf = place => new Set(locate(place).regions);
 
   // Alias instansi: nama di data formasi, nama di pengumuman, isi kurung, singkatan pada nama berkas PDF, dan alias tambahan.
   function agencyPhrases(agencies, names) {
@@ -285,17 +477,31 @@ const Search = (() => {
   const pieces = value => [...new Set(String(value ?? '').split('|').map(s => s.trim()).filter(Boolean))];
   const code = no => `F-${String(no).padStart(3, '0')}`;
   const marker = r => r.is_disabilitas === null || r.is_disabilitas === undefined || r.is_disabilitas === '' ? 'missing' : String(r.is_disabilitas);
+  const reqCache = new WeakMap();
   const prepare = (raw, i) => {
-    const requirements = raw.persyaratan.map(s => ({...s, nama: String(s.nama ?? '').trim()}));
-    const place = locate(raw.lokasi_formasi);
+    const rawReq = raw.persyaratan || [];
+    let reqInfo = reqCache.get(rawReq);
+    if (!reqInfo) {
+      const list = rawReq.map(s => ({...s, nama: String(s.nama ?? '').trim()}));
+      reqInfo = {list, hasLang: list.some(s => Number(s.mandatory) === 1 && LANG_TEST.test(s.nama))};
+      reqCache.set(rawReq, reqInfo);
+    }
+    const base = locate(raw.lokasi_formasi ?? raw.lokasi_raw);
+    let regions = base.regions, islands = base.islands;
     if (raw.region?.provinsi) {
       const declared = locate(raw.region.provinsi);
-      for (const region of declared.regions) place.regions.add(region);
-      for (const island of declared.islands) place.islands.add(island);
+      if (declared.regions.size || declared.islands.size) {
+        regions = new Set(base.regions);
+        islands = new Set(base.islands);
+        for (const region of declared.regions) regions.add(region);
+        for (const island of declared.islands) islands.add(island);
+      }
     }
-    return {...raw, ix: i, no: i + 1, programs: pieces(raw.nama_pendidikan), requirements,
-      lang: raw.language ? ['admin','post'].includes(raw.language.type)
-        : requirements.some(s => Number(s.mandatory) === 1 && LANG_TEST.test(s.nama)), ...place};
+    return {...raw, ix: i, no: i + 1,
+      programs: Array.isArray(raw.pendidikan_list) ? raw.pendidikan_list : pieces(raw.nama_pendidikan),
+      requirements: reqInfo.list,
+      lang: raw.language ? ['admin','post'].includes(raw.language.type) : reqInfo.hasLang,
+      regions, islands};
   };
 
   // Model filter: state berisi pilihan yang sudah dikunci; kueri menambah pratinjau dan kata bebas di atasnya.
@@ -324,8 +530,12 @@ const Search = (() => {
     const wordsOf = new Map();
     for (const [key, list] of named) for (const [p, value] of list) wordsOf.set(`${key}\n${value}`, `${wordsOf.get(`${key}\n${value}`) ?? ''} ${p}`);
     const entities = [...wordsOf].map(([id, text]) => { const [key, value] = id.split('\n'); return {key, value, words: [...new Set(text.trim().split(' '))]}; });
-    const index = createIndex(rows.map(r => [r.nama_jabatan, r.instansi, wordsOf.get(`agency\n${r.instansi}`), r.lokasi_formasi,
-      ...[...r.regions].map(l => wordsOf.get(`region\n${l}`)), r.nama_pendidikan, r.jobdesc, r.jabatan_kode, code(r.no), ...r.requirements.map(s => s.nama)].join(' ')), SYNONYMS);
+    let index = null;
+    const getIndex = () => index ?? (index = createIndex(rows.map(r => [
+      r.nama_jabatan, r.instansi, wordsOf.get(`agency\n${r.instansi}`), r.lokasi_formasi ?? r.lokasi_raw,
+      ...[...r.regions].map(l => wordsOf.get(`region\n${l}`)),
+      r.programs, r.jobdesc, r.jabatan_kode, code(r.no), r.requirements,
+    ]), SYNONYMS));
 
     const blank = () => ({facets: Object.fromEntries(Object.keys(facets).map(k => [k, new Set()])), flags: new Set(), age: NaN, salary: NaN});
     function apply(state, {key, value, values = [value]}) {
@@ -341,7 +551,8 @@ const Search = (() => {
       for (const s of F.previews) apply(F, s.entity);
       let rest = query;
       for (const s of [...spans].reverse()) rest = `${rest.slice(0, s.start)} ${rest.slice(s.end)}`;
-      const looked = terms(rest).map(index.lookup);
+      const restTerms = terms(rest);
+      const looked = restTerms.length ? restTerms.map(getIndex().lookup) : [];
       F.terms = looked.filter(t => t.rows.size);
       F.ignored = looked.filter(t => !t.rows.size).map(t => t.term);
       return F;
@@ -390,10 +601,16 @@ const Search = (() => {
         }
         if (!found.length) continue;
         const F = read(query.slice(0, frag[0].start), state);
-        const scored = found.map(e => ({...e, start: frag[0].start, end: frag.at(-1).end,
-          exact: words.filter(w => e.words.includes(w)).length,
-          named: covered(words, norm(e.value).split(' ')),
-          count: rows.filter(r => scope(r) && pass(r, F) && facets[e.key].test(r, e.value)).length}));
+        const baseRows = rows.filter(r => scope(r) && pass(r, F));
+        const scored = found.map(e => {
+          const test = facets[e.key].test;
+          let count = 0;
+          for (let i = 0; i < baseRows.length; i++) if (test(baseRows[i], e.value)) count++;
+          return {...e, start: frag[0].start, end: frag.at(-1).end,
+            exact: words.filter(w => e.words.includes(w)).length,
+            named: covered(words, norm(e.value).split(' ')),
+            count};
+        });
         return scored.sort((a, b) => b.exact - a.exact || b.named - a.named || b.count - a.count).slice(0, limit);
       }
       return [];
