@@ -5632,5 +5632,321 @@
    "Jadwal tidak mencantumkan tanggal Rikkes, PMK, dan Tes Psikologi secara terpisah; hanya penyampaian hasil Tes Psikologi dan PMK pada 12 April 2027."
   ],
   "peringatan": "Lampiran POLRI menulis \"S-1 Komputer\", bukan \"S-1 Ilmu Komputer\". Pastikan kesesuaian nama prodi di SSCASN."
+ },
+ {
+  "kode": "25",
+  "sumber_pdf": "25 - KEMDIKTISAINTEK - CPNS 2026.pdf",
+  "sumber_url": "https://osdm.kemdiktisaintek.go.id/pengadaan/uploads/announcements/PENGUMUMAN-SELEKSI-PENERIMAAN-CPNS-KEMDIKTISAINTEK-TA-2026-u-3cda8211ffc8.pdf",
+  "instansi": "Kementerian Pendidikan Tinggi, Sains, dan Teknologi",
+  "instansi_pdf": "Kementerian Pendidikan Tinggi, Sains, dan Teknologi (Kemdiktisaintek)",
+  "nomor_pengumuman": "4471/DST/A3/KP.01.00/2026",
+  "tanggal_pengumuman": "3 Desember 2026",
+  "alokasi_total": 10456,
+  "jabatan_relevan": [
+   {
+    "nama": "Pranata Komputer Ahli Pertama",
+    "alokasi_umum": 11,
+    "alokasi_total": 11,
+    "penghasilan": "Rp2.785.700 – Rp7.380.850",
+    "tugas": "Melaksanakan kegiatan teknologi informasi berbasis komputer yang meliputi tata kelola dan tata laksana teknologi informasi.",
+    "kualifikasi": "S-1 Ilmu Komputer bersama rumpun informatika lain; daftar prodi berbeda per lokasi",
+    "penempatan": "Pusat Data dan Teknologi Informasi Setjen 5; Universitas Nusa Cendana 2; Universitas Singaperbangsa Karawang 1; Institut Teknologi Bacharuddin Jusuf Habibie 1; LLDIKTI Wilayah XII 1; Akademi Komunitas Negeri Rejang Lebong 1.",
+    "syarat_khusus": [],
+    "materi_skb": [],
+    "halaman": [
+     8
+    ]
+   },
+   {
+    "nama": "Penata Kelola Sistem dan Teknologi Informasi",
+    "alokasi_umum": 3,
+    "alokasi_total": 3,
+    "penghasilan": "Rp2.785.700 – Rp6.700.850",
+    "tugas": null,
+    "kualifikasi": "S-1 Ilmu Komputer bersama rumpun informatika lain; daftar prodi berbeda per lokasi",
+    "penempatan": "Pusat Data dan Teknologi Informasi Setjen 2; LLDIKTI Wilayah XVII 1.",
+    "syarat_khusus": [],
+    "materi_skb": [],
+    "halaman": [
+     6
+    ]
+   },
+   {
+    "nama": "Penelaah Teknis Kebijakan",
+    "alokasi_umum": 80,
+    "alokasi_total": 96,
+    "penghasilan": "Unit utama: Rp2.785.700 – Rp6.700.850; SMA Unggul Garuda Baru: Rp9.880.850 – Rp11.670.350",
+    "tugas": "Di SMA Unggul Garuda Baru: melaksanakan penelaahan, analisis, pengkajian teknis, serta penyusunan bahan rekomendasi kebijakan dan tata kelola penyelenggaraan pendidikan unggulan, program akademik, pembinaan asrama, dan kemitraan.",
+    "kualifikasi": "S-1 Ilmu Komputer tercantum bersama banyak prodi lain; daftar prodi berbeda per lokasi",
+    "penempatan": "SMA Unggul Garuda Baru di Belitung Timur, Timor Tengah Selatan, Konawe Selatan, Manokwari, Mempawah, dan Rejang Lebong masing-masing 9 umum, Bulungan 8 umum, ditambah 1 lulusan terbaik dan 1 disabilitas per sekolah; Pusat Data dan Teknologi Informasi Setjen 9 umum + 1 disabilitas; Biro Hukum Setjen 7 umum + 1 disabilitas; Sekretariat Inspektorat Jenderal 2 umum.",
+    "syarat_khusus": [
+     "Penempatan SMA Unggul Garuda Baru: sertifikat bahasa Inggris minimal IELTS 5,5, TOEFL iBT 51, atau PTE Academic 45,4, diunggah pada kolom sertifikat bahasa asing.",
+     "Penempatan SMA Unggul Garuda Baru: bersedia bertempat tinggal di lingkungan sekolah berasrama."
+    ],
+    "materi_skb": [
+     "Penempatan SMA Unggul Garuda Baru: SKB CAT BKN (kemampuan umum dan khusus jabatan) 80%, psikotes 10% (menggugurkan; hasil \"tidak direkomendasikan\" gugur), wawancara 10%.",
+     "Penempatan unit utama: SKB CAT BKN."
+    ],
+    "halaman": [
+     7,
+     11,
+     13,
+     14
+    ]
+   },
+   {
+    "nama": "Arsiparis Ahli Pertama",
+    "alokasi_umum": 9,
+    "alokasi_total": 10,
+    "penghasilan": "Rp2.785.700 – Rp7.380.850",
+    "tugas": "Melaksanakan kegiatan pengelolaan arsip dinamis, pengelolaan arsip statis, pembinaan kearsipan, serta pengolahan dan penyajian arsip menjadi informasi.",
+    "kualifikasi": "S-1 Ilmu Komputer tercantum bersama prodi kearsipan, administrasi, dan informatika; daftar prodi berbeda per lokasi",
+    "penempatan": "Universitas Indonesia 5; Universitas Sumatera Utara 2 umum + 1 disabilitas; Institut Pertanian Bogor 1; Biro Hukum Setjen 1.",
+    "syarat_khusus": [],
+    "materi_skb": [],
+    "halaman": [
+     4
+    ]
+   },
+   {
+    "nama": "Pranata Laboratorium Pendidikan Ahli Pertama",
+    "alokasi_umum": 4,
+    "alokasi_total": 4,
+    "penghasilan": "Rp2.785.700 – Rp7.380.850",
+    "tugas": "Melaksanakan kegiatan pengelolaan laboratorium yang meliputi perencanaan, pengoperasian peralatan dan penggunaan bahan, pemeliharaan peralatan dan bahan, pengevaluasian sistem kerja, dan pengembangan kegiatan laboratorium.",
+    "kualifikasi": "S-1 Ilmu Komputer; sebagian lokasi juga menerima prodi informatika lain",
+    "penempatan": "Universitas Palangka Raya 1; Universitas Pattimura 1; Institut Teknologi Bacharuddin Jusuf Habibie 1; UPN \"Veteran\" Jakarta 1.",
+    "syarat_khusus": [],
+    "materi_skb": [],
+    "halaman": [
+     8
+    ]
+   },
+   {
+    "nama": "Analis Kerja Sama Ahli Pertama",
+    "alokasi_umum": 2,
+    "alokasi_total": 2,
+    "penghasilan": "Rp2.785.700 – Rp7.380.850",
+    "tugas": "Melaksanakan kegiatan analisis dan evaluasi di bidang kerja sama dalam negeri dan luar negeri serta penyusunan rekomendasi kebijakan kerja sama.",
+    "kualifikasi": "S-1 Ilmu Komputer tercantum bersama prodi lain; daftar prodi berbeda per lokasi",
+    "penempatan": "Universitas Negeri Medan 1; Politeknik Pertanian Negeri Pangkajene Kepulauan 1.",
+    "syarat_khusus": [],
+    "materi_skb": [],
+    "halaman": [
+     3
+    ]
+   },
+   {
+    "nama": "Perencana Ahli Pertama",
+    "alokasi_umum": 1,
+    "alokasi_total": 1,
+    "penghasilan": "Rp2.785.700 – Rp7.380.850",
+    "tugas": "Menyiapkan, mengkaji, merumuskan kebijakan dan menyusun rencana pembangunan pada kementerian, termasuk mengendalikan, memantau, dan mengevaluasi pelaksanaan rencana pembangunan.",
+    "kualifikasi": "S-1 Ilmu Komputer tercantum bersama prodi administrasi, ekonomi, dan informatika",
+    "penempatan": "LLDIKTI Wilayah II 1.",
+    "syarat_khusus": [],
+    "materi_skb": [],
+    "halaman": [
+     7
+    ]
+   }
+  ],
+  "syarat_umum": {
+   "usia": "18-35 tahun per tanggal pendaftaran daring di SSCASN (40 tahun untuk dokter/dokter gigi spesialis dan dosen berkualifikasi doktor)",
+   "ipk_min": "2,80 (skala 4,00) untuk tenaga kependidikan dan teknis; 3,00 untuk dosen",
+   "akreditasi": "Ijazah dari perguruan tinggi dan/atau program studi terakreditasi BAN-PT atau LAM pada saat kelulusan; lulusan luar negeri wajib memiliki penyetaraan ijazah dari kementerian bidang pendidikan tinggi",
+   "daftar": [
+    "Warga Negara Indonesia yang bertakwa kepada Tuhan Yang Maha Esa, setia dan taat kepada Pancasila, UUD 1945, dan NKRI",
+    "Tidak pernah dipidana penjara berdasarkan putusan berkekuatan hukum tetap karena tindak pidana dengan pidana penjara 2 tahun atau lebih",
+    "Tidak berkedudukan sebagai CPNS, PNS, prajurit TNI, atau anggota Polri pada saat melamar",
+    "Tidak pernah diberhentikan dengan hormat tidak atas permintaan sendiri atau tidak dengan hormat sebagai PNS, PPPK, prajurit TNI, atau anggota Polri, atau diberhentikan tidak dengan hormat sebagai pegawai swasta",
+    "Tidak menjadi anggota atau pengurus partai politik atau terlibat politik praktis",
+    "Kualifikasi pendidikan sesuai persyaratan jabatan",
+    "Sehat jasmani dan rohani sesuai persyaratan jabatan",
+    "Tidak pernah melakukan atau terlibat pelanggaran seleksi dalam 3 tahun terakhir",
+    "Tidak berstatus peserta lulus seleksi calon ASN yang sedang dalam proses pengusulan penetapan NIP",
+    "Tidak mengonsumsi atau menggunakan narkotika, psikotropika, prekursor, dan zat adiktif lainnya",
+    "Tidak terlibat organisasi kemasyarakatan yang dinyatakan terlarang oleh pemerintah",
+    "Pelamar yang terikat perjanjian kerja atau ikatan dinas wajib mendapat persetujuan pimpinan atau pejabat yang berwenang",
+    "Tidak mengajukan pindah instansi dan tidak mengajukan mutasi antarsatuan kerja dengan alasan pribadi paling singkat 5 tahun sejak diangkat menjadi PNS",
+    "Bersedia ditempatkan di seluruh wilayah NKRI atau negara lain yang ditentukan Kemdiktisaintek"
+   ]
+  },
+  "dokumen": [
+   {
+    "nama": "Surat lamaran dan surat pernyataan",
+    "ketentuan": "Dibuat dan diunduh dari akun SSCASN, ditandatangani basah atau elektronik, dibubuhi meterai tempel atau e-meterai Rp10.000, digabung dalam 1 file PDF."
+   },
+   {
+    "nama": "Transkrip nilai dan ijazah",
+    "ketentuan": "Pindaian dokumen asli. Dokumen peminatan, ijazah jenjang sebelumnya, atau sertifikat keahlian yang dipersyaratkan digabung dalam 1 file PDF pada kolom transkrip nilai. Surat keterangan lulus sementara tidak dapat digunakan."
+   },
+   {
+    "nama": "Lulusan luar negeri",
+    "ketentuan": "Transkrip asli, surat penyetaraan ijazah, dan keputusan konversi IPK dari kementerian bidang pendidikan tinggi."
+   },
+   {
+    "nama": "Jalur lulusan terbaik (cum laude)",
+    "ketentuan": "Bukti predikat \"dengan pujian\" serta bukti akreditasi A/Unggul perguruan tinggi dan program studi pada saat kelulusan."
+   },
+   {
+    "nama": "Pelamar penyandang disabilitas",
+    "ketentuan": "Surat keterangan dokter rumah sakit pemerintah atau puskesmas tentang jenis dan derajat disabilitas, serta tautan video singkat aktivitas sesuai jabatan. Berlaku untuk jalur umum maupun khusus."
+   },
+   {
+    "nama": "Jalur Putra/Putri Papua",
+    "ketentuan": "Akta kelahiran atau surat keterangan lahir dan surat keterangan kepala desa atau kepala suku."
+   },
+   {
+    "nama": "Penempatan SMA Unggul Garuda Baru",
+    "ketentuan": "Sertifikat TOEFL, IELTS, atau PTE pada kolom unggah sertifikat bahasa asing."
+   }
+  ],
+  "ketentuan_unggah": "Pendaftaran dan unggah dokumen dilakukan daring melalui https://sscasn.bkn.go.id. Panitia tidak menerima berkas fisik.",
+  "jadwal": [
+   {
+    "kegiatan": "Pengumuman seleksi",
+    "waktu": "3–17 Desember 2026"
+   },
+   {
+    "kegiatan": "Pendaftaran",
+    "waktu": "5–21 Desember 2026"
+   },
+   {
+    "kegiatan": "Seleksi administrasi",
+    "waktu": "5 Desember 2026 – 4 Januari 2027"
+   },
+   {
+    "kegiatan": "Pengumuman hasil seleksi administrasi",
+    "waktu": "5–8 Januari 2027"
+   },
+   {
+    "kegiatan": "Masa sanggah",
+    "waktu": "9–11 Januari 2027"
+   },
+   {
+    "kegiatan": "Jawab sanggah",
+    "waktu": "9–13 Januari 2027"
+   },
+   {
+    "kegiatan": "Pengumuman pascasanggah",
+    "waktu": "14–16 Januari 2027"
+   },
+   {
+    "kegiatan": "Pengumuman peserta, waktu, dan tempat SKD",
+    "waktu": "27 Januari – 1 Februari 2027"
+   },
+   {
+    "kegiatan": "Pelaksanaan SKD",
+    "waktu": "2–21 Februari 2027"
+   },
+   {
+    "kegiatan": "Pengumuman hasil SKD",
+    "waktu": "1–7 Maret 2027"
+   },
+   {
+    "kegiatan": "Pemilihan titik lokasi SKB CAT oleh peserta",
+    "waktu": "18–20 Maret 2027"
+   },
+   {
+    "kegiatan": "Pengumuman peserta, waktu, dan tempat SKB CAT",
+    "waktu": "24–29 Maret 2027"
+   },
+   {
+    "kegiatan": "Pelaksanaan SKB CAT",
+    "waktu": "30 Maret – 6 April 2027"
+   },
+   {
+    "kegiatan": "Pelaksanaan SKB non-CAT",
+    "waktu": "3–12 April 2027"
+   },
+   {
+    "kegiatan": "Pengumuman kelulusan",
+    "waktu": "15–20 April 2027"
+   },
+   {
+    "kegiatan": "Masa sanggah kelulusan",
+    "waktu": "21–23 April 2027"
+   },
+   {
+    "kegiatan": "Jawab sanggah kelulusan",
+    "waktu": "21–24 April 2027"
+   },
+   {
+    "kegiatan": "Pengumuman kelulusan pascasanggah",
+    "waktu": "29 April – 2 Mei 2027"
+   },
+   {
+    "kegiatan": "Pengisian DRH NIP",
+    "waktu": "3–17 Mei 2027"
+   },
+   {
+    "kegiatan": "Usul penetapan NIP",
+    "waktu": "8–22 Mei 2027"
+   }
+  ],
+  "jadwal_catatan": "Jadwal dapat berubah sesuai penetapan Panselnas. Perubahan diumumkan melalui https://osdm.kemdiktisaintek.go.id/pengadaan.",
+  "tahapan": [
+   {
+    "nama": "Seleksi administrasi",
+    "metode": "Verifikasi dokumen yang diunggah di SSCASN",
+    "bobot": null,
+    "keterangan": "Pelamar TMS dapat menyanggah paling lama 3 hari sejak pengumuman hasil."
+   },
+   {
+    "nama": "SKD",
+    "metode": "CAT (TWK, TIU, TKP)",
+    "bobot": 40,
+    "keterangan": "Nilai ambang batas sesuai Kepmen PANRB Nomor 674 Tahun 2026. Peserta SKB paling banyak 3 kali jumlah kebutuhan jabatan. Pelamar dapat memakai nilai SKD TA 2024 dengan syarat NIK dan jenjang pendidikan sama."
+   },
+   {
+    "nama": "SKB",
+    "metode": "CAT BKN; SKB tambahan untuk dosen dan formasi SMA Unggul Garuda Baru",
+    "bobot": 60,
+    "keterangan": "Tenaga kependidikan SMA Unggul Garuda Baru mengikuti psikotes dan wawancara selain CAT."
+   }
+  ],
+  "bobot": {
+   "skd": 40,
+   "skb": 60,
+   "rincian_skb": [
+    {
+     "komponen": "SKB CAT BKN (tenaga kependidikan SMA Unggul Garuda Baru)",
+     "bobot": 80
+    },
+    {
+     "komponen": "Psikotes, menggugurkan",
+     "bobot": 10
+    },
+    {
+     "komponen": "Wawancara, tidak menggugurkan",
+     "bobot": 10
+    }
+   ],
+   "catatan": "Nilai akhir = 40% SKD + 60% SKB. Rincian komponen di atas berlaku untuk tenaga kependidikan SMA Unggul Garuda Baru, termasuk Penelaah Teknis Kebijakan. Pengumuman tidak merinci SKB tambahan untuk jabatan nondosen di unit utama, PTN, dan LLDIKTI."
+  },
+  "kelulusan": [
+   "Kelulusan akhir ditentukan dari integrasi nilai SKD 40% dan SKB 60% yang diolah Panselnas.",
+   "Nilai akhir sama diurutkan berdasarkan nilai kumulatif SKD, lalu TKP, TIU, TWK, IPK, dan usia tertinggi.",
+   "Kebutuhan umum yang belum terpenuhi dapat diisi pelamar kebutuhan khusus dengan jabatan, kualifikasi, dan lokasi sama yang memenuhi ambang batas SKD umum.",
+   "Keputusan panitia seleksi bersifat mutlak dan tidak dapat diganggu gugat."
+  ],
+  "ketentuan_penting": [
+   "Pelamar hanya boleh melamar 1 instansi dan 1 jabatan; melamar lebih dari itu atau memakai 2 NIK berakibat gugur.",
+   "Peserta yang tidak hadir pada salah satu tahapan dinyatakan gugur.",
+   "Peserta lulus yang mengundurkan diri setelah mendapat persetujuan NIP tidak boleh melamar ASN selama 2 tahun anggaran berikutnya.",
+   "Penyandang disabilitas netra pada kebutuhan umum mendapat durasi SKD 100 menit.",
+   "Panitia tidak menerima berkas fisik dan seluruh informasi resmi diumumkan melalui https://osdm.kemdiktisaintek.go.id/pengadaan."
+  ],
+  "kontak": {
+   "laman": "https://osdm.kemdiktisaintek.go.id/pengadaan ; https://sscasn.bkn.go.id",
+   "email": "ult@kemdiktisaintek.go.id",
+   "telepon": "126 (hari kerja, 08.00-16.00 WIB)"
+  },
+  "catatan_ekstraksi": [
+   "Kuota per jabatan dihitung dari data SSCASN untuk formasi yang mencantumkan S-1 Ilmu Komputer, bukan dari total lampiran per jabatan.",
+   "Penghasilan dan tugas jabatan diambil dari Bagian C pengumuman. Tugas Penata Kelola Sistem dan Teknologi Informasi serta Penelaah Teknis Kebijakan unit utama terpotong dalam ekstraksi teks tabel, sehingga tidak dicantumkan; uraian tugas per formasi tersedia di detail SSCASN.",
+   "Nomor halaman mengacu pada berkas PDF pengumuman resmi yang diunduh dari laman OSDM Kemdiktisaintek pada 8 Desember 2026."
+  ]
  }
 ]

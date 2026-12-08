@@ -1,4 +1,4 @@
-import Search from './search-engine.js?v=search-agency-1';
+import Search from './search-engine.js?v=kemdiktisaintek-1';
 
 const archive = 'https://github.com/muhammad-zainal-muttaqin/cpns-scraping/blob/25eb506a0359007ba1a8858dd3b9bf9a7adfd09c/CASN/';
 const jobKey = (name) => Search.norm(name?.split('(')[0]);
@@ -44,7 +44,7 @@ export function createAgencyNotes(agencies, escapeHtml, link, list) {
     const stages = info.tahapan?.map(stage => `<li><strong>${escapeHtml(stage.nama)}.</strong> ${escapeHtml([stage.metode,stage.keterangan].filter(Boolean).join(' · '))}</li>`).join('');
     const documents = info.dokumen?.map(doc => `<li><strong>${escapeHtml(doc.nama)}.</strong> ${escapeHtml(doc.ketentuan)}</li>`).join('');
     return `
-      <p class="muted">${escapeHtml([info.nomor_pengumuman,info.tanggal_pengumuman].filter(Boolean).join(' · '))} ${link(archive + encodeURIComponent(info.sumber_pdf),'PDF sumber dari arsip')}</p>
+      <p class="muted">${escapeHtml([info.nomor_pengumuman,info.tanggal_pengumuman].filter(Boolean).join(' · '))} ${info.sumber_url ? link(info.sumber_url,'PDF sumber resmi') : link(archive + encodeURIComponent(info.sumber_pdf),'PDF sumber dari arsip')}</p>
       ${paragraphs([info.peringatan])}
       ${jobsHtml(info,jobName)}
       ${details('Tahapan dan bobot seleksi',

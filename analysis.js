@@ -95,6 +95,7 @@ const selectionRules = new Map([
   ['Kementerian Kelautan dan Perikanan', ['extra', 'Ringkasan pengumuman untuk kualifikasi sarjana memuat CAT dan tes tambahan yang menilai potensi, pertimbangan situasional, serta kemampuan umum. Cek rincian pada pengumuman.']],
   ['Kementerian Pendidikan Dasar dan Menengah', ['cat', 'Untuk jabatan nonguru dalam katalog Ilkom, pengumuman mencantumkan SKB CAT BKN.']],
   ['Kementerian Hak Asasi Manusia', ['extra', 'Pengumuman memuat SKB CAT, praktik kerja, dan wawancara.']],
+  ['Kementerian Pendidikan Tinggi, Sains, dan Teknologi', ['extra', 'Untuk penempatan SMA Unggul Garuda Baru, SKB terdiri dari CAT 80%, psikotes 10% yang menggugurkan, dan wawancara 10%. Untuk unit utama, PTN, dan LLDIKTI, pengumuman hanya mencantumkan SKB CAT BKN bagi jabatan nondosen.']],
   ['Badan Gizi Nasional', ['cat', 'Pengumuman mencantumkan SKB CAT BKN.']],
   ['Badan Pusat Statistik', ['cat', 'Pengumuman mencantumkan SKB CAT BKN.']],
   ['Kementerian Hukum', ['cat', 'Pengumuman mencantumkan SKB CAT BKN.']],

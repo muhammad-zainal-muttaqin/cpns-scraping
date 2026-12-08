@@ -247,7 +247,8 @@ const Search = (() => {
     'analis imigrasi': 'analis keimigrasian', diplomatik: 'pranata informasi diplomatik', 'teknologi pembelajaran': 'pengembang teknologi pembelajaran',
     perizinan: 'penata perizinan', manggala: 'manggala informatika'};
   const AGENCY_ALIASES = {kemenlu: '20', kejagung: '11', 'kejaksaan agung': '11', imipas: '16', 'mahkamah agung': '09', kemendikbud: '02', diknas: '02',
-    kemkes: '03', kemhut: '05', klhk: '05', kemkop: '07', kemham: '17', kemkeu: '21', kemtan: '22', kemkum: '15', polisi: '24', kepolisian: '24'};
+    kemkes: '03', kemhut: '05', klhk: '05', kemkop: '07', kemham: '17', kemkeu: '21', kemtan: '22', kemkum: '15', polisi: '24', kepolisian: '24',
+    kemendiktisaintek: '25', diktisaintek: '25', dikti: '25'};
   const regionWords = new Map(REGIONS.map(([label, ...alias]) => [label, [norm(label), ...alias]]));
   // Frasa terpanjang diperiksa dulu lalu dikosongkan, sehingga "Papua Barat Daya" tidak ikut terhitung sebagai "Papua" atau "Papua Barat".
   const REGION_PHRASES = [...regionWords].flatMap(([label, words]) => words.map(p => [p, label])).sort((a, b) => b[0].length - a[0].length);

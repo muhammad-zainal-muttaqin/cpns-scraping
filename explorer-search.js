@@ -1,4 +1,4 @@
-import Search from './search-engine.js?v=search-agency-1';
+import Search from './search-engine.js?v=kemdiktisaintek-1';
 
 const types = {agency:'Instansi', role:'Jabatan', island:'Pulau', region:'Wilayah', disability:'Disabilitas'};
 const flags = {multi:'Lebih dari satu kursi', nolang:'Tanpa tes bahasa wajib', task:'Ada uraian tugas', saved:'Dalam perbandingan'};
