@@ -306,14 +306,15 @@
   "instansi": "Badan Intelijen Negara",
   "pattern": ".*",
   "type": "extra",
-  "text": "Nilai akhir SKD 40% + SKB 60%. Menurut pemberitaan atas Pengumuman PENG-01/PANSEL CPNS/XI/2026: SKB terdiri dari tes psikologi 70%, pemeriksaan kesehatan fisik dan jiwa 25%, dan tes kesegaran jasmani 5%, ditambah tes pendalaman mental ideologi serta pemeriksaan bakat dan minat tanpa bobot. Salinan resmi pengumuman tidak dapat kami akses; cek di laman BIN.",
-  "url": "https://www.medcom.id/pendidikan/jobseeker/yNLZxo6k-syarat-cpns-bin-2026-lengkap-usia-ipk-tinggi-badan-hingga-dokumen"
+  "text": "SKB tanpa CAT, dilaksanakan terpusat di Jakarta: tes psikologi 70% (kecerdasan, sikap kerja, kehidupan perasaan, penyesuaian sosial; gugur jika nilai ≤54), tes kesehatan fisik dan jiwa 25% (gugur jika Status Kesehatan 4), tes kesegaran jasmani 5% (lari 12 menit, pull up, sit up, push up, shuttle run; gugur jika nilai ≤40). Tes pendalaman mental ideologi bernilai MS/TMS; pemeriksaan bakat dan minat tidak menggugurkan. Nilai akhir SKD 40% + SKB 60% (Pengumuman PENG-01/PANSEL CPNS/XI/2026).",
+  "url": "https://formasi-cpns.web.id/static/pdf/skb-2026/27-bin.pdf",
+  "label": "SKB tanpa CAT: psikologi, kesehatan, jasmani"
  },
  {
   "instansi": "Kepolisian Negara",
   "pattern": ".*",
   "type": "extra",
-  "text": "Nilai akhir SKD 40% + SKB 60%. Menurut pemberitaan atas Pengumuman Kapolri Peng/33/XI/KEP./2026: SKB CAT BKN 70% dan tes psikologi Polri 30%; pemeriksaan kesehatan dan penelitian kepribadian (PMK, nilai minimal 60) bersifat menggugurkan. Salinan resmi lampiran tidak dapat kami akses; cek di laman Polri.",
-  "url": "https://www.drillo.id/blog/cpns-polri-2026"
+  "text": "SKB: CAT BKN 70% dan tes psikologi Polri 30% (kecerdasan, kepribadian, sikap kerja). SKB tambahan bernilai MS/TMS: pemeriksaan kesehatan (Rikkes) oleh Pusdokkes Polri, gugur pada stakes 4, dan penelusuran mental kepribadian (PMK) oleh Divpropam, lulus jika nilai minimal 60. Nilai akhir SKD 40% + SKB 60% (Pengumuman Kapolri Peng/33/XI/KEP./2026).",
+  "url": "https://formasi-cpns.web.id/static/pdf/skb-2026/22-polri.pdf"
  }
 ]

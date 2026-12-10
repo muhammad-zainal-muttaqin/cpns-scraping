@@ -838,11 +838,11 @@ export const JF_DATA = {
   "url": null
  },
  "PENATA PERIZINAN": {
-  "bkn": "none",
+  "bkn": null,
   "levels": {},
-  "note": "",
-  "perpres": "Perpres 110/2026 (reported by Metro TV, Tribunnews, Liputan6, tvOne, 18-19 Nov 2026)",
-  "url": "https://www.metrotvnews.com/read/b3JC9vJa-pemerintah-atur-tunjangan-asn-penata-perizinan"
+  "note": "Perpres 110/2026 (ditetapkan November 2026) mengatur tunjangan jabatan Penata Perizinan, tetapi teks dan besarannya belum dipublikasikan di JDIH. Sampai besaran resmi terbit, dihitung dengan tunjangan umum.",
+  "perpres": null,
+  "url": "https://berita.liputan6.com/peristiwa/read/8338472/asn-penata-perizinan-bakal-dapat-tunjangan-jabatan-ini-aturan-barunya"
  },
  "PENERJEMAH": {
   "bkn": "match",

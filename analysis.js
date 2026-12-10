@@ -134,7 +134,7 @@ export function selectionOf(record, docs) {
   const hits = [...specific, ...own.filter(r => r.pattern === '.*' && !(r.fallback && specific.length))];
   if (hits.length) {
     const type = hits.some(r => r.type === 'extra') ? 'extra' : 'cat';
-    return {type, label: type === 'cat' ? 'SKB CAT saja' : 'CAT dan SKB tambahan',
+    return {type, label: hits.find(r => r.label)?.label || (type === 'cat' ? 'SKB CAT saja' : 'CAT dan SKB tambahan'),
       text: [...new Set(hits.map(r => r.text))].join(' '), url: hits[0].url || document?.url || official.sscasn};
   }
   return {type:'unknown',label:'Tipe SKB perlu dicek',
