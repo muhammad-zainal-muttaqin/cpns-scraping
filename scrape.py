@@ -198,6 +198,54 @@ def convert(raw, previous):
     }
 
 
+def write_all(records):
+    """Every CPNS formation, all degrees: one small index plus one compact file per agency (loaded on demand)."""
+    out = ROOT / 'data' / 'semua'
+    out.mkdir(parents=True, exist_ok=True)
+    for old in out.glob('*.json'):
+        old.unlink()
+    rows = [r for r in records if r['jenis_pengadaan'] == 'CPNS']
+    converted = []
+    for raw in rows:
+        lokasi = location(raw['lokasi_formasi'])
+        rec = convert({**raw}, {})
+        rec['region'] = region(lokasi, raw['instansi'])
+        converted.append(rec)
+    agencies = sorted({r['instansi'] for r in converted})
+    groups = {k: {} for k in ('jabatan', 'jurusan', 'provinsi', 'jalur')}
+    index_agencies = []
+    for i, name in enumerate(agencies):
+        items = sorted((r for r in converted if r['instansi'] == name),
+                       key=lambda r: (r['nama_jabatan'], r['jenis_formasi'], r['lokasi_raw'], r['id']))
+        compact = compact_catalog({'records': items})
+        (out / f'{i}.json').write_text(json.dumps(compact, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+        index_agencies.append([name, len(items), sum(r['jumlah'] for r in items)])
+        for r in items:
+            keys = {
+                'jabatan': [r['nama_jabatan']],
+                'jurusan': r['pendidikan_list'] or ['Tidak tercantum'],
+                'provinsi': [(r['region'] or {}).get('provinsi') or 'Belum terpetakan'],
+                'jalur': [r['jenis_formasi']],
+            }
+            for mode, names in keys.items():
+                for key in set(names):
+                    g = groups[mode].setdefault(key, [0, 0, set()])
+                    g[0] += 1
+                    g[1] += r['jumlah']
+                    g[2].add(i)
+    index = {
+        'v': 1, 'source': API, 'official_source': OFFICIAL_PAGE,
+        'source_date': datetime.now(timezone.utc).isoformat(),
+        'formasi': len(converted), 'kursi': sum(r['jumlah'] for r in converted),
+        'agencies': index_agencies,
+        'groups': {mode: sorted([[k, v[0], v[1], sorted(v[2])] for k, v in g.items()], key=lambda x: -x[2])
+                   for mode, g in groups.items()},
+    }
+    (out / 'index.json').write_text(json.dumps(index, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+    print(f'Semua jurusan: {len(converted):,} formasi, {len(agencies)} instansi, '
+          f'{len(groups["jurusan"]):,} jurusan')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--skip-pelamar', action='store_true', help='jangan unduh statistik pelamar LangitCASN')
@@ -234,6 +282,7 @@ def main():
         'records_scanned': len(records), 'records': match, 'agency_capacity': dict(capacity),
     }
     write_json('formasi.json', catalog)
+    write_all(records)
     write_json('formasi-compact.json', compact_catalog(catalog))
     if not args.skip_pelamar:
         write_json('pelamar-langitcasn.json', fetch(MIRROR + 'pelamar_snapshot.json', {'Accept': 'application/json'}))

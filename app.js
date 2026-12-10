@@ -140,18 +140,22 @@ const loadCatalog = () => loaders.catalog ??= Promise.all([
 ]).then(([raw, sources, analysis]) => {
   analysisMod = analysis;
   catalog = hydrateCatalog(raw);
-  records = catalog.records.map(record => ({
+  records = catalog.records.map(record => enrichRecord(record, analysis, sources));
+  byId = new Map(records.map(record => [record.id, record]));
+  selected = new Set(saved('ilkom-compare', []).filter(id => byId.has(id)).slice(0, 4));
+  return catalog;
+});
+
+function enrichRecord(record, analysis, sources) {
+  return {
     ...record,
     balance: record.jumlah >= record.pendidikan_list.length ? 'wide'
       : record.jumlah >= record.pendidikan_list.length / 2 ? 'medium' : 'tight',
     career: analysis.careerOf(record),
     language: analysis.languageOf(record),
     selection: analysis.selectionOf(record, sources.docs),
-  }));
-  byId = new Map(records.map(record => [record.id, record]));
-  selected = new Set(saved('ilkom-compare', []).filter(id => byId.has(id)).slice(0, 4));
-  return catalog;
-});
+  };
+}
 
 function getUmumSeats() {
   if (umumSeats) return umumSeats;
@@ -976,12 +980,13 @@ async function ensureView(view) {
       await loadReferences();
       renderSchedule();
     } else if (view === 'rekap') {
-      const [, rekap, analysis, insight] = await Promise.all([loadCatalog(), loadRekapMod(), loadAnalysis(), loadInsight(), loadLogos()]);
+      const [, rekap, analysis, insight] = await Promise.all([loadCatalog(), loadRekapMod(), loadAnalysis(), loadInsight(), loadLogos(), loadReferences()]);
       // The detail dialog's close button is otherwise wired only by the Jelajah view.
       dialog.querySelector('.close').addEventListener('click', () => dialog.close());
-      rekap.renderRekap($('#rekap'), {
-        records, catalog, escapeHtml, quantity, money, agencyMark, analysis, insight,
-        openDetail: id => showDetail(byId.get(id)),
+      await rekap.renderRekap($('#rekap'), {
+        escapeHtml, quantity, money, agencyMark, analysis, insight, loadJson,
+        prepare: raw => hydrateCatalog(raw).records.map(record => enrichRecord(record, analysis, references)),
+        openDetail: record => showDetail(record),
       });
     } else if (view === 'pelamar') {
       const [,, sel] = await Promise.all([loadCatalog(), loadSnapshots(), loadSelectMod()]);
