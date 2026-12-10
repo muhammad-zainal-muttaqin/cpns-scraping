@@ -6,16 +6,14 @@ const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;
 export const escapeHtml = v => String(v ?? '').replace(/[&<>"']/g, ch => ESC[ch]);
 const numFmt = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 });
 const idrFmt = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
-export const quantity = v => numFmt.format(v);
+export const quantity = v => (Number.isInteger(v) && v >= 0 && v < 1000 ? String(v) : numFmt.format(v));
 export const money = v => idrFmt.format(v);
 export const officialLink = (url, name) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(name)}</a>`;
 export const list = items => `<ul>${items.map(i => `<li>${escapeHtml(i)}</li>`).join('')}</ul>`;
 export const finance = r => {
   const { penghasilan_min: min, penghasilan_max: max } = r;
-  if (min > 0 && max > 0) return min === max ? money(min) : `${money(min)} – ${money(max)}`;
-  if (min > 0) return `Mulai ${money(min)}`;
-  if (max > 0) return `Hingga ${money(max)}`;
-  return 'Tidak dicantumkan SSCASN (lihat proyeksi THP)';
+  return min > 0 && max > 0 ? (min === max ? money(min) : `${money(min)} – ${money(max)}`)
+    : min > 0 ? `Mulai ${money(min)}` : max > 0 ? `Hingga ${money(max)}` : 'Tidak dicantumkan SSCASN (lihat proyeksi THP)';
 };
 
 const PATHS = {
@@ -54,8 +52,7 @@ export function icon(name) {
   if (typeof document !== 'undefined' && !spriteMounted && document.body) {
     spriteMounted = true;
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('hidden', '');
-    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('hidden', ''); svg.setAttribute('aria-hidden', 'true');
     svg.innerHTML = Object.entries(PATHS).map(([k, d]) => `<symbol id="i-${k}" viewBox="0 0 24 24">${d}</symbol>`).join('');
     document.body.prepend(svg);
   }
@@ -79,29 +76,25 @@ const NON_ASCII = /[^\x00-\x7F]/;
 const searchNorm = v => NON_ASCII.test(v) ? v.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('id-ID') : v.toLowerCase();
 const ROW_H = 34;
 const selValueDesc = typeof HTMLSelectElement !== 'undefined' ? Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value') : null;
-
 export const refreshSearchableSelect = select => controls.get(select)?.();
 
-// Virtualized option store for large <select> (e.g. 4,464 prodi): keeps 1-2 <option> DOM nodes instead of 4,465!
-export function setVirtualOptions(select, values, any, preferred = '') {
+export function setVirtualOptions(select, values, any, preferred = '', preRaw = null) {
+  const norms = preRaw ? preRaw.toLowerCase().split('\x00') : null;
   const items = new Array(values.length + 1);
   items[0] = { value: '', text: any, norm: searchNorm(any) };
   const valSet = new Set();
   for (let i = 0; i < values.length; i++) {
     const v = values[i];
     valSet.add(v);
-    items[i + 1] = { value: v, text: v, norm: searchNorm(v) };
+    items[i + 1] = { value: v, text: v, norm: norms ? norms[i] : searchNorm(v) };
   }
-  select._vItems = items;
-  select._vSet = valSet;
-  select._vAny = any;
+  select._vItems = items; select._vSet = valSet; select._vAny = any;
   if (!select._vPatched) {
     select._vPatched = true;
     Object.defineProperty(select, 'value', {
       get() { return selValueDesc.get.call(this); },
       set(v) {
-        const s = String(v ?? '');
-        const valid = s && this._vSet?.has(s) ? s : '';
+        const s = String(v ?? ''), valid = s && this._vSet?.has(s) ? s : '';
         if (!valid) {
           if (this.options.length !== 1) this.innerHTML = `<option value="">${escapeHtml(this._vAny)}</option>`;
           selValueDesc.set.call(this, '');
@@ -134,38 +127,32 @@ export function enhanceSearchableSelect(select) {
       <p class="dropdown-empty" role="status" hidden>Pilihan tidak ditemukan.</p>
     </div></div>`;
   wrapper.querySelector('.dropdown-label').textContent = labelText;
-  field.replaceWith(wrapper);
-  wrapper.append(select);
-  select.hidden = true;
+  field.replaceWith(wrapper); wrapper.append(select); select.hidden = true;
 
   const dropdown = wrapper.querySelector('.dropdown'), trigger = wrapper.querySelector('.dropdown-trigger');
   const display = trigger.querySelector('span'), input = wrapper.querySelector('input');
   const panel = wrapper.querySelector('.dropdown-panel'), listEl = wrapper.querySelector('.dropdown-options');
   const empty = wrapper.querySelector('.dropdown-empty'), isMulti = select.multiple;
   const searchLabel = `Cari ${labelText.toLocaleLowerCase('id-ID')}`;
-  input.placeholder = searchLabel;
-  input.setAttribute('aria-label', searchLabel);
+  input.placeholder = searchLabel; input.setAttribute('aria-label', searchLabel);
   listEl.setAttribute('aria-label', labelText);
   if (isMulti) listEl.setAttribute('aria-multiselectable', 'true');
 
   let items = [], shown = [], active = -1, virtual = false, winStart = -1, winEnd = -1, hasSpecific = false, maxListH = 256;
   const checkSvg = icon('check');
+  const fireChange = () => { select.dispatchEvent(new Event('input', { bubbles: true })); select.dispatchEvent(new Event('change', { bubbles: true })); };
 
   function rebuildItems() {
     if (select._vItems) { items = select._vItems; return; }
     const opts = select.options;
     items = new Array(opts.length);
-    for (let i = 0; i < opts.length; i++) {
-      const o = opts[i];
-      items[i] = { opt: o, value: o.value, text: o.text, norm: o._norm ?? (o._norm = searchNorm(o.text)) };
-    }
+    for (let i = 0; i < opts.length; i++) { const o = opts[i]; items[i] = { opt: o, value: o.value, text: o.text, norm: o._norm ??= searchNorm(o.text) }; }
   }
 
   function updateDisplay() {
     if (!isMulti) {
       display.textContent = select.selectedOptions[0]?.text ?? select._vAny ?? 'Pilih opsi';
-      trigger.removeAttribute('title');
-      return;
+      trigger.removeAttribute('title'); return;
     }
     const chosen = [...select.selectedOptions].filter(o => o.value !== '');
     if (!chosen.length) { display.textContent = select.options[0]?.text ?? 'Semua'; trigger.removeAttribute('title'); }
@@ -173,20 +160,15 @@ export function enhanceSearchableSelect(select) {
     else { display.textContent = `${chosen.length} ${labelText.toLocaleLowerCase('id-ID')} dipilih`; trigger.title = chosen.map(o => o.text).join(', '); }
   }
 
-  function isItemSelected(it) {
-    if (it.opt) return isMulti ? (it.value === '' ? !hasSpecific : it.opt.selected) : it.opt.selected;
-    return select.value === it.value;
-  }
-
-  function rowHtml(it, index) {
-    const sel = isItemSelected(it);
-    return `<li id="${id}-option-${index}" data-index="${index}" role="option" aria-selected="${sel}"${index === active ? ' data-active=""' : ''}>${escapeHtml(it.text)}${sel ? checkSvg : ''}</li>`;
-  }
+  const isSelected = it => it.opt ? (isMulti && it.value === '' ? !hasSpecific : it.opt.selected) : select.value === it.value;
+  const rowHtml = (it, i) => {
+    const sel = isSelected(it);
+    return `<li id="${id}-option-${i}" data-index="${i}" role="option" aria-selected="${sel}"${i === active ? ' data-active=""' : ''}>${escapeHtml(it.text)}${sel ? checkSvg : ''}</li>`;
+  };
 
   function renderWindow(force = false) {
     if (!virtual) return;
-    const total = shown.length;
-    const start = Math.max(0, Math.floor(listEl.scrollTop / ROW_H) - 4);
+    const total = shown.length, start = Math.max(0, Math.floor(listEl.scrollTop / ROW_H) - 4);
     const end = Math.min(total, start + Math.ceil(maxListH / ROW_H) + 9);
     if (!force && start === winStart && end === winEnd) return;
     winStart = start; winEnd = end;
@@ -211,8 +193,7 @@ export function enhanceSearchableSelect(select) {
     }
     const row = listEl.querySelector(`[data-index="${active}"]`);
     if (row) {
-      row.dataset.active = '';
-      input.setAttribute('aria-activedescendant', row.id);
+      row.dataset.active = ''; input.setAttribute('aria-activedescendant', row.id);
       if (scroll && !virtual) {
         const top = row.offsetTop, bot = top + row.offsetHeight;
         if (top < listEl.scrollTop) listEl.scrollTop = top;
@@ -222,8 +203,7 @@ export function enhanceSearchableSelect(select) {
   }
 
   function positionPanel() {
-    const rect = dropdown.getBoundingClientRect();
-    const below = window.innerHeight - rect.bottom, above = rect.top;
+    const rect = dropdown.getBoundingClientRect(), below = window.innerHeight - rect.bottom, above = rect.top;
     const opensUp = below < 220 && above > below;
     dropdown.dataset.direction = opensUp ? 'up' : 'down';
     dropdown.dataset.align = rect.left + Math.max(rect.width, 220) > window.innerWidth - 8 ? 'end' : 'start';
@@ -233,12 +213,10 @@ export function enhanceSearchableSelect(select) {
 
   function render(query, preserveScroll = false) {
     const prevScroll = preserveScroll ? listEl.scrollTop : 0, prevActive = active;
-    const words = searchNorm(query).trim().split(/\s+/);
-    const hasFilter = words[0].length > 0;
+    const words = searchNorm(query).trim().split(/\s+/), hasFilter = words[0].length > 0;
     hasSpecific = isMulti && [...select.selectedOptions].some(o => o.value !== '');
-    if (!hasFilter && select._vItems) {
-      shown = items;
-    } else {
+    if (!hasFilter && select._vItems) shown = items;
+    else {
       shown = [];
       for (let i = 0; i < items.length; i++) {
         const it = items[i];
@@ -252,22 +230,12 @@ export function enhanceSearchableSelect(select) {
       }
     }
     virtual = shown.length > 80;
-    empty.hidden = shown.length > 0;
-    listEl.hidden = !shown.length;
-    winStart = winEnd = -1;
-    let nextActive;
-    if (preserveScroll) {
-      nextActive = prevActive >= 0 && prevActive < shown.length ? prevActive : -1;
-    } else if (query) {
-      nextActive = shown.length ? 0 : -1;
-    } else {
-      const curVal = select.value;
-      nextActive = select._vItems ? (curVal ? shown.findIndex(it => it.value === curVal) : 0) : shown.findIndex(it => it.opt.selected);
-    }
-    active = nextActive;
+    empty.hidden = shown.length > 0; listEl.hidden = !shown.length; winStart = winEnd = -1;
+    active = preserveScroll ? (prevActive >= 0 && prevActive < shown.length ? prevActive : -1)
+      : query ? (shown.length ? 0 : -1)
+      : select._vItems ? (select.value ? shown.findIndex(it => it.value === select.value) : 0) : shown.findIndex(it => it.opt.selected);
     if (!virtual) {
-      listEl.style.paddingTop = '';
-      listEl.style.paddingBottom = '';
+      listEl.style.paddingTop = listEl.style.paddingBottom = '';
       listEl.innerHTML = shown.map(rowHtml).join('');
       listEl.scrollTop = preserveScroll ? prevScroll : 0;
     } else {
@@ -275,53 +243,39 @@ export function enhanceSearchableSelect(select) {
       renderWindow(true);
     }
     const row = active >= 0 ? listEl.querySelector(`[data-index="${active}"]`) : null;
-    if (row) input.setAttribute('aria-activedescendant', row.id);
-    else input.removeAttribute('aria-activedescendant');
+    if (row) input.setAttribute('aria-activedescendant', row.id); else input.removeAttribute('aria-activedescendant');
   }
 
   function close(restore = false) {
-    panel.hidden = true;
-    trigger.setAttribute('aria-expanded', 'false');
-    input.setAttribute('aria-expanded', 'false');
-    input.removeAttribute('aria-activedescendant');
-    updateDisplay();
+    panel.hidden = true; trigger.setAttribute('aria-expanded', 'false'); input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant'); updateDisplay();
     if (restore) trigger.focus({ preventScroll: true });
   }
   function open() {
-    positionPanel();
-    panel.hidden = false;
-    trigger.setAttribute('aria-expanded', 'true');
-    input.setAttribute('aria-expanded', 'true');
-    input.value = '';
-    render('');
-    input.focus({ preventScroll: true });
+    positionPanel(); panel.hidden = false; trigger.setAttribute('aria-expanded', 'true'); input.setAttribute('aria-expanded', 'true');
+    input.value = ''; render(''); input.focus({ preventScroll: true });
   }
   function choose(index) {
     const it = shown[index];
     if (!it) return;
     if (isMulti) {
-      const option = it.opt;
-      if (option.value === '') {
+      const opt = it.opt;
+      if (opt.value === '') {
         const had = [...select.selectedOptions].some(i => i.value !== '');
         for (const i of select.options) i.selected = i.value === '';
         updateDisplay(); render(input.value, true);
         if (!had) return;
       } else {
-        option.selected = !option.selected;
+        opt.selected = !opt.selected;
         const any = [...select.selectedOptions].some(i => i.value !== '' && i.selected);
         for (const i of select.options) if (i.value === '') i.selected = !any;
         updateDisplay(); render(input.value, true);
       }
-      select.dispatchEvent(new Event('input', { bubbles: true }));
-      select.dispatchEvent(new Event('change', { bubbles: true }));
-      return;
+      return fireChange();
     }
     const changed = select.value !== it.value;
-    select.value = it.value;
-    close(true);
-    if (!changed) return;
-    select.dispatchEvent(new Event('input', { bubbles: true }));
-    select.dispatchEvent(new Event('change', { bubbles: true }));
+    select.value = it.value; close(true);
+    if (changed) fireChange();
   }
 
   listEl.addEventListener('scroll', () => { if (virtual) renderWindow(); }, { passive: true });
@@ -334,19 +288,12 @@ export function enhanceSearchableSelect(select) {
     e.preventDefault();
     if (e.key === 'Escape') { e.stopPropagation(); close(true); return; }
     if (e.key === 'Enter') { choose(active); return; }
-    if (!shown.length) return;
-    setActive(e.key === 'ArrowDown' ? Math.min(active + 1, shown.length - 1) : active < 0 ? shown.length - 1 : Math.max(active - 1, 0));
+    if (shown.length) setActive(e.key === 'ArrowDown' ? Math.min(active + 1, shown.length - 1) : active < 0 ? shown.length - 1 : Math.max(active - 1, 0));
   });
   listEl.addEventListener('mousedown', e => { if (e.target.closest('[role="option"]')) e.preventDefault(); });
   listEl.addEventListener('click', e => { const r = e.target.closest('[role="option"]'); if (r) choose(Number(r.dataset.index)); });
 
-  function sync() {
-    rebuildItems();
-    trigger.disabled = select.disabled;
-    input.disabled = select.disabled;
-    updateDisplay();
-    if (!panel.hidden) render(input.value, true);
-  }
+  const sync = () => { rebuildItems(); trigger.disabled = input.disabled = select.disabled; updateDisplay(); if (!panel.hidden) render(input.value, true); };
   select.addEventListener('change', sync);
   controls.set(select, sync);
   sync();
@@ -370,8 +317,7 @@ export function renderAgencySummary(info, jobName) {
   const jobs = key ? info.jabatan_relevan.filter(j => { const n = jobKey(j.nama); return n.startsWith(key) || key.startsWith(n); }) : info.jabatan_relevan;
   const jobsHtml = jobs.map(j => `<div class="agency-job"><h4>${escapeHtml(j.nama)}</h4>
     ${entries([['Kuota umum', j.alokasi_umum], ['Kuota seluruh jalur', j.alokasi_total], ['Penghasilan', j.penghasilan]])}
-    ${paras([j.tugas])}${optList(j.syarat_khusus)}
-    ${j.tes_praktik_kerja ? `<p><strong>Tes praktik.</strong> ${escapeHtml(j.tes_praktik_kerja)}</p>` : ''}
+    ${paras([j.tugas])}${optList(j.syarat_khusus)}${j.tes_praktik_kerja ? `<p><strong>Tes praktik.</strong> ${escapeHtml(j.tes_praktik_kerja)}</p>` : ''}
     ${optList(j.materi_skb)}${j.halaman?.length ? `<p class="muted">Halaman sumber ${escapeHtml(j.halaman.join(', '))}</p>` : ''}</div>`).join('');
   const w = info.bobot || {}, g = info.syarat_umum || {};
   const wRows = w.rincian_skb?.map(p => `<tr><td>${escapeHtml(p.komponen)}</td><td class="num">${present(p.bobot) ? escapeHtml(p.bobot) + '%' : '—'}</td></tr>`).join('');
@@ -392,8 +338,7 @@ function cachedCareer(r) {
   let c = careerCache.get(r);
   if (!c) {
     const path = careerPath(r, r.career), allowance = allowanceOf(r);
-    c = { path, allowance, scheme: tukinScheme(r, r.career), rows: projection(r, path, allowance) };
-    careerCache.set(r, c);
+    careerCache.set(r, c = { path, allowance, scheme: tukinScheme(r, r.career), rows: projection(r, path, allowance) });
   }
   return c;
 }
@@ -401,8 +346,7 @@ const BKN_BOOK = 'https://www.bkn.go.id/wp-content/uploads/2024/12/Buku-Profil-J
 const DETAIL_TABS = [['data','Data BKN'], ['roadmap','Roadmap tes'], ['peluang','Peluang'], ['karir','Karier dan gaji'], ['tunjangan','Tunjangan'], ['beban','Beban kerja'], ['exit','Exit dan ikatan']];
 
 export function renderDetailView(record, { agencyMark, agencyInfo, agencyStats, references, detailIndex, detailTotal }) {
-  const info = agencyInfo.get(record.instansi);
-  const reqs = (record.persyaratan || []).filter(i => i.nama);
+  const info = agencyInfo.get(record.instansi), reqs = (record.persyaratan || []).filter(i => i.nama);
   const stageDate = re => info?.jadwal?.find(r => re.test(r.kegiatan))?.waktu || references.schedule?.find(r => re.test(r.name))?.dates || '';
   const badge = (s, l, suf = '') => `<span class="score"><strong>${quantity(s)}${suf}</strong> ${escapeHtml(l)}</span>`;
   const factorTable = (fs, tot, lbl) => `<div class="table-wrap"><table class="factors"><tbody>${fs.map(f => `<tr><td>${escapeHtml(f.label)}</td><td class="num ${f.points > 0 ? 'up' : f.points < 0 ? 'down' : ''}">${f.points > 0 ? '+' : ''}${quantity(f.points)}</td></tr>`).join('')}<tr class="total"><th scope="row">${lbl}</th><td class="num">${quantity(tot)}</td></tr></tbody></table></div>`;
@@ -418,8 +362,7 @@ export function renderDetailView(record, { agencyMark, agencyInfo, agencyStats, 
   const roadmapHtml = `<ol class="roadmap">${steps.map(([t, d, x]) => `<li><div class="roadmap-head"><strong>${escapeHtml(t)}</strong>${d ? `<span class="muted">${escapeHtml(d)}</span>` : ''}</div><p>${escapeHtml(x)}</p></li>`).join('')}</ol><p class="muted">${officialLink(official.selection, 'Kepmen PANRB 674/2026')} · ${officialLink(sk.url, 'Pengumuman atau sumber SKB')}${info ? ' · Jadwal dari pengumuman instansi' : ' · Jadwal nasional BKN'}</p>`;
 
   const stats = agencyStats(record.instansi);
-  const chanceHtml = `${badge(odds.score, odds.label, '%')}
-    <p>Skor ini estimasi heuristik dari struktur formasi. BKN tidak memublikasikan jumlah pelamar per formasi, sehingga skor ini bukan peluang lolos.</p>
+  const chanceHtml = `${badge(odds.score, odds.label, '%')}<p>Skor ini estimasi heuristik dari struktur formasi. BKN tidak memublikasikan jumlah pelamar per formasi, sehingga skor ini bukan peluang lolos.</p>
     ${factorTable(odds.factors, odds.score, 'Skor (dasar 50, batas 5–95)')}
     <form class="simulate" data-simulate="${record.idx}"><label class="field">Jumlah pelamar formasi ini, jika Anda mengetahuinya<input type="number" min="1" name="applicants" placeholder="Contoh 45" required></label><button class="outline" type="submit">Hitung</button><p class="muted" role="status" data-simulate-result></p></form>
     ${stats ? `<h4>Pelamar instansi per ${escapeHtml(stats.label)}</h4><dl class="facts"><div><dt>Pelamar</dt><dd>${quantity(stats.pelamar)}</dd></div><div><dt>Sudah submit</dt><dd>${quantity(stats.submit)} (${quantity(stats.submit / stats.pelamar * 100)}%)</dd></div><div><dt>Submit per kursi instansi</dt><dd>${quantity(stats.ratio)} × (${quantity(stats.seats)} kursi)</dd></div></dl><p class="muted">Angka tingkat instansi untuk semua jabatan, bukan pelamar jabatan ini. ${officialLink(stats.source, 'Sumber infografik')} · <a href="#pelamar" data-close>Bandingkan instansi</a></p>` : '<p class="muted">Statistik pelamar untuk instansi ini belum tersedia.</p>'}`;
@@ -450,8 +393,7 @@ export function renderDetailView(record, { agencyMark, agencyInfo, agencyStats, 
   const w = record.work;
   const workloadHtml = `${badge(w.score, w.label, ' / 100')}<p>Skor ini estimasi heuristik dari nama jabatan, instansi, dan lokasi penempatan. Beban nyata bergantung pada unit kerja dan pimpinan.</p>${factorTable(w.factors, w.score, 'Skor beban kerja')}<dl class="facts"><div><dt>Jam kerja</dt><dd>07.30–16.00 pada hari kerja, sesuai ketentuan instansi</dd></div><div><dt>Mobilitas</dt><dd>${w.field ? 'Ada kegiatan lapangan atau dinas luar' : 'Sebagian besar di kantor'}</dd></div></dl><p class="muted">Acuan jam kerja: Perpres 21/2023 tentang hari kerja dan jam kerja ASN, 37,5 jam per minggu.</p>`;
 
-  const rules = exitRules(info);
-  const docs = references.docs.filter(i => i.instansi === record.instansi);
+  const rules = exitRules(info), docs = references.docs.filter(i => i.instansi === record.instansi);
   const exitHtml = `${rules.length ? `<h4>Ketentuan ${escapeHtml(record.instansi)}</h4>${list(rules)}` : '<p>Ringkasan pengumuman instansi ini belum memuat ketentuan khusus tentang pengunduran diri atau ikatan dinas. Periksa pengumuman resmi.</p>'}
     <h4>Aturan nasional</h4><ul><li><strong>Larangan melamar 2 tahun.</strong> Peserta yang mengundurkan diri setelah lulus tahap akhir atau setelah mendapat NIP tidak boleh melamar CASN pada 2 tahun anggaran berikutnya (PermenPANRB 6/2024).</li><li><strong>Masa pengabdian minimal 5 tahun.</strong> CPNS tidak boleh pindah instansi sebelum 5 tahun sejak diangkat. Pengajuan pindah sebelum waktunya dianggap mengundurkan diri.</li><li><strong>Sanksi kecurangan.</strong> Pelamar yang memberi keterangan tidak benar dapat digugurkan, termasuk setelah pengumuman akhir.</li></ul>
     ${info ? `<details class="agency-section"><summary>Ringkasan pengumuman instansi</summary>${renderAgencySummary(info, record.nama_jabatan)}</details>` : ''}

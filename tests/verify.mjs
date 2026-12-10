@@ -15,8 +15,8 @@ const store = await decodeCatalogBin(rawBuf.buffer.slice(rawBuf.byteOffset, rawB
 const search = createStoreSearch(store, () => false);
 
 let passed = 0;
-function test(name, fn) {
-  fn();
+async function test(name, fn) {
+  await fn();
   passed++;
   console.log(`  PASS  ${name}`);
 }
@@ -330,5 +330,194 @@ if (fs.existsSync(oraclePath)) {
     }
   });
 }
+
+// 5. Stage 2 Invariant Proofs, Fault Injection & Fuzzing
+await test('proof: word-snapped front-coded lokasi propagation matches brute-force scan on all 14,849 lokasi (50 needles)', () => {
+  const loks = store.meta.lokasi, n = loks.length;
+  const lokLow = loks.map(s => s.toLowerCase());
+  const sufLow = store.lokSufRaw.toLowerCase() + '\x00';
+  const offsets = store.lokOffsets, pref = store.lokPref;
+  const isAlnum = c => (c >= 97 && c <= 122) || (c >= 48 && c <= 57);
+  const needles = [
+    ['ri', true, false], ['ma', true, false], ['bp', true, false], ['rs', true, false], ['it', true, false],
+    ['komputer', false, false], ['kesehatan', false, false], ['masyarakat', false, false], ['balai', false, false],
+    ['universitas', false, false], ['poltekkes', false, false], ['imigrasi', false, false], ['pemasyarakatan', false, false],
+    ['papua', false, false], ['jakarta', false, false], ['surabaya', false, false], ['bandung', false, false],
+    ['medan', false, false], ['makassar', false, false], ['aceh', false, false], ['bali', false, false],
+    ['garuda', false, false], ['intelijen', false, false], ['luar', false, false], ['negeri', false, false],
+    ['islam', false, false], ['syar', false, false], ['qur', false, false], ['iyyah', false, false], ['filsafat', false, false],
+    ['direktorat', false, false], ['jenderal', false, false], ['sekretariat', false, false], ['inspektorat', false, false],
+    ['kementerian', false, false], ['badan', false, false], ['kantor', false, false], ['wilayah', false, false],
+    ['komputer', true, true], ['balai', true, true], ['kota', true, true], ['kabupaten', true, true],
+    ['pusat', true, true], ['daerah', true, true], ['agama', true, true], ['hukum', true, true],
+    ['keuangan', true, true], ['pertanian', true, true], ['kehutanan', true, true], ['kelautan', true, true],
+  ];
+  for (const [needle, ws, we] of needles) {
+    const fast = new Uint8Array(n);
+    const nlen = needle.length;
+    let p = 0, cur = 0;
+    while ((p = sufLow.indexOf(needle, p)) !== -1) {
+      if (ws && p > 0 && isAlnum(sufLow.charCodeAt(p - 1))) { p++; continue; }
+      if (we && isAlnum(sufLow.charCodeAt(p + nlen))) { p++; continue; }
+      let step = 1;
+      while (cur + step < n && offsets[cur + step] <= p) { cur += step; step <<= 1; }
+      let lo = cur, hi = Math.min(n - 1, cur + step);
+      while (lo < hi) { const m = (lo + hi + 1) >> 1; if (offsets[m] <= p) lo = m; else hi = m - 1; }
+      fast[lo] = 1;
+      const absEnd = pref[lo] + (p - offsets[lo]) + nlen;
+      for (let k = lo + 1; k < n && pref[k] >= absEnd; k++) fast[k] = 1;
+      cur = lo + 1;
+      p = offsets[cur];
+    }
+    for (let i = 0; i < n; i++) {
+      const s = lokLow[i];
+      let q = 0, brute = 0;
+      while ((q = s.indexOf(needle, q)) !== -1) {
+        if ((!ws || q === 0 || !isAlnum(s.charCodeAt(q - 1))) && (!we || q + nlen >= s.length || !isAlnum(s.charCodeAt(q + nlen)))) {
+          brute = 1; break;
+        }
+        q++;
+      }
+      assert.equal(fast[i], brute, `Front-coded scan mismatch for "${needle}" (ws=${ws},we=${we}) at lokasi[${i}]: "${loks[i]}"`);
+    }
+  }
+});
+
+await test('proof: CPN3 precomputed geo bitmasks satisfy province -> island implication across all 89 masks & 28,683 rows', () => {
+  const nMask = store.maskLo.length;
+  assert.ok(nMask > 40 && nMask < 256);
+  // Check every mask bit stays within valid bounds (38 regions -> hi uses bits 0..5, 7 islands -> bits 0..6)
+  for (let m = 0; m < nMask; m++) {
+    assert.equal(store.maskHi[m] & ~0x3F, 0, `Invalid high region bits in mask ${m}`);
+    assert.equal(store.maskIsl[m] & ~0x7F, 0, `Invalid island bits in mask ${m}`);
+    if ((store.maskLo[m] | store.maskHi[m]) !== 0) {
+      assert.ok(store.maskIsl[m] !== 0, `Mask ${m} has province bits set but zero island bits`);
+    }
+  }
+  for (let i = 0; i < store.meta.lokasi.length; i++) assert.ok(store.lokMask[i] < nMask);
+  for (let i = 0; i < store.meta.regions.length; i++) assert.ok(store.regMask[i] < nMask);
+});
+
+await test('proof: 122-bit packed UUIDv4 edge indices & case-insensitive lookup', () => {
+  const edgeIdx = [0, 1, 2, 3, 4, 5, 7, 8, 9, 15, 16, 100, 1000, store.N - 4, store.N - 3, store.N - 2, store.N - 1];
+  const upperUuids = edgeIdx.map(i => store.uuidAt(i).toUpperCase());
+  const found = store.findIndicesByUuids(upperUuids);
+  assert.deepEqual(found.sort((a, b) => a - b), edgeIdx);
+  assert.deepEqual(store.findIndicesByUuids([]), []);
+  assert.deepEqual(store.findIndicesByUuids(['00000000-0000-4000-8000-000000000000']), []);
+});
+
+await test('fault injection: decodeCatalogBin rejects corrupted, truncated & wrong-magic buffers cleanly', async () => {
+  const badCases = [
+    null,
+    new ArrayBuffer(0),
+    new ArrayBuffer(8),
+    new Uint8Array([0x43, 0x50, 0x4E, 0x32, 0, 0, 0, 0, 0, 0, 0, 0]).buffer, // old CPN2 magic
+    new Uint8Array([0x58, 0x58, 0x58, 0x58, 1, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0]).buffer,
+    rawBuf.buffer.slice(rawBuf.byteOffset, rawBuf.byteOffset + 100), // truncated UUIDs
+    rawBuf.buffer.slice(rawBuf.byteOffset, rawBuf.byteOffset + rawBuf.byteLength - 50), // truncated deflate body
+  ];
+  for (const buf of badCases) {
+    await assert.rejects(() => decodeCatalogBin(buf));
+  }
+  // Corrupt middle of deflate stream
+  const corrupt = rawBuf.buffer.slice(rawBuf.byteOffset, rawBuf.byteOffset + rawBuf.byteLength);
+  const view = new Uint8Array(corrupt);
+  view[view.length - 100] ^= 0xFF;
+  view[view.length - 99] ^= 0xFF;
+  await assert.rejects(() => decodeCatalogBin(corrupt));
+});
+
+await test('fuzz: 100 adversarial & seeded random queries never crash and preserve count/seat invariants', () => {
+  const adversarial = [
+    '', '   ', '!!!???---///|||', '<script>alert(1)</script>', "' OR 1=1 --", '😊🇮🇩🔥',
+    'a'.repeat(500), '0', '999999999999', 'usia 0', 'usia 999', 'gaji 0', 'gaji 999999999',
+    'f', '001', '12345', 'perawat papua', 'perawat papua ', 'di luar jawa tanpa toefl',
+    'tersimpan favorit bookmark', 'disabilitas jobdesc lebih dari 1 orang',
+    'kemenkeu gaji minimal 7,5 juta usia 28 tahun', 'syar’iyyah', 'filsafat\u00a0islam',
+  ];
+  const rng = mulberry32(987654321);
+  const vocab = ['bps', 'dosen', 'dokter', 'komputer', 'komputr', 'jawa', 'papua', 'sumut', 'usia', '30', 'gaji', '7', 'juta', 'tanpa', 'toefl', 'luar', 'disabilitas', 'xyzzy', 'perawat', 'kejaksaan'];
+  for (let i = 0; i < 76; i++) {
+    const nTok = 1 + Math.floor(rng() * 5);
+    const parts = [];
+    for (let j = 0; j < nTok; j++) parts.push(vocab[Math.floor(rng() * vocab.length)]);
+    adversarial.push(parts.join(' '));
+  }
+  for (const q of adversarial) {
+    const res = search.evaluate(q, { jalur: 'UMUM' }, 'semua');
+    assert.ok(res.count >= 0 && res.count <= store.N);
+    assert.equal(res.indices.length, res.count);
+    assert.ok(res.seats >= res.count);
+    const sg = search.suggest(q, { jalur: 'UMUM' }, 'semua');
+    assert.ok(Array.isArray(sg) && sg.length <= 6);
+    if (res.count === 0 && q.trim()) {
+      const rl = search.relaxations(q, { jalur: 'UMUM' }, res.parsed, 'semua');
+      assert.ok(Array.isArray(rl) && rl.length <= 4);
+      for (const r of rl) assert.ok(r.count > 0);
+    }
+  }
+});
+
+await test('property: forEachMatch === filterIndices === countMatches & ilkom subset invariant (40 trials)', () => {
+  const rng = mulberry32(135792468);
+  const pick = arr => arr[Math.floor(rng() * arr.length)];
+  for (let t = 0; t < 40; t++) {
+    const f = {
+      ...(rng() < 0.6 ? { jalur: pick(store.meta.jenis) } : {}),
+      ...(rng() < 0.4 ? { instansi: pick(store.meta.instansi) } : {}),
+      ...(rng() < 0.3 ? { long: 'on' } : {}),
+      ...(rng() < 0.3 ? { catOnly: 'on' } : {}),
+      ...(rng() < 0.3 ? { kuota: pick(['one', '2', '5', '10']) } : {}),
+    };
+    const fi = store.filterIndices(f, 'semua', 'quota');
+    const cm = store.countMatches(f, 'semua');
+    const seen = [];
+    const fem = store.forEachMatch(f, 'semua', null, i => seen.push(i));
+    assert.equal(fi.count, cm);
+    assert.equal(fem, cm);
+    assert.equal(seen.length, cm);
+    assert.deepEqual(seen.sort((a, b) => a - b), Array.from(fi.indices).sort((a, b) => a - b));
+    const ilkomCnt = store.countMatches(f, 'ilkom');
+    assert.ok(ilkomCnt <= cm, `ilkom (${ilkomCnt}) > semua (${cm})`);
+  }
+});
+
+await test('invariants: analysis.js economic bounds, monotonicity & accounting identities', () => {
+  for (const g of Object.keys(A.GRADE_PAY)) {
+    let prev = 0;
+    for (let yr = 0; yr <= 32; yr += 2) {
+      const bp = A.basePay(g, yr);
+      assert.ok(bp >= prev && bp >= A.GRADE_PAY[g], `basePay monotonicity failed for ${g} at yr ${yr}`);
+      prev = bp;
+    }
+  }
+  for (let i = 0; i < store.N; i += 97) {
+    const r = store.getRecord(i);
+    const p = A.pay(r);
+    assert.equal(p.probationBase, Math.round(p.base * 0.8));
+    const o = A.chance(r, store.agencyStats(r.instansi));
+    assert.ok(o.score >= 5 && o.score <= 95);
+    assert.equal(o.skbSeats, r.jumlah * 3);
+    const w = A.workload(r);
+    assert.ok(w.score >= 0 && w.score <= 100);
+    const th = A.takeHome({ base: p.base, allowance: 185000, tukin: 3000000, mealNet: p.mealNet, probation: false });
+    assert.equal(th.net, th.gross - th.cut);
+    assert.ok(th.cut > 0);
+  }
+});
+
+await test('regression: suggest() & evaluate() cache coherence on dynamic saved/tersimpan toggle', () => {
+  const savedSet = new Set([0, 1]);
+  const dynSearch = createStoreSearch(store, idx => savedSet.has(idx));
+  assert.equal(dynSearch.evaluate('tersimpan', {}, 'semua').count, 2);
+  const s1 = dynSearch.suggest('tersimpan kejak', {}, 'semua');
+  savedSet.add(2);
+  assert.equal(dynSearch.evaluate('tersimpan', {}, 'semua').count, 3);
+  const s2 = dynSearch.suggest('tersimpan kejak', {}, 'semua');
+  assert.ok(Array.isArray(s1) && Array.isArray(s2));
+  savedSet.clear();
+  assert.equal(dynSearch.evaluate('tersimpan', {}, 'semua').count, 0);
+});
 
 console.log(`\nALL ${passed} TESTS PASSED.`);

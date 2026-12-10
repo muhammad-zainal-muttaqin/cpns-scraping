@@ -15,9 +15,7 @@ export const official = {
   general: 'https://peraturan.go.id/files/ps12-2006.pdf',
 };
 
-let JF_DATA = {};
-let SKB_BY_AGENCY = new Map();
-
+let JF_DATA = {}, SKB_BY_AGENCY = new Map();
 export function initRules(jfData, skbRules) {
   JF_DATA = jfData || {};
   SKB_BY_AGENCY = new Map();
@@ -30,18 +28,9 @@ export function initRules(jfData, skbRules) {
 }
 
 const LADDERS = {
-  keahlian: [
-    ['Ahli Pertama', ['III/a', 'III/b'], 8], ['Ahli Muda', ['III/c', 'III/d'], 9],
-    ['Ahli Madya', ['IV/a', 'IV/b', 'IV/c'], 11], ['Ahli Utama', ['IV/d', 'IV/e'], 13],
-  ],
-  keterampilan: [
-    ['Pemula', ['II/a'], 5], ['Terampil', ['II/b', 'II/c', 'II/d'], 6],
-    ['Mahir', ['III/a', 'III/b'], 7], ['Penyelia', ['III/c', 'III/d'], 8],
-  ],
-  dosen: [
-    ['Asisten Ahli', ['III/b'], 9], ['Lektor', ['III/c', 'III/d'], 11],
-    ['Lektor Kepala', ['IV/a', 'IV/b', 'IV/c'], 13], ['Profesor', ['IV/d', 'IV/e'], 15],
-  ],
+  keahlian: [['Ahli Pertama', ['III/a', 'III/b'], 8], ['Ahli Muda', ['III/c', 'III/d'], 9], ['Ahli Madya', ['IV/a', 'IV/b', 'IV/c'], 11], ['Ahli Utama', ['IV/d', 'IV/e'], 13]],
+  keterampilan: [['Pemula', ['II/a'], 5], ['Terampil', ['II/b', 'II/c', 'II/d'], 6], ['Mahir', ['III/a', 'III/b'], 7], ['Penyelia', ['III/c', 'III/d'], 8]],
+  dosen: [['Asisten Ahli', ['III/b'], 9], ['Lektor', ['III/c', 'III/d'], 11], ['Lektor Kepala', ['IV/a', 'IV/b', 'IV/c'], 13], ['Profesor', ['IV/d', 'IV/e'], 15]],
 };
 const LEVEL_WORDS = [
   ['AHLI PERTAMA', 'keahlian', 0], ['AHLI MUDA', 'keahlian', 1], ['AHLI MADYA', 'keahlian', 2], ['AHLI UTAMA', 'keahlian', 3],
@@ -50,7 +39,6 @@ const LEVEL_WORDS = [
 ].map(([w, kind, idx]) => [new RegExp(`\\b${w}\\b`), kind, idx]);
 
 const IMPLEMENTER_PEAK = { 'II/a': 'III/b', 'II/b': 'III/b', 'II/c': 'III/c', 'II/d': 'III/c' };
-
 const CAREER_SOURCES = [
   [/^analis keimigrasian\b/i, 'https://peraturan.bpk.go.id/Download/131814/Peraturan%20BKN%20Nomor%2046%20Tahun%202019.pdf#page=6'],
   [/^pengembang teknologi pembelajaran\b/i, 'https://peraturan.bpk.go.id/Download/163750/Permen%20PANRB%20No.%203%20Tahun%202021.pdf#page=30'],
@@ -61,28 +49,22 @@ const CAREER_SOURCES = [
   [/^pranata komputer\b/i, 'https://jdih.menpan.go.id/dokumen-hukum/peraturan-menteri-pendayagunaan-aparatur-negara-dan-reformasi-birokrasi-nomor-32-tahun-2020-tentang-1076'],
   [/^pranata informasi diplomatik\b/i, 'https://jdih.kemlu.go.id/panel/assets/eb268c46-55f3-4272-856c-bae7d4a64812#page=36'],
 ];
-
 const KIND_TEXT = {
   keahlian: 'Jabatan fungsional keahlian. Naik jenjang lewat angka kredit dan kinerja, uji kompetensi, serta ketersediaan formasi pada jenjang tujuan.',
   keterampilan: 'Jabatan fungsional keterampilan berhenti di Penyelia (III/d). Untuk naik ke golongan IV, pegawai yang sudah S-1/D-IV dapat pindah ke jenjang keahlian lewat uji kompetensi (perpindahan jabatan, PermenPANRB 1/2023).',
   dosen: 'Jabatan akademik dosen naik lewat angka kredit Tridharma (pendidikan, penelitian, pengabdian). Setelah sertifikasi dosen, ada tunjangan profesi 1× gaji pokok; profesor mendapat tunjangan kehormatan 2× gaji pokok (UU 14/2005).',
 };
-
-const PELAKSANA_CAREER_BASE = {
+const PELAKSANA_CAREER = {
   type: 'implementer', kind: 'pelaksana', label: 'Pelaksana · naik lewat pindah ke JF', ladder: [],
   text: 'Jabatan pelaksana tidak punya jenjang fungsional. Pangkat tertinggi bergantung pada pendidikan (SMA III/b, D-3 III/c, S-1 III/d). Naik lebih tinggi lewat perpindahan ke jabatan fungsional (uji kompetensi) atau promosi jabatan struktural.',
   url: official.implementer,
 };
 
 export function parseJabatan(name) {
-  const clean = name.toUpperCase().replace(/\s+/g, ' ').trim();
-  const [head, ...rest] = clean.split(' - ');
+  const [head, ...rest] = name.toUpperCase().replace(/\s+/g, ' ').trim().split(' - ');
   const spec = rest.join(' - ');
-  for (let i = 0; i < LEVEL_WORDS.length; i++) {
-    const [re, kind, index] = LEVEL_WORDS[i];
-    if (re.test(head)) {
-      return { base: head.replace(re, '').replace(/\s+/g, ' ').trim() || head, kind, entry: index, spec };
-    }
+  for (const [re, kind, entry] of LEVEL_WORDS) {
+    if (re.test(head)) return { base: head.replace(re, '').replace(/\s+/g, ' ').trim() || head, kind, entry, spec };
   }
   return { base: head, kind: 'pelaksana', entry: 0, spec };
 }
@@ -90,24 +72,18 @@ export function parseJabatan(name) {
 export function ladderOf(namaJabatan) {
   const job = parseJabatan(namaJabatan);
   if (job.kind === 'pelaksana') return { job, kind: 'pelaksana', levels: [], data: null };
-  const data = JF_DATA[job.base] || null;
-  const full = LADDERS[job.kind];
+  const data = JF_DATA[job.base] || null, full = LADDERS[job.kind];
   let last = full.length - 1;
-  if (data) {
-    while (last > job.entry && data.levels?.[full[last][0]] == null) last--;
-  }
-  const levels = full.slice(job.entry, last + 1).map(([name, grades, cls]) => ({
-    name, grades, cls, allowance: data?.levels?.[name] ?? null,
-  }));
+  if (data) while (last > job.entry && data.levels?.[full[last][0]] == null) last--;
+  const levels = full.slice(job.entry, last + 1).map(([name, grades, cls]) => ({ name, grades, cls, allowance: data?.levels?.[name] ?? null }));
   return { job: { ...job, entry: 0 }, kind: job.kind, levels, data };
 }
 
 export function careerForTitle(namaJabatan) {
   const lad = ladderOf(namaJabatan);
-  if (lad.kind === 'pelaksana') return { ...PELAKSANA_CAREER_BASE, ladderData: lad };
+  if (lad.kind === 'pelaksana') return { ...PELAKSANA_CAREER, ladderData: lad };
   const sourced = CAREER_SOURCES.find(([re]) => re.test(namaJabatan));
-  const top = lad.levels.at(-1), entry = lad.levels[lad.job.entry] || lad.levels[0];
-  const peak = top.grades.at(-1);
+  const top = lad.levels.at(-1), entry = lad.levels[lad.job.entry] || lad.levels[0], peak = top.grades.at(-1);
   const type = lad.kind === 'keterampilan' ? 'skilled' : peak === 'IV/e' ? 'principal' : peak.startsWith('IV') ? 'middle' : 'skilled';
   return {
     type, kind: lad.kind, ladderData: lad,
@@ -120,18 +96,14 @@ export function careerForTitle(namaJabatan) {
 export const careerOf = record => careerForTitle(record.nama_jabatan);
 
 const SKD_THRESHOLDS = {
-  UMUM: 'TWK 65, TIU 80, dan TKP 166',
-  'LULUSAN TERBAIK': 'nilai kumulatif 311 dan TIU 85',
-  'PENYANDANG DISABILITAS': 'nilai kumulatif 286 dan TIU 60',
-  'PUTRA/PUTRI PAPUA': 'nilai kumulatif 286 dan TIU 60',
+  UMUM: 'TWK 65, TIU 80, dan TKP 166', 'LULUSAN TERBAIK': 'nilai kumulatif 311 dan TIU 85',
+  'PENYANDANG DISABILITAS': 'nilai kumulatif 286 dan TIU 60', 'PUTRA/PUTRI PAPUA': 'nilai kumulatif 286 dan TIU 60',
 };
 export const skdThreshold = route => SKD_THRESHOLDS[route];
 
 export function allowanceOf(record) {
   const lad = record.career?.ladderData || ladderOf(record.nama_jabatan);
-  if (lad.kind === 'pelaksana') {
-    return { functional: false, levels: [], basis: 'Perpres 12/2006 tunjangan umum', url: official.general, verified: true };
-  }
+  if (lad.kind === 'pelaksana') return { functional: false, levels: [], basis: 'Perpres 12/2006 tunjangan umum', url: official.general, verified: true };
   const levels = lad.levels.map(l => l.allowance);
   return {
     functional: true, kind: lad.kind, levels, names: lad.levels.map(l => l.name), entry: lad.job.entry,
@@ -142,23 +114,10 @@ export function allowanceOf(record) {
 }
 
 const LANG_TERMS = /\b(toefl|ielts|toeic|ept|cefr|toafl|duolingo|bahasa inggris|bahasa asing)\b/i;
-const MA_SYS = /penata kelola sistem/i;
-const BIN_LN = /intelijen luar negeri/i;
-const LANG_NONE = {
-  type: 'none', label: 'Syarat bahasa tidak tercantum',
-  text: 'Pencarian dalam syarat SSCASN untuk baris ini tidak menemukan sertifikat bahasa. Periksa ketentuan instansi, termasuk syarat setelah SKD.',
-  url: official.sscasn,
-};
-const LANG_MA_POST = {
-  type: 'post', label: 'Sertifikat bahasa setelah SKD',
-  text: 'Menurut FAQ MA, sertifikat untuk jabatan ini menunjukkan minimal TOEFL PBT/ITP 450, iBT 45, atau IELTS 5,0. Ikuti ketentuan unggah dan bawa Certificate of Achievement saat SKB Potensi Akademik.',
-  url: official.courtFaq,
-};
-const LANG_BIN_LN = {
-  type: 'admin', label: 'TOEFL untuk penempatan Deputi Luar Negeri',
-  text: 'Ringkasan pengumuman BIN menyebut TOEFL minimal 500 untuk penempatan Deputi Bidang Intelijen Luar Negeri. Cek lampiran instansi untuk bentuk dan masa berlaku sertifikat.',
-  url: 'https://casn.reqolbi.my.id/',
-};
+const MA_SYS = /penata kelola sistem/i, BIN_LN = /intelijen luar negeri/i;
+const LANG_NONE = { type: 'none', label: 'Syarat bahasa tidak tercantum', text: 'Pencarian dalam syarat SSCASN untuk baris ini tidak menemukan sertifikat bahasa. Periksa ketentuan instansi, termasuk syarat setelah SKD.', url: official.sscasn };
+const LANG_MA_POST = { type: 'post', label: 'Sertifikat bahasa setelah SKD', text: 'Menurut FAQ MA, sertifikat untuk jabatan ini menunjukkan minimal TOEFL PBT/ITP 450, iBT 45, atau IELTS 5,0. Ikuti ketentuan unggah dan bawa Certificate of Achievement saat SKB Potensi Akademik.', url: official.courtFaq };
+const LANG_BIN_LN = { type: 'admin', label: 'TOEFL untuk penempatan Deputi Luar Negeri', text: 'Ringkasan pengumuman BIN menyebut TOEFL minimal 500 untuk penempatan Deputi Bidang Intelijen Luar Negeri. Cek lampiran instansi untuk bentuk dan masa berlaku sertifikat.', url: 'https://casn.reqolbi.my.id/' };
 
 export function reqLangInfo(reqs) {
   const matches = (reqs || []).filter(item => LANG_TERMS.test(item.nama || ''));
@@ -177,66 +136,46 @@ export function languageForParts(reqInfo, instansi, namaJabatan, lokasiRaw) {
 }
 
 const NON_CAT = /wawancara|psiko|praktik|kesamaptaan|potensi akademik|portofolio|esai|microteaching|mengajar|kesegaran|kebugaran|tes kesehatan|sertifikat kompetensi|bahasa asing/i;
-
 export function buildDocByAgency(docs) {
   const byAgency = new Map();
-  for (const item of docs || []) {
-    if (item.instansi && /pengumuman/i.test(item.name) && !byAgency.has(item.instansi)) {
-      byAgency.set(item.instansi, item);
-    }
-  }
+  for (const item of docs || []) if (item.instansi && /pengumuman/i.test(item.name) && !byAgency.has(item.instansi)) byAgency.set(item.instansi, item);
   return byAgency;
 }
 
 export function selectionForPair(instansi, namaJabatan, docByAgency) {
-  const document = docByAgency.get(instansi);
-  const own = SKB_BY_AGENCY.get(instansi);
+  const doc = docByAgency.get(instansi), own = SKB_BY_AGENCY.get(instansi);
   if (own) {
-    const specific = [];
-    for (let i = 0; i < own.length; i++) {
-      const r = own[i];
-      if (!r.isWild && r.re.test(namaJabatan)) specific.push(r);
-    }
-    const hits = specific.slice();
-    for (let i = 0; i < own.length; i++) {
-      const r = own[i];
-      if (r.isWild && !(r.fallback && specific.length)) hits.push(r);
-    }
+    const specific = own.filter(r => !r.isWild && r.re.test(namaJabatan));
+    const hits = [...specific, ...own.filter(r => r.isWild && !(r.fallback && specific.length))];
     if (hits.length) {
       const type = hits.some(r => r.type === 'extra' || NON_CAT.test(r.text)) ? 'extra' : 'cat';
       return {
-        type,
-        label: hits.find(r => r.label)?.label || (type === 'cat' ? 'SKB CAT saja' : 'CAT dan SKB tambahan'),
-        text: [...new Set(hits.map(r => r.text))].join(' '),
-        url: hits[0].url || document?.url || official.sscasn,
+        type, label: hits.find(r => r.label)?.label || (type === 'cat' ? 'SKB CAT saja' : 'CAT dan SKB tambahan'),
+        text: [...new Set(hits.map(r => r.text))].join(' '), url: hits[0].url || doc?.url || official.sscasn,
       };
     }
   }
   return {
     type: 'unknown', label: 'Tipe SKB perlu dicek',
     text: 'Rincian SKB khusus untuk formasi ini belum diverifikasi. Periksa pengumuman terbaru untuk jenis, bobot, dan ketentuan tes tambahan.',
-    url: document?.url || official.sscasn,
+    url: doc?.url || official.sscasn,
   };
 }
 
 // --- Per-formation insight, odds, workload, and THP projection ---
-export const GRADE_PAY = {
-  'II/a': 2184000, 'II/b': 2276400, 'II/c': 2372700, 'II/d': 2473100,
-  'III/a': 2785700, 'III/b': 2903600, 'III/c': 3026400, 'III/d': 3154400,
-  'IV/a': 3287800, 'IV/b': 3426900, 'IV/c': 3571900, 'IV/d': 3722900, 'IV/e': 3880400,
-};
-const GRADE_PAY_MAX = {
-  'II/a': 3643400, 'II/b': 3797500, 'II/c': 3958200, 'II/d': 4125600,
-  'III/a': 4575200, 'III/b': 4768800, 'III/c': 4970500, 'III/d': 5180700,
-  'IV/a': 5399900, 'IV/b': 5628300, 'IV/c': 5866400, 'IV/d': 6114500, 'IV/e': 6373200,
-};
-const GRADE_ORDER = Object.keys(GRADE_PAY);
+const GRADES = [
+  ['II/a', 2184000, 3643400], ['II/b', 2276400, 3797500], ['II/c', 2372700, 3958200], ['II/d', 2473100, 4125600],
+  ['III/a', 2785700, 4575200], ['III/b', 2903600, 4768800], ['III/c', 3026400, 4970500], ['III/d', 3154400, 5180700],
+  ['IV/a', 3287800, 5399900], ['IV/b', 3426900, 5628300], ['IV/c', 3571900, 5866400], ['IV/d', 3722900, 6114500], ['IV/e', 3880400, 6373200],
+];
+export const GRADE_PAY = Object.fromEntries(GRADES.map(([g, lo]) => [g, lo]));
+const GRADE_PAY_MAX = Object.fromEntries(GRADES.map(([g, , hi]) => [g, hi]));
+const GRADE_ORDER = GRADES.map(([g]) => g);
 const GRADE_IDX = Object.fromEntries(GRADE_ORDER.map((g, i) => [g, i]));
 const WORK_DAYS = 22, RICE_PER_PERSON = 72420, PROBATION = 0.8;
 const ratioFmt = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 });
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
-const CENTRAL = new Set(['pusat', 'jakarta']);
-const JAVA_BALI = new Set(['jabar', 'jateng', 'jatim', 'diy', 'banten', 'bali']);
+const CENTRAL = new Set(['pusat', 'jakarta']), JAVA_BALI = new Set(['jabar', 'jateng', 'jatim', 'diy', 'banten', 'bali']);
 const REMOTE = new Set(['papua', 'papbar', 'papbar_daya', 'pap_sel', 'pap_tengah', 'pap_peg', 'maluku', 'malut', 'ntt']);
 
 export const isGradeII = g => g.startsWith('II/');
@@ -245,24 +184,14 @@ export const mealTax = g => isGradeII(g) ? 0 : 0.05;
 export const generalAllowance = g => isGradeII(g) ? 180000 : 185000;
 
 const LEVEL_TESTS = [
-  [/^S-?3\b|DOKTOR/i, 'III/c'], [/^S-?2\b|MAGISTER|SPESIALIS/i, 'III/b'],
-  [/^(S-?1|D-?IV|D-?4|SARJANA|PROFESI|DOKTER)/i, 'III/a'],
-  [/^(D-?III|D-?3|DIPLOMA III)/i, 'II/c'], [/^(D-?II|D-?2)\b/i, 'II/b'], [/^(D-?I|D-?1)\b/i, 'II/a'],
-  [/^(SMA|SMK|SLTA|MA\b|SMU|PAKET C|SEDERAJAT)/i, 'II/a'],
+  [/^S-?3\b|DOKTOR/i, 6], [/^S-?2\b|MAGISTER|SPESIALIS/i, 5], [/^(S-?1|D-?IV|D-?4|SARJANA|PROFESI|DOKTER)/i, 4],
+  [/^(D-?III|D-?3|DIPLOMA III)/i, 2], [/^(D-?II|D-?2)\b/i, 1], [/^(D-?I|D-?1)\b/i, 0], [/^(SMA|SMK|SLTA|MA\b|SMU|PAKET C|SEDERAJAT)/i, 0],
 ];
-
 export function grade(record) {
   let minIdx = 99;
-  const list = record.pendidikan_list || [];
-  for (let i = 0; i < list.length; i++) {
-    const s = list[i].trim();
-    for (let j = 0; j < LEVEL_TESTS.length; j++) {
-      if (LEVEL_TESTS[j][0].test(s)) {
-        const idx = GRADE_IDX[LEVEL_TESTS[j][1]];
-        if (idx < minIdx) minIdx = idx;
-        break;
-      }
-    }
+  for (const raw of record.pendidikan_list || []) {
+    const s = raw.trim();
+    for (let j = 0; j < LEVEL_TESTS.length; j++) if (LEVEL_TESTS[j][0].test(s)) { if (LEVEL_TESTS[j][1] < minIdx) minIdx = LEVEL_TESTS[j][1]; break; }
   }
   const byEd = minIdx < 99 ? GRADE_ORDER[minIdx] : null;
   if (byEd && byEd !== 'III/a') return byEd;
@@ -270,13 +199,11 @@ export function grade(record) {
 }
 
 export function chance(record, agencyStats) {
-  const factors = [];
-  const add = (label, points) => factors.push({ label, points });
+  const factors = [], add = (label, points) => factors.push({ label, points });
   const seats = record.jumlah, deg = record.pendidikan_list.length;
   add(`${seats} kursi pada formasi ini`, seats >= 25 ? 15 : seats >= 10 ? 10 : seats >= 5 ? 6 : seats >= 2 ? 0 : -8);
   add(`${deg} jurusan memenuhi syarat`, deg <= 3 ? 6 : deg <= 9 ? 2 : deg <= 19 ? -2 : -6);
-  add(record.jenis_formasi === 'UMUM' ? 'Jalur umum, terbuka untuk semua pelamar' : `Jalur ${record.jenis_formasi.toLowerCase()}, kelompok pelamar terbatas`,
-    record.jenis_formasi === 'UMUM' ? -4 : 8);
+  add(record.jenis_formasi === 'UMUM' ? 'Jalur umum, terbuka untuk semua pelamar' : `Jalur ${record.jenis_formasi.toLowerCase()}, kelompok pelamar terbatas`, record.jenis_formasi === 'UMUM' ? -4 : 8);
   const prov = record.region?.provinsi_id;
   if (CENTRAL.has(prov)) add('Penempatan pusat atau DKI Jakarta, banyak diminati pelamar nasional', -7);
   else if (JAVA_BALI.has(prov)) add('Penempatan Jawa atau Bali', -4);
@@ -285,10 +212,7 @@ export function chance(record, agencyStats) {
   const top = record.penghasilan_max || record.penghasilan_min || 0;
   if (top >= 10000000) add('Penghasilan tinggi menarik lebih banyak pelamar', -4);
   else if (top && top < 7000000) add('Penghasilan di bawah rata-rata katalog', 2);
-  if (agencyStats?.ratio) {
-    const r = agencyStats.ratio;
-    add(`Pelamar submit di instansi ${ratioFmt.format(r)} kali jumlah kursinya`, r > 20 ? -8 : r > 10 ? -4 : r > 5 ? 0 : 4);
-  }
+  if (agencyStats?.ratio) add(`Pelamar submit di instansi ${ratioFmt.format(agencyStats.ratio)} kali jumlah kursinya`, agencyStats.ratio > 20 ? -8 : agencyStats.ratio > 10 ? -4 : agencyStats.ratio > 5 ? 0 : 4);
   const score = clamp(50 + factors.reduce((s, f) => s + f.points, 0), 5, 95);
   return { score, label: score >= 70 ? 'Longgar' : score >= 50 ? 'Sedang' : score >= 35 ? 'Ketat' : 'Sangat ketat', factors, skbSeats: seats * 3 };
 }
@@ -335,8 +259,7 @@ export function workload(record) {
 }
 
 export function pay(record) {
-  const entry = grade(record), base = GRADE_PAY[entry];
-  const low = record.penghasilan_min || 0, high = record.penghasilan_max || low;
+  const entry = grade(record), base = GRADE_PAY[entry], low = record.penghasilan_min || 0, high = record.penghasilan_max || low;
   const meal = mealPerDay(entry) * WORK_DAYS;
   return {
     entry, base, probationBase: Math.round(base * PROBATION), low, high,
@@ -357,9 +280,7 @@ export function careerPath(record, career) {
     peak = lad.levels.at(-1).grades.at(-1);
   }
   const steps = [];
-  for (let i = GRADE_IDX[entry], year = 0; i <= GRADE_IDX[peak]; i++, year += 4) {
-    steps.push({ year, grade: GRADE_ORDER[i], base: GRADE_PAY[GRADE_ORDER[i]] });
-  }
+  for (let i = GRADE_IDX[entry], year = 0; i <= GRADE_IDX[peak]; i++, year += 4) steps.push({ year, grade: GRADE_ORDER[i], base: GRADE_PAY[GRADE_ORDER[i]] });
   return { entry, peak, implementer, steps };
 }
 
@@ -375,10 +296,7 @@ export function exitRules(info) {
   return [...seen.values()];
 }
 
-export function basePay(g, years) {
-  const min = GRADE_PAY[g], max = GRADE_PAY_MAX[g];
-  return Math.round(min * Math.pow(max / min, Math.min(16, Math.floor(years / 2)) / 16) / 100) * 100;
-}
+export const basePay = (g, years) => Math.round(GRADE_PAY[g] * Math.pow(GRADE_PAY_MAX[g] / GRADE_PAY[g], Math.min(16, Math.floor(years / 2)) / 16) / 100) * 100;
 
 const TUKIN_TABLES = {
   standard: { 5: 3134250, 6: 3510400, 7: 3915950, 8: 4595150, 9: 5079200, 10: 5979200, 11: 8757600, 12: 9896000, 13: 10936000, 14: 17064000, 15: 19280000 },
@@ -427,13 +345,11 @@ export function tukinScheme(record, career) {
   const lad = career?.ladderData, functional = lad && lad.kind !== 'pelaksana';
   const rule = AGENCY_TUKIN.find(([re]) => re.test(record.instansi));
   if (!rule) throw new Error(`Tabel tukin belum terpetakan: ${record.instansi}`);
-  const table = TUKIN_TABLES[rule[1]];
-  const g = grade(record), base = GRADE_PAY[g];
+  const table = TUKIN_TABLES[rule[1]], g = grade(record), base = GRADE_PAY[g];
   const iMin = record.penghasilan_min - base, iMax = record.penghasilan_max - base;
   const match = Object.entries(table).find(([, v]) => Math.abs(iMin - v) < 1000 || Math.abs(iMax - v) < 1000);
   const ladderClass = functional ? (lad.levels[lad.job.entry] || lad.levels[0]).cls : null;
-  const pelaksanaClass = { 'II/a': 5, 'II/b': 5, 'II/c': 6, 'II/d': 6 }[g] || 7;
-  const entryClass = match ? +match[0] : functional ? ladderClass : pelaksanaClass;
+  const entryClass = match ? +match[0] : functional ? ladderClass : ({ 'II/a': 5, 'II/b': 5, 'II/c': 6, 'II/d': 6 }[g] || 7);
   return { table, entryClass, shift: functional ? entryClass - ladderClass : 0, basis: rule[2], url: rule[3], verified: true, matched: Boolean(match) };
 }
 
