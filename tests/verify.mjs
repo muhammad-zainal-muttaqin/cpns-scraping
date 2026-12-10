@@ -4,10 +4,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { decodeCatalogBin } from '../store.js?v=5';
-import * as A from '../analysis.js?v=5';
-import { createStoreSearch, norm, distance, tokenize, cut, describeIntent } from '../search.js?v=5';
-import { escapeHtml, renderDetailView, renderCompareHtml, renderAgencySummary } from '../ui.js?v=5';
+import { decodeCatalogBin } from '../store.js?v=6';
+import * as A from '../analysis.js?v=6';
+import { createStoreSearch, norm, distance, tokenize, cut, describeIntent } from '../search.js?v=6';
+import { escapeHtml, renderDetailView, renderCompareHtml, renderAgencySummary } from '../ui.js?v=6';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rawBuf = fs.readFileSync(path.join(ROOT, 'data/catalog.bin'));
@@ -552,8 +552,8 @@ await test('regression: no #more button, zero SVG mask bloat, sliding-window vir
   assert.ok(!detSecRule.includes('contain:'), '.detail-section inside top-layer <dialog> must not use CSS contain (causes Safari blank-tile clipping)');
   assert.ok(html.includes('class="dialog-body"') && css.includes('overscroll-behavior:contain') && css.includes('html.modal-open'),
     'dialog must use isolated scrollable .dialog-body with overscroll-behavior:contain and background scroll lock');
-  assert.ok(html.includes('id="find-bar"') && app.includes('runVirtualFind') && app.includes('openFindBar'),
-    'must provide zero-DOM-bloat Cmd+F virtual find bar for >600 lists without dumping millions of chars to DOM');
+  assert.ok(!html.includes('id="find-bar"') && app.includes('focusSearch') && app.includes("e.key.toLowerCase() === 'f'"),
+    'Cmd+F on formasi/semua must route directly to smart #search without extra find-bar UI');
   assert.ok(app.includes("behavior: 'instant'") && app.includes('updateVirtualWindow') && app.includes('setVirtualOptions(elKota'),
     'app.js must keep instant Cmd+Down/Up jump, incremental sliding-window virtualizer, and virtualized #kota dropdown');
 });

@@ -7,14 +7,14 @@
   <title>Formasi Ilkom · CPNS 2026</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230b352c'/%3E%3Cpath d='m10 8-4 4 4 4m4-8 4 4-4 4' fill='none' stroke='%23bdf3d5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="preload" href="assets/fonts/barlow-semi-condensed-700-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="data/catalog.bin?v=5" as="fetch" crossorigin>
-  <link rel="modulepreload" href="store.js?v=5">
-  <link rel="modulepreload" href="analysis.js?v=5">
-  <link rel="modulepreload" href="search.js?v=5">
-  <link rel="modulepreload" href="ui.js?v=5">
+  <link rel="preload" href="data/catalog.bin?v=6" as="fetch" crossorigin>
+  <link rel="modulepreload" href="store.js?v=6">
+  <link rel="modulepreload" href="analysis.js?v=6">
+  <link rel="modulepreload" href="search.js?v=6">
+  <link rel="modulepreload" href="ui.js?v=6">
   <script>try{if(localStorage.getItem('ilkom-theme')==='"dark"')document.documentElement.dataset.theme='dark'}catch{}const h=location.hash.slice(1);if(h==='pelamar'||h==='dokumen'||h==='jadwal')document.documentElement.dataset.initialView=h;</script>
-  <link rel="stylesheet" href="style.css?v=5">
-  <script type="module" src="app.js?v=5"></script>
+  <link rel="stylesheet" href="style.css?v=6">
+  <script type="module" src="app.js?v=6"></script>
 </head>
 <body>
   <a class="skip" href="#main">Ke konten</a>
@@ -125,13 +125,6 @@
   <div class="compare-tray" id="compare-tray" hidden><span id="compare-status"></span><button class="primary" type="button" id="compare-open"><span data-icon="compare"></span> Bandingkan</button></div>
   <span class="sr-only" id="selection-status" role="status"></span>
   <footer class="wrap footer">CPNS 2026 · S-1 Ilmu Komputer <a href="https://sscasn.bkn.go.id/">SSCASN BKN</a></footer>
-  <div class="find-bar" id="find-bar" role="search" aria-label="Cari di daftar formasi" hidden>
-    <input id="find-input" type="search" placeholder="Cari di daftar formasi…" autocomplete="off" spellcheck="false" aria-label="Kata kunci pencarian halaman">
-    <span class="muted" id="find-count" role="status"></span>
-    <button type="button" class="outline" id="find-prev" aria-label="Hasil sebelumnya">↑</button>
-    <button type="button" class="outline" id="find-next" aria-label="Hasil berikutnya">↓</button>
-    <button type="button" class="outline" id="find-close" aria-label="Tutup pencarian">×</button>
-  </div>
   <dialog id="detail" aria-labelledby="detail-title"><div class="dialog-head"><div class="detail-pager" id="detail-pager"></div><button type="button" class="outline close"><span data-icon="close"></span> Tutup</button></div><div class="dialog-body" id="detail-content"></div></dialog>
 </body>
 </html>

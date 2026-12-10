@@ -1,5 +1,5 @@
 // Zero-copy columnar store for data/catalog.bin (CPN3: all 28.7k formations, lossless, zero lazy load).
-import { initRules, careerForTitle, reqLangInfo, languageForParts, buildDocByAgency, selectionForPair } from './analysis.js?v=5';
+import { initRules, careerForTitle, reqLangInfo, languageForParts, buildDocByAgency, selectionForPair } from './analysis.js?v=6';
 
 const HEX = Array.from({ length: 256 }, (_, i) => i.toString(16).padStart(2, '0'));
 const BAL_NAMES = ['tight', 'medium', 'wide'];
@@ -13,7 +13,7 @@ async function inflateRaw(bytes) {
   return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
 }
 
-export async function loadCatalogBin(url = 'data/catalog.bin?v=5') {
+export async function loadCatalogBin(url = 'data/catalog.bin?v=6') {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`HTTP ${res.status} · ${url}`);
   return decodeCatalogBin(await res.arrayBuffer());

@@ -1,10 +1,10 @@
-import { loadCatalogBin } from './store.js?v=5';
-import { official, chance, workload } from './analysis.js?v=5';
-import { createStoreSearch, describeIntent, norm } from './search.js?v=5';
+import { loadCatalogBin } from './store.js?v=6';
+import { official, chance, workload } from './analysis.js?v=6';
+import { createStoreSearch, describeIntent, norm } from './search.js?v=6';
 import {
   escapeHtml, quantity, money, officialLink, icon, cardCssRules, mapPoint,
   enhanceSearchableSelect, refreshSearchableSelect, setVirtualOptions, renderAgencySummary, renderDetailView, renderCompareHtml,
-} from './ui.js?v=5';
+} from './ui.js?v=6';
 
 const $ = sel => document.querySelector(sel);
 const form = $('#filters'), dialog = $('#detail'), content = $('#detail-content');
@@ -36,12 +36,10 @@ $('#theme-toggle').addEventListener('click', () => {
 
 let store, search, scope = 'ilkom', selected = new Set();
 let escInst = [], escJab = [], escJenis = [], escLok = [], salText = [], langTag = [], selTag = [], carTag = [], hasLogo = [];
-let lowInst = [], lowJab = [], lowJenis = [], lowLok = [], lowSal = [];
 let lastIndices = new Int32Array(0), relaxations = [];
 let vActive = false, vCols = 2, vStride = 264, vTotalRows = 0, vStart = -1, vEnd = -1, vTop = 0, vRaf = 0;
 const vRows = new Map();
 let vWrap = null, vWin = null;
-let findMatches = [], findCursor = -1, findHitPos = -1, findTables = null;
 let lastRegionKey = null, regionButtons = [], detailRecord = null, detailPos = -1;
 let detailSections = [], detailTabButtons = [], detailOffsets = null, detailTabsH = 44;
 let activeDetailTab = '', detailScrollRaf = 0, saveTimer = 0, pendingFilters = null;
@@ -50,7 +48,6 @@ let filterSelectsEnhanced = false, advSelectsEnhanced = false, prodiPopulated = 
 
 const elSearch = $('#search'), elSort = $('#sort'), elProv = $('#provinsi'), elKota = $('#kota');
 const elJalur = $('#jalur'), elInst = $('#instansi'), elProdi = $('#prodi'), elResults = $('#results');
-const elFindBar = $('#find-bar'), elFindInput = $('#find-input'), elFindCount = $('#find-count');
 const elCount = $('#count'), elExport = $('#export-results');
 const elCompareToggle = $('#compare-toggle'), elCompareTray = $('#compare-tray'), elCompareStatus = $('#compare-status');
 const elFeedback = $('#search-feedback'), elIntents = $('#search-intents'), elNotes = $('#search-notes');
@@ -201,84 +198,7 @@ const fastEsc = s => (HTML_SPECIAL.test(s) ? escapeHtml(s) : s);
 function cardHtml(idx, pos) {
   const { jab, inst, jenis, jumlah, pendList, pendLen, lokasi, salIdx, selObjIdx, langObjIdx } = store;
   const ii = inst[idx], ji = jab[idx], picked = selected.has(idx), t = escJab[ji], lok = escLok[lokasi[idx]];
-  return `<article class="record${pos === findHitPos ? ' find-hit' : ''}"><span class="spots">${quantity(jumlah[idx])} kursi</span><h3 class="r-h" data-ag="${hasLogo[ii] ? ii : ''}"><b>${escInst[ii]}</b>${t}</h3><p class="r-lok" title="${lok}">${lok}</p><p class="r-meta"><b>${salText[salIdx[idx]]}</b> · ${pendLen[pendList[idx]]} jurusan · ${escJenis[jenis[idx]]}</p><p class="r-tags">${langTag[langObjIdx[idx]]}${selTag[selObjIdx[idx]]}${carTag[ji]}</p><p class="r-act"><button class="outline" data-pick="${idx}" aria-pressed="${picked}" aria-label="Bandingkan ${t}">${picked ? '✓ Dipilih' : 'Bandingkan'}</button><button class="primary" data-id="${idx}" data-pos="${pos}" aria-label="Detail ${t}">Lihat detail →</button></p></article>`;
-}
-
-function setFindHit(pos) {
-  const prev = elResults.querySelector('.record.find-hit');
-  if (prev) prev.classList.remove('find-hit');
-  findHitPos = pos;
-  if (pos < 0 || !vActive) return;
-  syncVirtualOrigin();
-  const targetY = Math.max(0, vTop + Math.floor(pos / vCols) * vStride - Math.floor(window.innerHeight * 0.25));
-  window.scrollTo({ top: targetY, behavior: 'instant' });
-  updateVirtualWindow();
-  elResults.querySelector(`[data-pos="${pos}"]`)?.closest('.record')?.classList.add('find-hit');
-}
-
-function updateFindStatus() {
-  const q = elFindInput.value.trim();
-  const n = findMatches.length;
-  elFindCount.textContent = !q ? '' : n ? `${quantity(findCursor + 1)} / ${quantity(n)}` : '0 / 0';
-  $('#find-prev').disabled = $('#find-next').disabled = n === 0;
-}
-
-function runVirtualFind(raw) {
-  const q = raw.trim().toLowerCase();
-  findMatches = []; findCursor = -1;
-  if (!q || !vActive) { setFindHit(-1); updateFindStatus(); return; }
-  if (!findTables) {
-    findTables = {
-      iM: new Uint8Array(lowInst.length), jM: new Uint8Array(lowJab.length),
-      lM: new Uint8Array(lowLok.length), jeM: new Uint8Array(lowJenis.length), sM: new Uint8Array(lowSal.length),
-    };
-  }
-  const { iM, jM, lM, jeM, sM } = findTables;
-  let anyI = 0, anyJ = 0, anyL = 0, anyJe = 0, anyS = 0;
-  for (let i = 0; i < lowInst.length; i++) anyI |= (iM[i] = lowInst[i].includes(q) ? 1 : 0);
-  for (let i = 0; i < lowJab.length; i++) anyJ |= (jM[i] = lowJab[i].includes(q) ? 1 : 0);
-  for (let i = 0; i < lowLok.length; i++) anyL |= (lM[i] = lowLok[i].includes(q) ? 1 : 0);
-  for (let i = 0; i < lowJenis.length; i++) anyJe |= (jeM[i] = lowJenis[i].includes(q) ? 1 : 0);
-  for (let i = 0; i < lowSal.length; i++) anyS |= (sM[i] = lowSal[i].includes(q) ? 1 : 0);
-  const checkExtra = /\d|kursi|jurusan/.test(q);
-  const { inst, jab, lokasi, jenis, salIdx, jumlah, pendList, pendLen } = store;
-  for (let k = 0; k < lastIndices.length; k++) {
-    const idx = lastIndices[k];
-    if ((anyI && iM[inst[idx]]) || (anyJ && jM[jab[idx]]) || (anyL && lM[lokasi[idx]]) ||
-        (anyJe && jeM[jenis[idx]]) || (anyS && sM[salIdx[idx]]) ||
-        (checkExtra && (`${jumlah[idx]} kursi ${pendLen[pendList[idx]]} jurusan`).includes(q))) {
-      findMatches.push(k);
-    }
-  }
-  if (findMatches.length) {
-    findCursor = 0;
-    setFindHit(findMatches[0]);
-  } else {
-    setFindHit(-1);
-  }
-  updateFindStatus();
-}
-
-function stepVirtualFind(delta) {
-  if (!findMatches.length) return;
-  findCursor = (findCursor + delta + findMatches.length) % findMatches.length;
-  setFindHit(findMatches[findCursor]);
-  updateFindStatus();
-}
-
-function openFindBar() {
-  elFindBar.hidden = false;
-  elFindInput.focus();
-  elFindInput.select();
-  if (elFindInput.value.trim()) runVirtualFind(elFindInput.value);
-  else updateFindStatus();
-}
-
-function closeFindBar() {
-  if (elFindBar.hidden) return;
-  elFindBar.hidden = true;
-  findMatches = []; findCursor = -1;
-  setFindHit(-1);
+  return `<article class="record"><span class="spots">${quantity(jumlah[idx])} kursi</span><h3 class="r-h" data-ag="${hasLogo[ii] ? ii : ''}"><b>${escInst[ii]}</b>${t}</h3><p class="r-lok" title="${lok}">${lok}</p><p class="r-meta"><b>${salText[salIdx[idx]]}</b> · ${pendLen[pendList[idx]]} jurusan · ${escJenis[jenis[idx]]}</p><p class="r-tags">${langTag[langObjIdx[idx]]}${selTag[selObjIdx[idx]]}${carTag[ji]}</p><p class="r-act"><button class="outline" data-pick="${idx}" aria-pressed="${picked}" aria-label="Bandingkan ${t}">${picked ? '✓ Dipilih' : 'Bandingkan'}</button><button class="primary" data-id="${idx}" data-pos="${pos}" aria-label="Detail ${t}">Lihat detail →</button></p></article>`;
 }
 
 function makeVirtualRow(row) {
@@ -348,13 +268,11 @@ function resetVirtual() {
   vActive = false; vStart = -1; vEnd = -1; vRows.clear();
   if (vWin) vWin.textContent = '';
   if (vRaf) { cancelAnimationFrame(vRaf); vRaf = 0; }
-  findHitPos = -1;
 }
 
 function renderAllCards(count) {
   resetVirtual();
   if (count <= REAL_DOM_LIMIT) {
-    closeFindBar();
     elResults.className = 'grid-real';
     let html = '';
     for (let k = 0; k < count; k++) html += cardHtml(lastIndices[k], k);
@@ -377,7 +295,6 @@ function renderAllCards(count) {
   vActive = true;
   syncVirtualOrigin();
   updateVirtualWindow(true);
-  if (!elFindBar.hidden && elFindInput.value.trim()) runVirtualFind(elFindInput.value);
 }
 
 let lastCompareKey = '', compareToggleNode = null;
@@ -595,14 +512,6 @@ function wireFormasi() {
     }
   });
   window.addEventListener('scroll', scheduleVirtualUpdate, { passive: true });
-  elFindInput.addEventListener('input', () => runVirtualFind(elFindInput.value));
-  elFindInput.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { e.preventDefault(); closeFindBar(); }
-    else if (e.key === 'Enter') { e.preventDefault(); stepVirtualFind(e.shiftKey ? -1 : 1); }
-  });
-  $('#find-prev').addEventListener('click', () => stepVirtualFind(-1));
-  $('#find-next').addEventListener('click', () => stepVirtualFind(1));
-  $('#find-close').addEventListener('click', closeFindBar);
   window.addEventListener('resize', () => {
     detailOffsets = null;
     if (!vActive) return;
@@ -617,19 +526,20 @@ function wireFormasi() {
   form.querySelector('.advanced').addEventListener('toggle', e => {
     if (e.currentTarget.open) ensureAdvancedSelectsEnhanced();
   });
-  // Instant Cmd+F virtual find bar (>600 items), Cmd+Down/Up/End/Home, and '/' to focus search.
+  const focusSearch = () => {
+    elSearch.scrollIntoView({ block: 'center', behavior: 'instant' });
+    elSearch.focus();
+    elSearch.select();
+  };
+  // Route Cmd+F/Ctrl+F & '/' on formasi/semua directly to smart NLP #search; keep native find inside <dialog>.
   window.addEventListener('keydown', e => {
     if (dialog.open) return;
-    if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'f' && vActive) {
-      e.preventDefault(); openFindBar(); return;
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'f' && sectionOf(currentView()) === 'formasi') {
+      e.preventDefault(); focusSearch(); return;
     }
-    if (!elFindBar.hidden && ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'g' || e.key === 'F3')) {
-      e.preventDefault(); stepVirtualFind(e.shiftKey ? -1 : 1); return;
-    }
-    if (!elFindBar.hidden && e.key === 'Escape') { e.preventDefault(); closeFindBar(); return; }
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) return;
-    if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
-      e.preventDefault(); elSearch.focus(); elSearch.select();
+    if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && sectionOf(currentView()) === 'formasi') {
+      e.preventDefault(); focusSearch();
     } else if ((e.metaKey && e.key === 'ArrowDown') || (!e.metaKey && !e.ctrlKey && e.key === 'End')) {
       e.preventDefault();
       window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
@@ -834,7 +744,7 @@ function route() {
   document.querySelectorAll('[data-view]').forEach(v => { v.hidden = v.id !== sec; });
   document.querySelectorAll('.header nav a').forEach(a => a.hash === `#${cur}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   elCompareTray.hidden = sec !== 'formasi' || !selected.size;
-  if (sec !== 'formasi') { closeFindBar(); window.scrollTo(0, 0); }
+  if (sec !== 'formasi') window.scrollTo(0, 0);
   if (!ready) return;
   if (sec === 'jadwal') renderSchedule();
   else if (sec === 'pelamar') renderStats();
@@ -849,7 +759,7 @@ function route() {
 window.addEventListener('hashchange', route);
 route();
 
-loadCatalogBin('data/catalog.bin?v=5').then(s => {
+loadCatalogBin('data/catalog.bin?v=6').then(s => {
   store = s;
   const st = document.createElement('style');
   st.textContent = cardCssRules(s.meta.instansi, s.meta.logos);
@@ -858,10 +768,6 @@ loadCatalogBin('data/catalog.bin?v=5').then(s => {
   escJab = s.meta.jabatan.map(fastEsc);
   escJenis = s.meta.jenis.map(fastEsc);
   escLok = s.meta.lokasi.map(fastEsc);
-  lowInst = s.meta.instansi.map(v => v.toLowerCase());
-  lowJab = s.meta.jabatan.map(v => v.toLowerCase());
-  lowJenis = s.meta.jenis.map(v => v.toLowerCase());
-  lowLok = s.meta.lokasi.map(v => v.toLowerCase());
   hasLogo = s.meta.instansi.map(ag => Boolean(s.meta.logos[ag]));
   langTag = s.langObjList.map(l => `<i class="t${l.type === 'post' || l.type === 'admin' ? ' a' : ''}">${fastEsc(l.label)}</i>`);
   selTag = s.selObjList.map(k => `<i class="t${k.type === 'cat' ? ' g' : ''}">${fastEsc(k.label)}</i>`);
@@ -871,7 +777,6 @@ loadCatalogBin('data/catalog.bin?v=5').then(s => {
     return lo > 0 && hi > 0 ? (lo === hi ? money(lo) : `${money(lo)} – ${money(hi)}`)
       : lo > 0 ? `Mulai ${money(lo)}` : hi > 0 ? `Hingga ${money(hi)}` : 'Tidak dicantumkan SSCASN (lihat proyeksi THP)';
   });
-  lowSal = salText.map(v => v.toLowerCase());
   selected = new Set(store.findIndicesByUuids(saved('ilkom-compare', []).slice(0, 4)));
   search = createStoreSearch(store, idx => selected.has(idx));
   ready = true;

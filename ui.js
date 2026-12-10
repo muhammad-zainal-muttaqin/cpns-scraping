@@ -1,6 +1,6 @@
 // Icons, Indonesia map points, virtualized searchable select, agency notes, detail & compare views.
-import { official, skdThreshold, allowanceOf, pay, careerPath, exitRules, projection, tukinScheme, tukinAt, generalAllowance } from './analysis.js?v=5';
-import { norm } from './search.js?v=5';
+import { official, skdThreshold, allowanceOf, pay, careerPath, exitRules, projection, tukinScheme, tukinAt, generalAllowance } from './analysis.js?v=6';
+import { norm } from './search.js?v=6';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const escapeHtml = v => String(v ?? '').replace(/[&<>"']/g, ch => ESC[ch]);
