@@ -8,6 +8,7 @@ const loadSelectMod = () => mods.select ??= import('./searchable-select.js');
 const loadSearchMod = () => mods.search ??= import('./explorer-search.js');
 const loadNotesMod = () => mods.notes ??= import('./agency-notes.js');
 const loadDetailMod = () => mods.detail ??= import('./detail.js');
+const loadRekapMod = () => mods.rekap ??= import('./rekap.js');
 
 let analysisMod, insightMod, selectMod, searchMod, detailMod;
 
@@ -18,7 +19,7 @@ const content = $('#detail-content');
 const number = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 });
 const rupiah = new Intl.NumberFormat('id-ID', { style:'currency', currency:'IDR', maximumFractionDigits:0 });
 const officialLink = (url, name) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(name)}</a>`;
-const views = ['formasi', 'pelamar', 'dokumen', 'jadwal'];
+const views = ['formasi', 'pelamar', 'dokumen', 'jadwal', 'rekap'];
 const pageSize = 24;
 
 let catalog, references, snapshots, records, byId, selected = new Set(), search, agencyNotes, agencyInfo, agenciesData;
@@ -974,6 +975,14 @@ async function ensureView(view) {
     if (view === 'jadwal') {
       await loadReferences();
       renderSchedule();
+    } else if (view === 'rekap') {
+      const [, rekap, analysis, insight] = await Promise.all([loadCatalog(), loadRekapMod(), loadAnalysis(), loadInsight(), loadLogos()]);
+      // The detail dialog's close button is otherwise wired only by the Jelajah view.
+      dialog.querySelector('.close').addEventListener('click', () => dialog.close());
+      rekap.renderRekap($('#rekap'), {
+        records, catalog, escapeHtml, quantity, money, agencyMark, analysis, insight,
+        openDetail: id => showDetail(byId.get(id)),
+      });
     } else if (view === 'pelamar') {
       const [,, sel] = await Promise.all([loadCatalog(), loadSnapshots(), loadSelectMod()]);
       selectMod = sel;
