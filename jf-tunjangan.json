@@ -8,7 +8,9 @@
    "Ahli Muda": 600000,
    "Ahli Madya": 850000
   },
-  "note": "No newer Perpres found."
+  "note": "No newer Perpres found.",
+  "bkn": null,
+  "public": ""
  },
  {
   "name": "AGEN INTELIJEN",
@@ -20,14 +22,18 @@
    "Ahli Madya": 1848000,
    "Ahli Utama": 2217000
   },
-  "note": "Verified from PDF."
+  "note": "Verified from PDF.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "ANALIS AKUAKULTUR",
   "perpres": null,
   "url": null,
   "levels": {},
-  "note": "No Perpres tunjangan jabatan fungsional with amounts found in second pass (Perpres 12/2006, 34/2008, 42/2009, 54/2007, 32/2007, 71/2013, 39/2009 and web searches). Rule: see rule_no_perpres (tunjangan umum) unless a Perpres exists. PermenPANRB 31/2019 is the JF; its predecessor tunjangan (Pengawas Benih Ikan, Perpres 32/2007 Lamp IX) was not confirmed as applicable, so not mapped."
+  "note": "No Perpres tunjangan jabatan fungsional with amounts found in second pass (Perpres 12/2006, 34/2008, 42/2009, 54/2007, 32/2007, 71/2013, 39/2009 and web searches). Rule: see rule_no_perpres (tunjangan umum) unless a Perpres exists. PermenPANRB 31/2019 is the JF; its predecessor tunjangan (Pengawas Benih Ikan, Perpres 32/2007 Lamp IX) was not confirmed as applicable, so not mapped.",
+  "bkn": "none",
+  "public": ""
  },
  {
   "name": "ANALIS ANGGARAN",
@@ -39,7 +45,9 @@
    "Ahli Madya": 1290000,
    "Ahli Utama": 1522000
   },
-  "note": ""
+  "note": "",
+  "bkn": null,
+  "public": ""
  },
  {
   "name": "ANALIS DATA ILMIAH",
@@ -51,14 +59,18 @@
    "Ahli Madya": 1380000,
    "Ahli Utama": 2025000
   },
-  "note": "Verified from PDF."
+  "note": "Verified from PDF.",
+  "bkn": "none",
+  "public": ""
  },
  {
   "name": "ANALIS HAK ASASI MANUSIA",
   "perpres": "tidak ditemukan",
   "url": null,
   "levels": {},
-  "note": "JF Analis HAM (Permen PANRB 3/2025); Perpres tunjangan tidak ditemukan."
+  "note": "JF Analis HAM (Permen PANRB 3/2025); Perpres tunjangan tidak ditemukan.",
+  "bkn": null,
+  "public": ""
  },
  {
   "name": "ANALIS HUKUM",
@@ -70,7 +82,9 @@
    "Ahli Madya": 1380000,
    "Ahli Utama": 2025000
   },
-  "note": ""
+  "note": "",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "ANALIS INTELIJEN",
@@ -82,7 +96,9 @@
    "Ahli Madya": 1848000,
    "Ahli Utama": 2217000
   },
-  "note": "Verified from PDF."
+  "note": "Verified from PDF.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "ANALIS KEBIJAKAN",
@@ -94,7 +110,9 @@
    "Ahli Madya": 1150000,
    "Ahli Utama": 1685000
   },
-  "note": ""
+  "note": "",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "ANALIS KEIMIGRASIAN",
@@ -106,7 +124,9 @@
    "Ahli Madya": 1260000,
    "Ahli Utama": 1500000
   },
-  "note": ""
+  "note": "",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "ANALIS KEKAYAAN INTELEKTUAL",
@@ -118,14 +138,18 @@
    "Ahli Madya": 1260000,
    "Ahli Utama": 1500000
   },
-  "note": "No Perpres tunjangan jabatan fungsional with amounts found in second pass (Perpres 12/2006, 34/2008, 42/2009, 54/2007, 32/2007, 71/2013, 39/2009 and web searches). Rule: see rule_no_perpres (tunjangan umum) unless a Perpres exists. JF base: PermenPANRB 24/2023 (Pemeriksa Paten/Merek/Desain Industri/AKI)."
+  "note": "No Perpres tunjangan jabatan fungsional with amounts found in second pass (Perpres 12/2006, 34/2008, 42/2009, 54/2007, 32/2007, 71/2013, 39/2009 and web searches). Rule: see rule_no_perpres (tunjangan umum) unless a Perpres exists. JF base: PermenPANRB 24/2023 (Pemeriksa Paten/Merek/Desain Industri/AKI).",
+  "bkn": "none",
+  "public": ""
  },
  {
   "name": "ANALIS KERJA SAMA",
   "perpres": null,
   "url": null,
   "levels": {},
-  "note": "No Perpres tunjangan jabatan fungsional with amounts found in second pass (Perpres 12/2006, 34/2008, 42/2009, 54/2007, 32/2007, 71/2013, 39/2009 and web searches). Rule: see rule_no_perpres (tunjangan umum) unless a Perpres exists."
+  "note": "No Perpres tunjangan jabatan fungsional with amounts found in second pass (Perpres 12/2006, 34/2008, 42/2009, 54/2007, 32/2007, 71/2013, 39/2009 and web searches). Rule: see rule_no_perpres (tunjangan umum) unless a Perpres exists.",
+  "bkn": null,
+  "public": ""
  },
  {
   "name": "ANALIS KEUANGAN PUSAT DAN DAERAH",
@@ -137,7 +161,9 @@
    "Ahli Madya": 1260000,
    "Ahli Utama": 1500000
   },
-  "note": ""
+  "note": "",
+  "bkn": null,
+  "public": ""
  },
  {
   "name": "ANALIS PASAR HASIL PERIKANAN",
@@ -152,7 +178,9 @@
    "Ahli Muda": 830000,
    "Ahli Madya": 1150000
   },
-  "note": "Old names mapped: Pelaksana Pemula=Pemula, Pelaksana=Terampil, Pelaksana Lanjutan=Mahir. "
+  "note": "Old names mapped: Pelaksana Pemula=Pemula, Pelaksana=Terampil, Pelaksana Lanjutan=Mahir. ",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "ANALIS PASAR HASIL PERTANIAN",
@@ -166,7 +194,9 @@
    "Ahli Muda": 650000,
    "Ahli Madya": 900000
   },
-  "note": "Verified from PDF; no newer Perpres found. Old levels mapped: Pelaksana Lanjutan->Mahir, Pelaksana->Terampil."
+  "note": "Verified from PDF; no newer Perpres found. Old levels mapped: Pelaksana Lanjutan->Mahir, Pelaksana->Terampil.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "ANALIS PEMANFAATAN ILMU PENGETAHUAN DAN TEKNOLOGI",
@@ -178,7 +208,9 @@
    "Ahli Madya": 1380000,
    "Ahli Utama": 2025000
   },
-  "note": "Verified from PDF (OCR; level labels truncated, mapped by row order Utama/Madya/Muda/Pertama)."
+  "note": "Verified from PDF (OCR; level labels truncated, mapped by row order Utama/Madya/Muda/Pertama).",
+  "bkn": "none",
+  "public": ""
  },
  {
   "name": "ANALIS PENGELOLAAN KEUANGAN APBN",
@@ -189,7 +221,9 @@
    "Ahli Muda": 1100000,
    "Ahli Madya": 1380000
   },
-  "note": "Annex lists only Pertama/Muda/Madya; Utama null."
+  "note": "Annex lists only Pertama/Muda/Madya; Utama null.",
+  "bkn": null,
+  "public": ""
  },
  {
   "name": "ANALIS PENGEMBANGAN KOMPETENSI ASN",
@@ -201,7 +235,9 @@
    "Ahli Madya": 1291000,
    "Ahli Utama": 1894000
   },
-  "note": "Values read from OCR text."
+  "note": "Values read from OCR text.",
+  "bkn": "none",
+  "public": ""
  },
  {
   "name": "ANALIS PENGUSAHAAN JASA KELAUTAN",
@@ -213,7 +249,9 @@
    "Ahli Madya": 1380000,
    "Ahli Utama": 2025000
   },
-  "note": ""
+  "note": "",
+  "bkn": "none",
+  "public": ""
  },
  {
   "name": "ANALIS PRASARANA DAN SARANA PERTANIAN",
@@ -224,7 +262,9 @@
    "Ahli Muda": 1100000,
    "Ahli Madya": 1380000
   },
-  "note": "Annex lists only Pertama/Muda/Madya."
+  "note": "Annex lists only Pertama/Muda/Madya.",
+  "bkn": "none",
+  "public": ""
  },
  {
   "name": "ANALIS STANDARDISASI",
@@ -236,7 +276,9 @@
    "Ahli Madya": 1380000,
    "Ahli Utama": 2025000
   },
-  "note": "Verified from PDF."
+  "note": "Verified from PDF.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "ANALIS SUMBER DAYA MANUSIA APARATUR",
@@ -248,7 +290,9 @@
    "Ahli Madya": 1360000,
    "Ahli Utama": 1870000
   },
-  "note": "Hanya keahlian."
+  "note": "Hanya keahlian.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "APOTEKER",
@@ -260,7 +304,9 @@
    "Ahli Madya": 1200000,
    "Ahli Utama": 1400000
   },
-  "note": "Latest Perpres found covering Apoteker; no replacement found (2007 amounts)."
+  "note": "Latest Perpres found covering Apoteker; no replacement found (2007 amounts).",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "ARSIPARIS",
@@ -275,7 +321,9 @@
    "Mahir": 420000,
    "Penyelia": 700000
   },
-  "note": "Verified from PDF (Terampil=Pelaksana 350000; Mahir=Pelaksana Lanjutan 420000, angka baris ini tidak terbaca OCR tapi cocok dgn setkab/hukumonline)."
+  "note": "Verified from PDF (Terampil=Pelaksana 350000; Mahir=Pelaksana Lanjutan 420000, angka baris ini tidak terbaca OCR tapi cocok dgn setkab/hukumonline).",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "ASESOR SUMBER DAYA MANUSIA APARATUR",
@@ -287,7 +335,9 @@
    "Ahli Madya": 1360000,
    "Ahli Utama": 1870000
   },
-  "note": "Values read from OCR text."
+  "note": "Values read from OCR text.",
+  "bkn": null,
+  "public": ""
  },
  {
   "name": "ASISTEN AGEN INTELIJEN",
@@ -298,7 +348,9 @@
    "Mahir": 540000,
    "Penyelia": 1260000
   },
-  "note": ""
+  "note": "",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "ASISTEN APOTEKER",
@@ -310,14 +362,18 @@
    "Mahir": 265000,
    "Penyelia": 500000
   },
-  "note": "Latest found; no replacement found (2007 amounts)."
+  "note": "Latest found; no replacement found (2007 amounts).",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "ASISTEN INSPEKTUR MUTU HASIL PERIKANAN",
   "perpres": null,
   "url": null,
   "levels": {},
-  "note": "No Perpres tunjangan jabatan fungsional with amounts found in second pass (Perpres 12/2006, 34/2008, 42/2009, 54/2007, 32/2007, 71/2013, 39/2009 and web searches). Rule: see rule_no_perpres (tunjangan umum) unless a Perpres exists. Perpres 39/2009 is Pengawas Mutu Hasil PERTANIAN (agriculture), not applicable; no fisheries-quality Perpres found; mapping to Perpres 39/2009 keterampilan tiers would be a guess across job families, so not done."
+  "note": "No Perpres tunjangan jabatan fungsional with amounts found in second pass (Perpres 12/2006, 34/2008, 42/2009, 54/2007, 32/2007, 71/2013, 39/2009 and web searches). Rule: see rule_no_perpres (tunjangan umum) unless a Perpres exists. Perpres 39/2009 is Pengawas Mutu Hasil PERTANIAN (agriculture), not applicable; no fisheries-quality Perpres found; mapping to Perpres 39/2009 keterampilan tiers would be a guess across job families, so not done.",
+  "bkn": "listed",
+  "public": ""
  },
  {
   "name": "ASISTEN PEMBIMBING KEMASYARAKATAN",
@@ -328,14 +384,18 @@
    "Mahir": 450000,
    "Penyelia": 780000
   },
-  "note": ""
+  "note": "",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "ASISTEN PEMBINA MUTU HASIL KELAUTAN DAN PERIKANAN",
   "perpres": "not found",
   "url": null,
   "levels": {},
-  "note": "No Perpres tunjangan jabatan fungsional with amounts found in second pass (Perpres 12/2006, 34/2008, 42/2009, 54/2007, 32/2007, 71/2013, 39/2009 and web searches). Rule: see rule_no_perpres (tunjangan umum) unless a Perpres exists."
+  "note": "No Perpres tunjangan jabatan fungsional with amounts found in second pass (Perpres 12/2006, 34/2008, 42/2009, 54/2007, 32/2007, 71/2013, 39/2009 and web searches). Rule: see rule_no_perpres (tunjangan umum) unless a Perpres exists.",
+  "bkn": "listed",
+  "public": ""
  },
  {
   "name": "ASISTEN PENATA ANESTESI",
@@ -346,7 +406,9 @@
    "Mahir": 450000,
    "Penyelia": 780000
   },
-  "note": "Verified from PDF."
+  "note": "Verified from PDF.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "ASISTEN PENATA KELOLA INTELIJEN",
@@ -358,7 +420,9 @@
    "Mahir": 540000,
    "Penyelia": 1260000
   },
-  "note": "Verified from PDF."
+  "note": "Verified from PDF.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "ASISTEN PENGAWAS PERIKANAN",
@@ -369,7 +433,9 @@
    "Mahir": 265000,
    "Penyelia": 300000
   },
-  "note": "Perpres 32/2007 (28 Jun 2007) Lampiran; text of lampiran taken from the flevin.com mirror (peraturan.go.id/BPK PDFs of this Perpres contain only the body, no lampiran; amounts not cross-checked against an official scan). Perpres 16/2013 Pasal 7 revoked only the agriculture/veterinary parts of 32/2007, not the fisheries parts. Value is by MAPPING (Pengawas Perikanan Terampil = Asisten Pengawas Perikanan, per task hint). Pelaksana 240.000, Pelaksana Lanjutan 265.000, Penyelia 300.000."
+  "note": "Perpres 32/2007 (28 Jun 2007) Lampiran; text of lampiran taken from the flevin.com mirror (peraturan.go.id/BPK PDFs of this Perpres contain only the body, no lampiran; amounts not cross-checked against an official scan). Perpres 16/2013 Pasal 7 revoked only the agriculture/veterinary parts of 32/2007, not the fisheries parts. Value is by MAPPING (Pengawas Perikanan Terampil = Asisten Pengawas Perikanan, per task hint). Pelaksana 240.000, Pelaksana Lanjutan 265.000, Penyelia 300.000.",
+  "bkn": "none",
+  "public": ""
  },
  {
   "name": "ASISTEN PENYULUH PERIKANAN",
@@ -381,7 +447,9 @@
    "Mahir": 450000,
    "Penyelia": 780000
   },
-  "note": "Keterampilan rates of Penyuluh Perikanan; no separate Perpres for the Asisten name found, so applicability is inferred."
+  "note": "Keterampilan rates of Penyuluh Perikanan; no separate Perpres for the Asisten name found, so applicability is inferred.",
+  "bkn": "none",
+  "public": ""
  },
  {
   "name": "ASISTEN PERPUSTAKAAN",
@@ -392,7 +460,9 @@
    "Mahir": 420000,
    "Penyelia": 700000
   },
-  "note": "Value is by MAPPING (Asisten Perpustakaan = Pustakawan keterampilan, per task hint), not by name: Perpres 71/2013 lampiran lists Pustakawan Pelaksana 350.000, Pelaksana Lanjutan 420.000, Penyelia 700.000 (read from scanned lampiran image). No Pemula tier. Confirm that tunjangan Pustakawan is applied to Asisten Perpustakaan by BKN/PermenPANRB before use."
+  "note": "Value is by MAPPING (Asisten Perpustakaan = Pustakawan keterampilan, per task hint), not by name: Perpres 71/2013 lampiran lists Pustakawan Pelaksana 350.000, Pelaksana Lanjutan 420.000, Penyelia 700.000 (read from scanned lampiran image). No Pemula tier. Confirm that tunjangan Pustakawan is applied to Asisten Perpustakaan by BKN/PermenPANRB before use.",
+  "bkn": "listed",
+  "public": ""
  },
  {
   "name": "ASISTEN STATISTISI",
@@ -403,7 +473,9 @@
    "Mahir": 450000,
    "Penyelia": 750000
   },
-  "note": "Official text (Statistisi Penyelia/Pelaksana Lanjutan/Pelaksana mapped to Penyelia/Mahir/Terampil). No separate Perpres for 'Asisten Statistisi' found; no Pemula row."
+  "note": "Official text (Statistisi Penyelia/Pelaksana Lanjutan/Pelaksana mapped to Penyelia/Mahir/Terampil). No separate Perpres for 'Asisten Statistisi' found; no Pemula row.",
+  "bkn": "none",
+  "public": ""
  },
  {
   "name": "AUDITOR",
@@ -418,7 +490,9 @@
    "Mahir": 400000,
    "Penyelia": 500000
   },
-  "note": "Verified from PDF. Pelaksana->Terampil, Pelaksana Lanjutan->Mahir."
+  "note": "Verified from PDF. Pelaksana->Terampil, Pelaksana Lanjutan->Mahir.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "BIDAN",
@@ -433,7 +507,9 @@
    "Ahli Muda": 600000,
    "Ahli Madya": 850000
   },
-  "note": "Old names mapped: Pelaksana Pemula=Pemula, Pelaksana=Terampil, Pelaksana Lanjutan=Mahir. BPK lists it as in force; no later replacement found."
+  "note": "Old names mapped: Pelaksana Pemula=Pemula, Pelaksana=Terampil, Pelaksana Lanjutan=Mahir. BPK lists it as in force; no later replacement found.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "DIPLOMAT",
@@ -445,7 +521,9 @@
    "Ahli Madya": 1607000,
    "Ahli Utama": 2295000
   },
-  "note": ""
+  "note": "",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "DOKTER",
@@ -461,7 +539,9 @@
    "Ahli Madya": 1200000,
    "Ahli Utama": 1400000
   },
-  "note": "Angka tahun 2007 (Lampiran Perpres 54/2007). BPK menandai Perpres 54/2007 dicabut sebagian (oleh 113-115/2016 untuk Radiografer, Perekam Medis, Teknisi Elektromedis; 9/2010 untuk Bidan); tabel Dokter tidak ditemukan dicabut atau diganti. Belum terverifikasi apakah ada Perpres pengganti yang lebih baru."
+  "note": "Angka tahun 2007 (Lampiran Perpres 54/2007). BPK menandai Perpres 54/2007 dicabut sebagian (oleh 113-115/2016 untuk Radiografer, Perekam Medis, Teknisi Elektromedis; 9/2010 untuk Bidan); tabel Dokter tidak ditemukan dicabut atau diganti. Belum terverifikasi apakah ada Perpres pengganti yang lebih baru.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "DOKTER GIGI",
@@ -477,7 +557,9 @@
    "Ahli Madya": 1200000,
    "Ahli Utama": 1400000
   },
-  "note": "Angka tahun 2007; status sama dengan DOKTER (dicabut sebagian, bagian Dokter Gigi tidak ditemukan diganti)."
+  "note": "Angka tahun 2007; status sama dengan DOKTER (dicabut sebagian, bagian Dokter Gigi tidak ditemukan diganti).",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "DOKTER PENDIDIK KLINIS",
@@ -489,19 +571,23 @@
    "Ahli Madya": 1200000,
    "Ahli Utama": 1400000
   },
-  "note": "No newer Perpres found."
+  "note": "No newer Perpres found.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "DOSEN",
   "perpres": "Perpres 65/2007",
-  "url": "https://peraturan.go.id/files/ps65-2007.pdf",
+  "url": "https://www.bkn.go.id/wp-content/uploads/2024/12/Buku-Profil-JF-18122024.pdf",
   "levels": {
    "Asisten Ahli": 375000,
    "Lektor": 700000,
    "Lektor Kepala": 900000,
    "Profesor": 1350000
   },
-  "note": "Lampiran I (tunjangan fungsional dosen, status Berlaku di peraturan.go.id). Terpisah dari tunjangan profesi dan tunjangan kehormatan profesor; tunjangan khusus/jabatan struktural di Lampiran II. Tidak ditemukan perubahan angka."
+  "note": "Perpres 65/2007 (tunjangan fungsional dosen). Dosen bersertifikat menerima tunjangan profesi 1x gaji pokok; profesor juga tunjangan kehormatan 2x gaji pokok (UU 14/2005).",
+  "bkn": "listed",
+  "public": "Dosen bersertifikat pendidik menerima tunjangan profesi 1× gaji pokok; profesor juga tunjangan kehormatan 2× gaji pokok (UU 14/2005)."
  },
  {
   "name": "EPIDEMIOLOG KESEHATAN",
@@ -516,7 +602,9 @@
    "Ahli Muda": 600000,
    "Ahli Madya": 850000
   },
-  "note": "Verified from PDF Lampiran; no newer Perpres found. Old levels mapped: Pelaksana Pemula->Pemula, Pelaksana->Terampil, Pelaksana Lanjutan->Mahir."
+  "note": "Verified from PDF Lampiran; no newer Perpres found. Old levels mapped: Pelaksana Pemula->Pemula, Pelaksana->Terampil, Pelaksana Lanjutan->Mahir.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "FISIKAWAN MEDIS",
@@ -527,7 +615,9 @@
    "Ahli Muda": 600000,
    "Ahli Madya": 850000
   },
-  "note": "Fisikawan Medis Pertama 300.000, Muda 600.000, Madya 850.000 (read from local text of Perpres 42/2009 lampiran). No Ahli Utama tier in this Perpres. Verified from PDF Lampiran II. Tidak ada Perpres pengganti ditemukan."
+  "note": "Fisikawan Medis Pertama 300.000, Muda 600.000, Madya 850.000 (read from local text of Perpres 42/2009 lampiran). No Ahli Utama tier in this Perpres. Verified from PDF Lampiran II. Tidak ada Perpres pengganti ditemukan.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "FISIOTERAPIS",
@@ -541,21 +631,32 @@
    "Ahli Muda": 600000,
    "Ahli Madya": 850000
   },
-  "note": "Perpres 34/2008 text read; Lampiran tables absent from the PDFs I could open. Amounts from search-tool reading of Lampiran I (JDIH Kemkes scan), not independently verified; no newer Perpres found. Old levels mapped: Pelaksana Lanjutan->Mahir, Pelaksana->Terampil."
+  "note": "Perpres 34/2008 text read; Lampiran tables absent from the PDFs I could open. Amounts from search-tool reading of Lampiran I (JDIH Kemkes scan), not independently verified; no newer Perpres found. Old levels mapped: Pelaksana Lanjutan->Mahir, Pelaksana->Terampil.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "GURU",
-  "perpres": "tidak ada Perpres tunjangan jabatan fungsional",
-  "url": null,
-  "levels": {},
-  "note": "Guru tidak menerima tunjangan jabatan fungsional Perpres; menerima tunjangan profesi guru (1x gaji pokok setelah sertifikasi pendidik, PP 41/2009 dan UU 14/2005), plus tunjangan khusus daerah terpencil bila memenuhi syarat. Tidak diverifikasi di sumber primer dalam sesi ini."
+  "perpres": "Perpres 108/2007",
+  "url": "https://www.bkn.go.id/wp-content/uploads/2024/12/Buku-Profil-JF-18122024.pdf",
+  "levels": {
+   "Ahli Pertama": 286000,
+   "Ahli Muda": 327000,
+   "Ahli Madya": 389000,
+   "Ahli Utama": 389000
+  },
+  "note": "Perpres 108/2007 mengatur tunjangan fungsional guru; guru yang sudah bersertifikat pendidik menerima tunjangan profesi 1x gaji pokok (UU 14/2005).",
+  "bkn": "match",
+  "public": "Guru bersertifikat pendidik menerima tunjangan profesi 1× gaji pokok (UU 14/2005)."
  },
  {
   "name": "INSPEKTUR MUTU HASIL PERIKANAN",
   "perpres": null,
   "url": null,
   "levels": {},
-  "note": "No Perpres tunjangan jabatan fungsional with amounts found in second pass (Perpres 12/2006, 34/2008, 42/2009, 54/2007, 32/2007, 71/2013, 39/2009 and web searches). Rule: see rule_no_perpres (tunjangan umum) unless a Perpres exists. Perpres 39/2009 is Pengawas Mutu Hasil PERTANIAN (agriculture), not applicable; no fisheries-quality Perpres found."
+  "note": "No Perpres tunjangan jabatan fungsional with amounts found in second pass (Perpres 12/2006, 34/2008, 42/2009, 54/2007, 32/2007, 71/2013, 39/2009 and web searches). Rule: see rule_no_perpres (tunjangan umum) unless a Perpres exists. Perpres 39/2009 is Pengawas Mutu Hasil PERTANIAN (agriculture), not applicable; no fisheries-quality Perpres found.",
+  "bkn": "none",
+  "public": ""
  },
  {
   "name": "INSTRUKTUR",
@@ -570,7 +671,9 @@
    "Ahli Madya": 1380000,
    "Ahli Utama": 2025000
   },
-  "note": ""
+  "note": "",
+  "bkn": "listed",
+  "public": ""
  },
  {
   "name": "JAKSA",
@@ -582,14 +685,18 @@
    "Ahli Madya": 6000000,
    "Ahli Utama": 9000000
   },
-  "note": "Perpres 117/2014 mengatur besaran per pangkat: Ajun Jaksa Madya III/a Rp2,4 jt, Ajun Jaksa III/b Rp3 jt, Jaksa Pratama III/c Rp3,6 jt, Jaksa Muda III/d Rp4,2 jt, Jaksa Madya IV/a Rp6 jt, Jaksa Utama Pratama IV/b Rp7 jt, Jaksa Utama Muda IV/c Rp8 jt, Jaksa Utama Madya IV/d Rp9 jt, Jaksa Utama IV/e Rp10 jt. Proyeksi memakai pangkat awal tiap jenjang. Jenjang Jaksa memakai pangkat, bukan Ahli/Terampil. Tunjangan khusus Perpres sendiri. Status Berlaku."
+  "note": "Perpres 117/2014 mengatur besaran per pangkat: Ajun Jaksa Madya III/a Rp2,4 jt, Ajun Jaksa III/b Rp3 jt, Jaksa Pratama III/c Rp3,6 jt, Jaksa Muda III/d Rp4,2 jt, Jaksa Madya IV/a Rp6 jt, Jaksa Utama Pratama IV/b Rp7 jt, Jaksa Utama Muda IV/c Rp8 jt, Jaksa Utama Madya IV/d Rp9 jt, Jaksa Utama IV/e Rp10 jt. Proyeksi memakai pangkat awal tiap jenjang. Jenjang Jaksa memakai pangkat, bukan Ahli/Terampil. Tunjangan khusus Perpres sendiri. Status Berlaku.",
+  "bkn": "listed",
+  "public": "Perpres 117/2014 mengatur besaran per pangkat (Ajun Jaksa Madya III/a Rp2,4 jt hingga Jaksa Utama IV/e Rp10 jt); proyeksi memakai pangkat awal tiap jenjang."
  },
  {
   "name": "MANGGALA AGNI",
   "perpres": "tidak ditemukan",
   "url": null,
   "levels": {},
-  "note": "JF Manggala Agni (Permen PANRB 54/2022; Pemula, Terampil, Mahir, Penyelia) - tidak ditemukan Perpres tunjangan khusus."
+  "note": "JF Manggala Agni (Permen PANRB 54/2022; Pemula, Terampil, Mahir, Penyelia) - tidak ditemukan Perpres tunjangan khusus.",
+  "bkn": "none",
+  "public": ""
  },
  {
   "name": "MANGGALA INFORMATIKA",
@@ -601,7 +708,9 @@
    "Ahli Madya": 1493000,
    "Ahli Utama": 2190000
   },
-  "note": "Verified from PDF."
+  "note": "Verified from PDF.",
+  "bkn": "none",
+  "public": ""
  },
  {
   "name": "MEDIK VETERINER",
@@ -613,7 +722,9 @@
    "Ahli Madya": 1350000,
    "Ahli Utama": 1560000
   },
-  "note": "Lampiran V (ps16-2013lamp.pdf). Hanya keahlian. Tidak ditemukan pengganti."
+  "note": "Lampiran V (ps16-2013lamp.pdf). Hanya keahlian. Tidak ditemukan pengganti.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "NUTRISIONIS",
@@ -627,7 +738,9 @@
    "Ahli Muda": 600000,
    "Ahli Madya": 850000
   },
-  "note": "Old names mapped: Pelaksana Pemula=Pemula, Pelaksana=Terampil, Pelaksana Lanjutan=Mahir. No Pemula/Ahli Utama in lampiran. No newer Perpres found."
+  "note": "Old names mapped: Pelaksana Pemula=Pemula, Pelaksana=Terampil, Pelaksana Lanjutan=Mahir. No Pemula/Ahli Utama in lampiran. No newer Perpres found.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "OKUPASI TERAPIS",
@@ -638,7 +751,9 @@
    "Terampil": 240000,
    "Mahir": 265000
   },
-  "note": "Perpres 34/2008 text read; Lampiran tables absent from the PDFs I could open. Only Penyelia 500000 corroborated by a search snippet of the JDIH Kemkes scan; other levels not found. Lampiran Perpres 34/2008 tidak ada di salinan PDF resmi (peraturan.bpk.go.id/peraturan.go.id; halaman lampiran tidak terbit). Angka dari tabel sekunder BKD Kalteng (bkd.kalteng.go.id/wp-content/uploads/2020/01/Data-Jabatan-Fungsional.pdf) yang merujuk Perpres 34/2008; belum diverifikasi ke lampiran primer. Pelaksana->Terampil, Pelaksana Lanjutan->Mahir. Tidak ada jenjang Pemula (Pelaksana Pemula) pada jabatan ini."
+  "note": "Perpres 34/2008 text read; Lampiran tables absent from the PDFs I could open. Only Penyelia 500000 corroborated by a search snippet of the JDIH Kemkes scan; other levels not found. Lampiran Perpres 34/2008 tidak ada di salinan PDF resmi (peraturan.bpk.go.id/peraturan.go.id; halaman lampiran tidak terbit). Angka dari tabel sekunder BKD Kalteng (bkd.kalteng.go.id/wp-content/uploads/2020/01/Data-Jabatan-Fungsional.pdf) yang merujuk Perpres 34/2008; belum diverifikasi ke lampiran primer. Pelaksana->Terampil, Pelaksana Lanjutan->Mahir. Tidak ada jenjang Pemula (Pelaksana Pemula) pada jabatan ini.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "ORTOTIS PROSTETIS",
@@ -649,7 +764,9 @@
    "Terampil": 240000,
    "Mahir": 265000
   },
-  "note": "Perpres 34/2008 text read; Lampiran tables absent from the PDFs I could open. Only Penyelia 500000 corroborated by a search snippet; other levels not found. Lampiran Perpres 34/2008 tidak ada di salinan PDF resmi (peraturan.bpk.go.id/peraturan.go.id; halaman lampiran tidak terbit). Angka dari tabel sekunder BKD Kalteng (bkd.kalteng.go.id/wp-content/uploads/2020/01/Data-Jabatan-Fungsional.pdf) yang merujuk Perpres 34/2008; belum diverifikasi ke lampiran primer. Pelaksana->Terampil, Pelaksana Lanjutan->Mahir. Tidak ada jenjang Pemula (Pelaksana Pemula) pada jabatan ini."
+  "note": "Perpres 34/2008 text read; Lampiran tables absent from the PDFs I could open. Only Penyelia 500000 corroborated by a search snippet; other levels not found. Lampiran Perpres 34/2008 tidak ada di salinan PDF resmi (peraturan.bpk.go.id/peraturan.go.id; halaman lampiran tidak terbit). Angka dari tabel sekunder BKD Kalteng (bkd.kalteng.go.id/wp-content/uploads/2020/01/Data-Jabatan-Fungsional.pdf) yang merujuk Perpres 34/2008; belum diverifikasi ke lampiran primer. Pelaksana->Terampil, Pelaksana Lanjutan->Mahir. Tidak ada jenjang Pemula (Pelaksana Pemula) pada jabatan ini.",
+  "bkn": null,
+  "public": ""
  },
  {
   "name": "PARAMEDIK VETERINER",
@@ -661,7 +778,9 @@
    "Mahir": 480000,
    "Penyelia": 810000
   },
-  "note": "Annex at https://peraturan.go.id/files/ps16-2013lamp.pdf"
+  "note": "Annex at https://peraturan.go.id/files/ps16-2013lamp.pdf",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PEMBIMBING KEMASYARAKATAN",
@@ -673,7 +792,9 @@
    "Ahli Madya": 1520000,
    "Ahli Utama": 2250000
   },
-  "note": "Hanya keahlian (dibaca dari gambar lampiran). Asisten Pembimbing Kemasyarakatan (jabatan lain): Penyelia 780000, Mahir 450000, Terampil 360000."
+  "note": "Hanya keahlian (dibaca dari gambar lampiran). Asisten Pembimbing Kemasyarakatan (jabatan lain): Penyelia 780000, Mahir 450000, Terampil 360000.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PEMBIMBING KESEHATAN KERJA",
@@ -684,21 +805,27 @@
    "Ahli Muda": 960000,
    "Ahli Madya": 1260000
   },
-  "note": "Verified from PDF."
+  "note": "Verified from PDF.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PEMBINA KEAMANAN PEMASYARAKATAN",
   "perpres": "tidak ditemukan",
   "url": null,
   "levels": {},
-  "note": "JF dasar Permen PANRB 34/2021; rancangan Perpres tunjangan selesai harmonisasi tetapi nomor/angka tidak ditemukan."
+  "note": "JF dasar Permen PANRB 34/2021; rancangan Perpres tunjangan selesai harmonisasi tetapi nomor/angka tidak ditemukan.",
+  "bkn": "none",
+  "public": ""
  },
  {
   "name": "PEMBINA MUTU HASIL KELAUTAN DAN PERIKANAN",
   "perpres": null,
   "url": null,
   "levels": {},
-  "note": "No Perpres tunjangan jabatan fungsional with amounts found in second pass (Perpres 12/2006, 34/2008, 42/2009, 54/2007, 32/2007, 71/2013, 39/2009 and web searches). Rule: see rule_no_perpres (tunjangan umum) unless a Perpres exists."
+  "note": "No Perpres tunjangan jabatan fungsional with amounts found in second pass (Perpres 12/2006, 34/2008, 42/2009, 54/2007, 32/2007, 71/2013, 39/2009 and web searches). Rule: see rule_no_perpres (tunjangan umum) unless a Perpres exists.",
+  "bkn": "none",
+  "public": ""
  },
  {
   "name": "PEMERIKSA",
@@ -710,7 +837,9 @@
    "Ahli Madya": 1493000,
    "Ahli Utama": 2190000
   },
-  "note": "Hanya keahlian. Perpres 100/2022 judul 'Pemeriksa' generik; jenis pemeriksa spesifik (mis. Pajak, Paten) mungkin punya Perpres sendiri. Ahli Pertama OCR '5a0.000' dibaca 540000."
+  "note": "Hanya keahlian. Perpres 100/2022 judul 'Pemeriksa' generik; jenis pemeriksa spesifik (mis. Pajak, Paten) mungkin punya Perpres sendiri. Ahli Pertama OCR '5a0.000' dibaca 540000.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PEMERIKSA DESAIN INDUSTRI",
@@ -721,7 +850,9 @@
    "Ahli Muda": 960000,
    "Ahli Madya": 1260000
   },
-  "note": "Verified from PDF."
+  "note": "Verified from PDF.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PEMERIKSA KEIMIGRASIAN",
@@ -732,7 +863,9 @@
    "Mahir": 450000,
    "Penyelia": 780000
   },
-  "note": "Hanya keterampilan; Pelaksana=Terampil, Pelaksana Lanjutan=Mahir. Lampiran hanya memuat Penyelia 780000, Pelaksana Lanjutan 450000, Pelaksana 360000; tidak ada jenjang Pemula/Pelaksana Pemula."
+  "note": "Hanya keterampilan; Pelaksana=Terampil, Pelaksana Lanjutan=Mahir. Lampiran hanya memuat Penyelia 780000, Pelaksana Lanjutan 450000, Pelaksana 360000; tidak ada jenjang Pemula/Pelaksana Pemula.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PEMERIKSA MEREK",
@@ -744,7 +877,9 @@
    "Ahli Madya": 1260000,
    "Ahli Utama": 1500000
   },
-  "note": ""
+  "note": "",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PEMERIKSA PATEN",
@@ -756,7 +891,9 @@
    "Ahli Madya": 1260000,
    "Ahli Utama": 1500000
   },
-  "note": ""
+  "note": "",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PEMERIKSA PERLINDUNGAN VARIETAS TANAMAN",
@@ -767,7 +904,9 @@
    "Ahli Muda": 960000,
    "Ahli Madya": 1260000
   },
-  "note": "Verified from PDF."
+  "note": "Verified from PDF.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PENATA ANESTESI",
@@ -778,7 +917,9 @@
    "Ahli Muda": 960000,
    "Ahli Madya": 1260000
   },
-  "note": "Verified from PDF."
+  "note": "Verified from PDF.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PENATA KANSELERAI",
@@ -789,14 +930,18 @@
    "Ahli Muda": 1012000,
    "Ahli Madya": 1445000
   },
-  "note": ""
+  "note": "",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PENATA KELOLA INFORMATIKA SPBE",
   "perpres": null,
   "url": null,
   "levels": {},
-  "note": "No Perpres tunjangan jabatan fungsional with amounts found in second pass (Perpres 12/2006, 34/2008, 42/2009, 54/2007, 32/2007, 71/2013, 39/2009 and web searches). Rule: see rule_no_perpres (tunjangan umum) unless a Perpres exists."
+  "note": "No Perpres tunjangan jabatan fungsional with amounts found in second pass (Perpres 12/2006, 34/2008, 42/2009, 54/2007, 32/2007, 71/2013, 39/2009 and web searches). Rule: see rule_no_perpres (tunjangan umum) unless a Perpres exists.",
+  "bkn": "none",
+  "public": ""
  },
  {
   "name": "PENATA KELOLA INTELIJEN",
@@ -807,7 +952,9 @@
    "Ahli Muda": 1260000,
    "Ahli Madya": 1848000
   },
-  "note": "Verified from PDF."
+  "note": "Verified from PDF.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PENATA KEPENDUDUKAN DAN KELUARGA BERENCANA",
@@ -819,7 +966,9 @@
    "Ahli Madya": 1437000,
    "Ahli Utama": 1785000
   },
-  "note": "Verified from PDF (level labels dropped by OCR; mapped by row order Utama/Madya/Muda/Pertama)."
+  "note": "Verified from PDF (level labels dropped by OCR; mapped by row order Utama/Madya/Muda/Pertama).",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PENATA LAKSANA BARANG",
@@ -830,21 +979,27 @@
    "Mahir": 540000,
    "Penyelia": 960000
   },
-  "note": "Keterampilan only."
+  "note": "Keterampilan only.",
+  "bkn": null,
+  "public": ""
  },
  {
   "name": "PENATA LAKSANA SUMBER DAYA AIR",
   "perpres": null,
   "url": null,
   "levels": {},
-  "note": "No Perpres tunjangan jabatan fungsional with amounts found in second pass (Perpres 12/2006, 34/2008, 42/2009, 54/2007, 32/2007, 71/2013, 39/2009 and web searches). Rule: see rule_no_perpres (tunjangan umum) unless a Perpres exists."
+  "note": "No Perpres tunjangan jabatan fungsional with amounts found in second pass (Perpres 12/2006, 34/2008, 42/2009, 54/2007, 32/2007, 71/2013, 39/2009 and web searches). Rule: see rule_no_perpres (tunjangan umum) unless a Perpres exists.",
+  "bkn": "none",
+  "public": ""
  },
  {
   "name": "PENATA PERIZINAN",
   "perpres": "Perpres 110/2026 (reported by Metro TV, Tribunnews, Liputan6, tvOne, 18-19 Nov 2026)",
   "url": "https://www.metrotvnews.com/read/b3JC9vJa-pemerintah-atur-tunjangan-asn-penata-perizinan",
   "levels": {},
-  "note": "Perpres Nomor 110 Tahun 2026 reportedly now sets tunjangan jabatan for Penata Perizinan (JF per PermenPANRB 22/2022, Ahli Pertama-Utama), but the Perpres text/lampiran and per-jenjang amounts could not be retrieved (news articles give no amounts; one aggregator headline mentions up to about Rp1,29 juta, unverified). Enactment/effective date not found. Before this Perpres the JF had no tunjangan (rule_no_perpres applied)."
+  "note": "Perpres Nomor 110 Tahun 2026 reportedly now sets tunjangan jabatan for Penata Perizinan (JF per PermenPANRB 22/2022, Ahli Pertama-Utama), but the Perpres text/lampiran and per-jenjang amounts could not be retrieved (news articles give no amounts; one aggregator headline mentions up to about Rp1,29 juta, unverified). Enactment/effective date not found. Before this Perpres the JF had no tunjangan (rule_no_perpres applied).",
+  "bkn": "none",
+  "public": ""
  },
  {
   "name": "PENERJEMAH",
@@ -856,14 +1011,18 @@
    "Ahli Madya": 1000000,
    "Ahli Utama": 1300000
   },
-  "note": "No newer Perpres found."
+  "note": "No newer Perpres found.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PENGAMAN PEMASYARAKATAN",
   "perpres": "tidak ditemukan",
   "url": null,
   "levels": {},
-  "note": "JF dasar Permen PANRB 35/2021; rancangan Perpres tunjangan tercatat selesai harmonisasi tetapi nomor/angka tidak ditemukan."
+  "note": "JF dasar Permen PANRB 35/2021; rancangan Perpres tunjangan tercatat selesai harmonisasi tetapi nomor/angka tidak ditemukan.",
+  "bkn": "none",
+  "public": ""
  },
  {
   "name": "PENGAWAS ALAT DAN MESIN PERTANIAN",
@@ -874,7 +1033,9 @@
    "Ahli Muda": 960000,
    "Ahli Madya": 1260000
   },
-  "note": "Verified from PDF."
+  "note": "Verified from PDF.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PENGAWAS BENIH TANAMAN",
@@ -889,7 +1050,9 @@
    "Ahli Muda": 900000,
    "Ahli Madya": 1200000
   },
-  "note": "Old names mapped: Pelaksana Pemula=Pemula, Pelaksana=Terampil, Pelaksana Lanjutan=Mahir. "
+  "note": "Old names mapped: Pelaksana Pemula=Pemula, Pelaksana=Terampil, Pelaksana Lanjutan=Mahir. ",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PENGAWAS BIBIT TERNAK",
@@ -903,7 +1066,9 @@
    "Ahli Muda": 900000,
    "Ahli Madya": 1200000
   },
-  "note": "Old names mapped: Pelaksana Pemula=Pemula, Pelaksana=Terampil, Pelaksana Lanjutan=Mahir. No Pemula in lampiran."
+  "note": "Old names mapped: Pelaksana Pemula=Pemula, Pelaksana=Terampil, Pelaksana Lanjutan=Mahir. No Pemula in lampiran.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PENGAWAS KOPERASI",
@@ -915,7 +1080,9 @@
    "Ahli Madya": 1380000,
    "Ahli Utama": 2025000
   },
-  "note": "Hanya keahlian."
+  "note": "Hanya keahlian.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PENGAWAS MUTU HASIL PERTANIAN",
@@ -923,14 +1090,16 @@
   "url": "https://peraturan.bpk.go.id/Download/70187/PERPRES%20No.39%20TH%202009.pdf",
   "levels": {
    "Pemula": 300000,
-   "Terampil": 350000,
+   "Terampil": 360000,
    "Mahir": 425000,
    "Penyelia": 500000,
    "Ahli Pertama": 500000,
    "Ahli Muda": 800000,
    "Ahli Madya": 1175000
   },
-  "note": "Old names mapped: Pelaksana Pemula=Pemula, Pelaksana=Terampil, Pelaksana Lanjutan=Mahir. "
+  "note": "Old names mapped: Pelaksana Pemula=Pemula, Pelaksana=Terampil, Pelaksana Lanjutan=Mahir. ",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PENGAWAS MUTU PAKAN",
@@ -945,7 +1114,9 @@
    "Ahli Muda": 900000,
    "Ahli Madya": 1200000
   },
-  "note": "Old names mapped: Pelaksana Pemula=Pemula, Pelaksana=Terampil, Pelaksana Lanjutan=Mahir. "
+  "note": "Old names mapped: Pelaksana Pemula=Pemula, Pelaksana=Terampil, Pelaksana Lanjutan=Mahir. ",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PENGAWAS PERIKANAN",
@@ -957,7 +1128,9 @@
    "Ahli Madya": 660000,
    "Ahli Utama": 920000
   },
-  "note": "Perpres 32/2007 (28 Jun 2007) Lampiran; text of lampiran taken from the flevin.com mirror (peraturan.go.id/BPK PDFs of this Perpres contain only the body, no lampiran; amounts not cross-checked against an official scan). Perpres 16/2013 Pasal 7 revoked only the agriculture/veterinary parts of 32/2007, not the fisheries parts. Ahli tiers only for this JF name; Terampil tiers (Penyelia 300.000, Pelaksana Lanjutan 265.000, Pelaksana 240.000) belong to Asisten Pengawas Perikanan. Pertama = 270.000 (note Pengendali HPI Pertama = 275.000)."
+  "note": "Perpres 32/2007 (28 Jun 2007) Lampiran; text of lampiran taken from the flevin.com mirror (peraturan.go.id/BPK PDFs of this Perpres contain only the body, no lampiran; amounts not cross-checked against an official scan). Perpres 16/2013 Pasal 7 revoked only the agriculture/veterinary parts of 32/2007, not the fisheries parts. Ahli tiers only for this JF name; Terampil tiers (Penyelia 300.000, Pelaksana Lanjutan 265.000, Pelaksana 240.000) belong to Asisten Pengawas Perikanan. Pertama = 270.000 (note Pengendali HPI Pertama = 275.000).",
+  "bkn": "listed",
+  "public": ""
  },
  {
   "name": "PENGELOLA EKOSISTEM LAUT DAN PESISIR",
@@ -969,7 +1142,9 @@
    "Ahli Madya": 1380000,
    "Ahli Utama": 2025000
   },
-  "note": ""
+  "note": "",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PENGELOLA KESEHATAN IKAN",
@@ -980,7 +1155,9 @@
    "Ahli Muda": 400000,
    "Ahli Madya": 660000
   },
-  "note": "Perpres 32/2007 (28 Jun 2007) Lampiran; text of lampiran taken from the flevin.com mirror (peraturan.go.id/BPK PDFs of this Perpres contain only the body, no lampiran; amounts not cross-checked against an official scan). Perpres 16/2013 Pasal 7 revoked only the agriculture/veterinary parts of 32/2007, not the fisheries parts. Value is by MAPPING (Pengendali Hama dan Penyakit Ikan = Pengelola Kesehatan Ikan, per task hint; JF Pengelola Kesehatan Ikan created by PermenPANRB 1/2017). Lampiran VIII has no Ahli Utama tier in the source."
+  "note": "Perpres 32/2007 (28 Jun 2007) Lampiran; text of lampiran taken from the flevin.com mirror (peraturan.go.id/BPK PDFs of this Perpres contain only the body, no lampiran; amounts not cross-checked against an official scan). Perpres 16/2013 Pasal 7 revoked only the agriculture/veterinary parts of 32/2007, not the fisheries parts. Value is by MAPPING (Pengendali Hama dan Penyakit Ikan = Pengelola Kesehatan Ikan, per task hint; JF Pengelola Kesehatan Ikan created by PermenPANRB 1/2017). Lampiran VIII has no Ahli Utama tier in the source.",
+  "bkn": "listed",
+  "public": ""
  },
  {
   "name": "PENGELOLA PENGADAAN BARANG/JASA",
@@ -991,7 +1168,9 @@
    "Ahli Muda": 876000,
    "Ahli Madya": 1150000
   },
-  "note": "Annex lists only Pertama/Muda/Madya."
+  "note": "Annex lists only Pertama/Muda/Madya.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PENGELOLA PRODUKSI PERIKANAN TANGKAP",
@@ -1003,28 +1182,36 @@
    "Ahli Madya": 1380000,
    "Ahli Utama": 2025000
   },
-  "note": ""
+  "note": "",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PENGELOLA SUMBER DAYA AIR",
   "perpres": null,
   "url": null,
   "levels": {},
-  "note": "No Perpres tunjangan jabatan fungsional with amounts found in second pass (Perpres 12/2006, 34/2008, 42/2009, 54/2007, 32/2007, 71/2013, 39/2009 and web searches). Rule: see rule_no_perpres (tunjangan umum) unless a Perpres exists."
+  "note": "No Perpres tunjangan jabatan fungsional with amounts found in second pass (Perpres 12/2006, 34/2008, 42/2009, 54/2007, 32/2007, 71/2013, 39/2009 and web searches). Rule: see rule_no_perpres (tunjangan umum) unless a Perpres exists.",
+  "bkn": "none",
+  "public": ""
  },
  {
   "name": "PENGEMBANG KEWIRAUSAHAAN",
   "perpres": null,
   "url": null,
   "levels": {},
-  "note": "No Perpres tunjangan jabatan fungsional with amounts found in second pass (Perpres 12/2006, 34/2008, 42/2009, 54/2007, 32/2007, 71/2013, 39/2009 and web searches). Rule: see rule_no_perpres (tunjangan umum) unless a Perpres exists."
+  "note": "No Perpres tunjangan jabatan fungsional with amounts found in second pass (Perpres 12/2006, 34/2008, 42/2009, 54/2007, 32/2007, 71/2013, 39/2009 and web searches). Rule: see rule_no_perpres (tunjangan umum) unless a Perpres exists.",
+  "bkn": "none",
+  "public": ""
  },
  {
   "name": "PENGEMBANG KURIKULUM",
   "perpres": "not found",
   "url": null,
   "levels": {},
-  "note": "No Perpres tunjangan jabatan fungsional with amounts found in second pass (Perpres 12/2006, 34/2008, 42/2009, 54/2007, 32/2007, 71/2013, 39/2009 and web searches). Rule: see rule_no_perpres (tunjangan umum) unless a Perpres exists."
+  "note": "No Perpres tunjangan jabatan fungsional with amounts found in second pass (Perpres 12/2006, 34/2008, 42/2009, 54/2007, 32/2007, 71/2013, 39/2009 and web searches). Rule: see rule_no_perpres (tunjangan umum) unless a Perpres exists.",
+  "bkn": "none",
+  "public": ""
  },
  {
   "name": "PENGEMBANG PENILAIAN PENDIDIKAN",
@@ -1036,7 +1223,9 @@
    "Ahli Madya": 1380000,
    "Ahli Utama": 2025000
   },
-  "note": "Verified from PDF."
+  "note": "Verified from PDF.",
+  "bkn": "none",
+  "public": ""
  },
  {
   "name": "PENGEMBANG SISTEM INTELIJEN",
@@ -1048,7 +1237,9 @@
    "Ahli Madya": 1848000,
    "Ahli Utama": 2217000
   },
-  "note": "Verified from PDF."
+  "note": "Verified from PDF.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PENGEMBANG TEKNOLOGI PEMBELAJARAN",
@@ -1060,7 +1251,9 @@
    "Ahli Madya": 1380000,
    "Ahli Utama": 2025000
   },
-  "note": ""
+  "note": "",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PENGENDALI EKOSISTEM HUTAN",
@@ -1075,7 +1268,9 @@
    "Ahli Muda": 800000,
    "Ahli Madya": 1175000
   },
-  "note": "Tidak ada Ahli Utama. Lampiran: https://peraturan.bpk.go.id/Download/257050/Perpres%20Nomor%20170%20Tahun%202014%20-%20Lampiran.pdf. Mencabut Perpres 34/2007. Tidak ditemukan pengganti."
+  "note": "Tidak ada Ahli Utama. Lampiran: https://peraturan.bpk.go.id/Download/257050/Perpres%20Nomor%20170%20Tahun%202014%20-%20Lampiran.pdf. Mencabut Perpres 34/2007. Tidak ditemukan pengganti.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PENGENDALI ORGANISME PENGGANGGU TUMBUHAN",
@@ -1090,7 +1285,9 @@
    "Ahli Muda": 870000,
    "Ahli Madya": 1140000
   },
-  "note": "Old names mapped: Pelaksana Pemula=Pemula, Pelaksana=Terampil, Pelaksana Lanjutan=Mahir. "
+  "note": "Old names mapped: Pelaksana Pemula=Pemula, Pelaksana=Terampil, Pelaksana Lanjutan=Mahir. ",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PENYULUH HUKUM",
@@ -1102,7 +1299,9 @@
    "Ahli Madya": 1260000,
    "Ahli Utama": 1500000
   },
-  "note": ""
+  "note": "",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PENYULUH KEHUTANAN",
@@ -1118,7 +1317,9 @@
    "Ahli Madya": 1260000,
    "Ahli Utama": 1500000
   },
-  "note": "Lampiran: https://peraturan.bpk.go.id/Download/257063/Perpres%20Nomor%20171%20Tahun%202014%20-%20Lampiran.pdf. Mencabut Perpres 19/2013. Tidak ditemukan pengganti."
+  "note": "Lampiran: https://peraturan.bpk.go.id/Download/257063/Perpres%20Nomor%20171%20Tahun%202014%20-%20Lampiran.pdf. Mencabut Perpres 19/2013. Tidak ditemukan pengganti.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PENYULUH KELUARGA BERENCANA",
@@ -1134,7 +1335,9 @@
    "Ahli Madya": 1260000,
    "Ahli Utama": 1500000
   },
-  "note": "Mencabut Perpres 26/2014."
+  "note": "Mencabut Perpres 26/2014.",
+  "bkn": "listed",
+  "public": ""
  },
  {
   "name": "PENYULUH PERIKANAN",
@@ -1150,7 +1353,9 @@
    "Ahli Madya": 1260000,
    "Ahli Utama": 1500000
   },
-  "note": "Amounts from Kontan report quoting the annex (annex page absent from official scan)."
+  "note": "Amounts from Kontan report quoting the annex (annex page absent from official scan).",
+  "bkn": "listed",
+  "public": ""
  },
  {
   "name": "PENYULUH PERTANIAN",
@@ -1166,7 +1371,9 @@
    "Ahli Madya": 1260000,
    "Ahli Utama": 1500000
   },
-  "note": "Lampiran I (ps16-2013lamp.pdf). Tidak ditemukan pengganti."
+  "note": "Lampiran I (ps16-2013lamp.pdf). Tidak ditemukan pengganti.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PERANCANG PERATURAN PERUNDANG-UNDANGAN",
@@ -1178,7 +1385,9 @@
    "Ahli Madya": 1200000,
    "Ahli Utama": 1400000
   },
-  "note": "Latest Perpres found; no replacement found (2007 amounts)."
+  "note": "Latest Perpres found; no replacement found (2007 amounts).",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PERAWAT",
@@ -1193,7 +1402,9 @@
    "Ahli Muda": 600000,
    "Ahli Madya": 850000
   },
-  "note": "Angka tahun 2007 (Perawat Pelaksana Pemula 220rb, Pelaksana 240rb, Pelaksana Lanjutan 265rb; Perawat Pertama/Muda/Madya). Sama seperti DOKTER, tidak ditemukan Perpres pengganti; belum terverifikasi."
+  "note": "Angka tahun 2007 (Perawat Pelaksana Pemula 220rb, Pelaksana 240rb, Pelaksana Lanjutan 265rb; Perawat Pertama/Muda/Madya). Sama seperti DOKTER, tidak ditemukan Perpres pengganti; belum terverifikasi.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PEREKAM MEDIS",
@@ -1207,7 +1418,9 @@
    "Ahli Muda": 960000,
    "Ahli Madya": 1260000
   },
-  "note": "Old names mapped: Pelaksana Pemula=Pemula, Pelaksana=Terampil, Pelaksana Lanjutan=Mahir. "
+  "note": "Old names mapped: Pelaksana Pemula=Pemula, Pelaksana=Terampil, Pelaksana Lanjutan=Mahir. ",
+  "bkn": "none",
+  "public": ""
  },
  {
   "name": "PEREKAYASA",
@@ -1219,7 +1432,9 @@
    "Ahli Madya": 1200000,
    "Ahli Utama": 1400000
   },
-  "note": "No newer Perpres found."
+  "note": "No newer Perpres found.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PERENCANA",
@@ -1231,14 +1446,18 @@
    "Ahli Madya": 1380000,
    "Ahli Utama": 2025000
   },
-  "note": ""
+  "note": "",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PETUGAS LAPANGAN KELUARGA BERENCANA",
   "perpres": "tidak ditemukan",
   "url": null,
   "levels": {},
-  "note": "Tidak ada Perpres tunjangan khusus PLKB; Perpres 99/2021 hanya Penyuluh KB."
+  "note": "Tidak ada Perpres tunjangan khusus PLKB; Perpres 99/2021 hanya Penyuluh KB.",
+  "bkn": "none",
+  "public": ""
  },
  {
   "name": "POLISI KEHUTANAN",
@@ -1254,7 +1473,9 @@
    "Ahli Madya": 1493000,
    "Ahli Utama": 2190000
   },
-  "note": "Mencabut Perpres 18/2013."
+  "note": "Mencabut Perpres 18/2013.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PRANATA HUBUNGAN MASYARAKAT",
@@ -1268,7 +1489,9 @@
    "Mahir": 510000,
    "Penyelia": 850000
   },
-  "note": "Verified from PDF."
+  "note": "Verified from PDF.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PRANATA INFORMASI DIPLOMATIK",
@@ -1279,7 +1502,9 @@
    "Ahli Muda": 1012000,
    "Ahli Madya": 1445000
   },
-  "note": ""
+  "note": "",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PRANATA KEUANGAN APBN",
@@ -1290,7 +1515,9 @@
    "Mahir": 540000,
    "Penyelia": 960000
   },
-  "note": "Hanya keterampilan (Terampil, Mahir, Penyelia)."
+  "note": "Hanya keterampilan (Terampil, Mahir, Penyelia).",
+  "bkn": null,
+  "public": ""
  },
  {
   "name": "PRANATA KOMPUTER",
@@ -1303,9 +1530,12 @@
    "Ahli Utama": 1500000,
    "Terampil": 360000,
    "Mahir": 450000,
-   "Penyelia": 780000
+   "Penyelia": 780000,
+   "Pemula": 300000
   },
-  "note": "Verified from PDF. Pelaksana->Terampil, Pelaksana Lanjutan->Mahir. Pelaksana Pemula=300000 (tidak diminta)."
+  "note": "Verified from PDF. Pelaksana->Terampil, Pelaksana Lanjutan->Mahir. Pelaksana Pemula=300000 (tidak diminta).",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PRANATA LABORATORIUM KESEHATAN",
@@ -1320,7 +1550,9 @@
    "Ahli Muda": 600000,
    "Ahli Madya": 850000
   },
-  "note": "Latest found; no Utama row; no replacement found (2007 amounts)."
+  "note": "Latest found; no Utama row; no replacement found (2007 amounts).",
+  "bkn": "listed",
+  "public": ""
  },
  {
   "name": "PRANATA LABORATORIUM PENDIDIKAN",
@@ -1334,7 +1566,9 @@
    "Mahir": 450000,
    "Penyelia": 780000
   },
-  "note": "Dari hasil pencarian lampiran (Pelaksana 360000, Pelaksana Lanjutan 450000, Penyelia 780000); PDF primer tidak berhasil diunduh, belum diverifikasi langsung."
+  "note": "Dari hasil pencarian lampiran (Pelaksana 360000, Pelaksana Lanjutan 450000, Penyelia 780000); PDF primer tidak berhasil diunduh, belum diverifikasi langsung.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PRANATA SUMBER DAYA MANUSIA APARATUR",
@@ -1345,7 +1579,9 @@
    "Mahir": 540000,
    "Penyelia": 850000
   },
-  "note": "Hanya keterampilan (Terampil, Mahir, Penyelia). Angka Mahir 540000 dibaca dari OCR ('Rps40.000'), perlu cek visual."
+  "note": "Hanya keterampilan (Terampil, Mahir, Penyelia). Angka Mahir 540000 dibaca dari OCR ('Rps40.000'), perlu cek visual.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PSIKOLOG KLINIS",
@@ -1356,7 +1592,9 @@
    "Ahli Muda": 600000,
    "Ahli Madya": 850000
   },
-  "note": "Annex lists Pertama/Muda/Madya only (2009 amounts); no replacement found."
+  "note": "Annex lists Pertama/Muda/Madya only (2009 amounts); no replacement found.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "PUSTAKAWAN",
@@ -1371,7 +1609,9 @@
    "Ahli Madya": 1100000,
    "Ahli Utama": 1300000
   },
-  "note": "Pustakawan Pelaksana->Terampil, Pelaksana Lanjutan->Mahir; no Pemula row."
+  "note": "Pustakawan Pelaksana->Terampil, Pelaksana Lanjutan->Mahir; no Pemula row.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "RADIOGRAFER",
@@ -1385,7 +1625,9 @@
    "Ahli Muda": 960000,
    "Ahli Madya": 1260000
   },
-  "note": "Tidak ada Ahli Utama. Mencabut bagian Radiografer dari Perpres 54/2007."
+  "note": "Tidak ada Ahli Utama. Mencabut bagian Radiografer dari Perpres 54/2007.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "SANDIMAN",
@@ -1400,7 +1642,9 @@
    "Ahli Madya": 1575000,
    "Ahli Utama": 2100000
   },
-  "note": ""
+  "note": "",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "STATISTISI",
@@ -1415,14 +1659,18 @@
    "Ahli Madya": 1260000,
    "Ahli Utama": 1500000
   },
-  "note": "Pelaksana=Terampil, Pelaksana Lanjutan=Mahir."
+  "note": "Pelaksana=Terampil, Pelaksana Lanjutan=Mahir.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "TEKNISI AKUAKULTUR",
   "perpres": null,
   "url": null,
   "levels": {},
-  "note": "No Perpres tunjangan jabatan fungsional with amounts found in second pass (Perpres 12/2006, 34/2008, 42/2009, 54/2007, 32/2007, 71/2013, 39/2009 and web searches). Rule: see rule_no_perpres (tunjangan umum) unless a Perpres exists. Predecessor mapping (Pengawas Benih Ikan Terampil, Perpres 32/2007 Lamp IX) not confirmed, so not mapped."
+  "note": "No Perpres tunjangan jabatan fungsional with amounts found in second pass (Perpres 12/2006, 34/2008, 42/2009, 54/2007, 32/2007, 71/2013, 39/2009 and web searches). Rule: see rule_no_perpres (tunjangan umum) unless a Perpres exists. Predecessor mapping (Pengawas Benih Ikan Terampil, Perpres 32/2007 Lamp IX) not confirmed, so not mapped.",
+  "bkn": "none",
+  "public": ""
  },
  {
   "name": "TEKNISI ELEKTROMEDIS",
@@ -1436,7 +1684,9 @@
    "Ahli Muda": 960000,
    "Ahli Madya": 1260000
   },
-  "note": "Verified from PDF. Old levels mapped: Pelaksana Lanjutan 450000->Mahir, Pelaksana 360000->Terampil."
+  "note": "Verified from PDF. Old levels mapped: Pelaksana Lanjutan 450000->Mahir, Pelaksana 360000->Terampil.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "TEKNISI GIGI",
@@ -1447,7 +1697,9 @@
    "Mahir": 265000,
    "Penyelia": 500000
   },
-  "note": "Perpres 34/2008 Lampiran (Word copy from JDIH Bandung; official BPK/peraturan.go.id PDFs omit the lampiran). Row/amount alignment read from text extraction: amounts listed in order of jenjang rows (Penyelia, Pelaksana Lanjutan, Pelaksana[, Pelaksana Pemula]). Only Terampil-category tiers exist; no Ahli tiers in this Perpres. Mapping: Penyelia->Penyelia, Pelaksana Lanjutan->Mahir, Pelaksana->Terampil, Pelaksana Pemula->Pemula. Lampiran Perpres 34/2008 tidak ada di salinan PDF resmi (peraturan.bpk.go.id/peraturan.go.id; halaman lampiran tidak terbit). Angka dari tabel sekunder BKD Kalteng (bkd.kalteng.go.id/wp-content/uploads/2020/01/Data-Jabatan-Fungsional.pdf) yang merujuk Perpres 34/2008; belum diverifikasi ke lampiran primer. Pelaksana->Terampil, Pelaksana Lanjutan->Mahir. Tidak ada jenjang Pemula (Pelaksana Pemula) pada jabatan ini."
+  "note": "Perpres 34/2008 Lampiran (Word copy from JDIH Bandung; official BPK/peraturan.go.id PDFs omit the lampiran). Row/amount alignment read from text extraction: amounts listed in order of jenjang rows (Penyelia, Pelaksana Lanjutan, Pelaksana[, Pelaksana Pemula]). Only Terampil-category tiers exist; no Ahli tiers in this Perpres. Mapping: Penyelia->Penyelia, Pelaksana Lanjutan->Mahir, Pelaksana->Terampil, Pelaksana Pemula->Pemula. Lampiran Perpres 34/2008 tidak ada di salinan PDF resmi (peraturan.bpk.go.id/peraturan.go.id; halaman lampiran tidak terbit). Angka dari tabel sekunder BKD Kalteng (bkd.kalteng.go.id/wp-content/uploads/2020/01/Data-Jabatan-Fungsional.pdf) yang merujuk Perpres 34/2008; belum diverifikasi ke lampiran primer. Pelaksana->Terampil, Pelaksana Lanjutan->Mahir. Tidak ada jenjang Pemula (Pelaksana Pemula) pada jabatan ini.",
+  "bkn": "listed",
+  "public": ""
  },
  {
   "name": "TEKNISI KESEHATAN IKAN",
@@ -1458,19 +1710,23 @@
    "Mahir": 265000,
    "Penyelia": 300000
   },
-  "note": "Perpres 32/2007 (28 Jun 2007) Lampiran; text of lampiran taken from the flevin.com mirror (peraturan.go.id/BPK PDFs of this Perpres contain only the body, no lampiran; amounts not cross-checked against an official scan). Perpres 16/2013 Pasal 7 revoked only the agriculture/veterinary parts of 32/2007, not the fisheries parts. Value is by MAPPING (Pengendali Hama dan Penyakit Ikan Terampil = Teknisi Kesehatan Ikan, per task hint; Teknisi Kesehatan Ikan is PermenPANRB 34/2019). Pelaksana 240.000, Pelaksana Lanjutan 265.000, Penyelia 300.000."
+  "note": "Perpres 32/2007 (28 Jun 2007) Lampiran; text of lampiran taken from the flevin.com mirror (peraturan.go.id/BPK PDFs of this Perpres contain only the body, no lampiran; amounts not cross-checked against an official scan). Perpres 16/2013 Pasal 7 revoked only the agriculture/veterinary parts of 32/2007, not the fisheries parts. Value is by MAPPING (Pengendali Hama dan Penyakit Ikan Terampil = Teknisi Kesehatan Ikan, per task hint; Teknisi Kesehatan Ikan is PermenPANRB 34/2019). Pelaksana 240.000, Pelaksana Lanjutan 265.000, Penyelia 300.000.",
+  "bkn": "listed",
+  "public": ""
  },
  {
   "name": "TEKNISI PENELITIAN DAN PEREKAYASAAN",
   "perpres": "Perpres 31/2007",
   "url": "https://www.peraturan.go.id/files/ps31-2007.pdf",
   "levels": {
-   "Pemula": 250000,
+   "Pemula": 220000,
    "Terampil": 250000,
    "Mahir": 300000,
    "Penyelia": 450000
   },
-  "note": "Old names mapped: Pelaksana Pemula=Pemula, Pelaksana=Terampil, Pelaksana Lanjutan=Mahir. "
+  "note": "Old names mapped: Pelaksana Pemula=Pemula, Pelaksana=Terampil, Pelaksana Lanjutan=Mahir. ",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "TEKNISI TRANSFUSI DARAH",
@@ -1482,7 +1738,9 @@
    "Mahir": 265000,
    "Penyelia": 500000
   },
-  "note": "Perpres 34/2008 Lampiran (Word copy from JDIH Bandung; official BPK/peraturan.go.id PDFs omit the lampiran). Row/amount alignment read from text extraction: amounts listed in order of jenjang rows (Penyelia, Pelaksana Lanjutan, Pelaksana[, Pelaksana Pemula]). Only Terampil-category tiers exist; no Ahli tiers in this Perpres. Mapping: Penyelia->Penyelia, Pelaksana Lanjutan->Mahir, Pelaksana->Terampil, Pelaksana Pemula->Pemula. Lampiran Perpres 34/2008 tidak ada di salinan PDF resmi (peraturan.bpk.go.id/peraturan.go.id; halaman lampiran tidak terbit). Angka dari tabel sekunder BKD Kalteng (bkd.kalteng.go.id/wp-content/uploads/2020/01/Data-Jabatan-Fungsional.pdf) yang merujuk Perpres 34/2008; belum diverifikasi ke lampiran primer. Pelaksana->Terampil, Pelaksana Lanjutan->Mahir. Pemula=Pelaksana Pemula."
+  "note": "Perpres 34/2008 Lampiran (Word copy from JDIH Bandung; official BPK/peraturan.go.id PDFs omit the lampiran). Row/amount alignment read from text extraction: amounts listed in order of jenjang rows (Penyelia, Pelaksana Lanjutan, Pelaksana[, Pelaksana Pemula]). Only Terampil-category tiers exist; no Ahli tiers in this Perpres. Mapping: Penyelia->Penyelia, Pelaksana Lanjutan->Mahir, Pelaksana->Terampil, Pelaksana Pemula->Pemula. Lampiran Perpres 34/2008 tidak ada di salinan PDF resmi (peraturan.bpk.go.id/peraturan.go.id; halaman lampiran tidak terbit). Angka dari tabel sekunder BKD Kalteng (bkd.kalteng.go.id/wp-content/uploads/2020/01/Data-Jabatan-Fungsional.pdf) yang merujuk Perpres 34/2008; belum diverifikasi ke lampiran primer. Pelaksana->Terampil, Pelaksana Lanjutan->Mahir. Pemula=Pelaksana Pemula.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "TENAGA PROMOSI KESEHATAN DAN ILMU PERILAKU",
@@ -1496,7 +1754,9 @@
    "Ahli Muda": 600000,
    "Ahli Madya": 850000
   },
-  "note": "Value is by MAPPING (Penyuluh Kesehatan Masyarakat = Tenaga Promosi Kesehatan dan Ilmu Perilaku, per task hint). Perpres 54/2007 (28 Jun 2007). Tiers: Madya 850.000, Muda 600.000, Pertama 300.000, Penyelia 500.000, Pelaksana Lanjutan 265.000, Pelaksana 240.000; no Utama or Pemula."
+  "note": "Value is by MAPPING (Penyuluh Kesehatan Masyarakat = Tenaga Promosi Kesehatan dan Ilmu Perilaku, per task hint). Perpres 54/2007 (28 Jun 2007). Tiers: Madya 850.000, Muda 600.000, Pertama 300.000, Penyelia 500.000, Pelaksana Lanjutan 265.000, Pelaksana 240.000; no Utama or Pemula.",
+  "bkn": null,
+  "public": ""
  },
  {
   "name": "TENAGA SANITASI LINGKUNGAN",
@@ -1511,7 +1771,9 @@
    "Ahli Muda": 600000,
    "Ahli Madya": 850000
   },
-  "note": "Value is by MAPPING (Sanitarian = Tenaga Sanitasi Lingkungan, per task hint). Perpres 54/2007 (28 Jun 2007). Tiers: Madya 850.000, Muda 600.000, Pertama 300.000, Penyelia 500.000, Pelaksana Lanjutan 265.000, Pelaksana 240.000, Pelaksana Pemula 220.000; no Utama."
+  "note": "Value is by MAPPING (Sanitarian = Tenaga Sanitasi Lingkungan, per task hint). Perpres 54/2007 (28 Jun 2007). Tiers: Madya 850.000, Muda 600.000, Pertama 300.000, Penyelia 500.000, Pelaksana Lanjutan 265.000, Pelaksana 240.000, Pelaksana Pemula 220.000; no Utama.",
+  "bkn": "none",
+  "public": ""
  },
  {
   "name": "TERAPIS GIGI DAN MULUT",
@@ -1523,7 +1785,9 @@
    "Mahir": 265000,
    "Penyelia": 500000
   },
-  "note": "Terapis Gigi dan Mulut is the renamed Perawat Gigi; no Perpres under the new name found, so the Perawat Gigi amounts are applied (inference). Old names mapped: Pelaksana Pemula=Pemula, Pelaksana=Terampil, Pelaksana Lanjutan=Mahir.  Tidak ada Perpres tunjangan atas nama jabatan ini. Perpres 34/2008 tidak memuatnya; Perpres 54/2007 (Perawat Gigi) hanya jenjang keterampilan, tidak ada Ahli. Jenjang Ahli tidak diatur."
+  "note": "Terapis Gigi dan Mulut is the renamed Perawat Gigi; no Perpres under the new name found, so the Perawat Gigi amounts are applied (inference). Old names mapped: Pelaksana Pemula=Pemula, Pelaksana=Terampil, Pelaksana Lanjutan=Mahir.  Tidak ada Perpres tunjangan atas nama jabatan ini. Perpres 34/2008 tidak memuatnya; Perpres 54/2007 (Perawat Gigi) hanya jenjang keterampilan, tidak ada Ahli. Jenjang Ahli tidak diatur.",
+  "bkn": "none",
+  "public": ""
  },
  {
   "name": "TERAPIS WICARA",
@@ -1534,14 +1798,18 @@
    "Mahir": 265000,
    "Penyelia": 500000
   },
-  "note": "Perpres 34/2008 Lampiran (Word copy from JDIH Bandung; official BPK/peraturan.go.id PDFs omit the lampiran). Row/amount alignment read from text extraction: amounts listed in order of jenjang rows (Penyelia, Pelaksana Lanjutan, Pelaksana[, Pelaksana Pemula]). Only Terampil-category tiers exist; no Ahli tiers in this Perpres. Mapping: Penyelia->Penyelia, Pelaksana Lanjutan->Mahir, Pelaksana->Terampil, Pelaksana Pemula->Pemula. Lampiran Perpres 34/2008 tidak ada di salinan PDF resmi (peraturan.bpk.go.id/peraturan.go.id; halaman lampiran tidak terbit). Angka dari tabel sekunder BKD Kalteng (bkd.kalteng.go.id/wp-content/uploads/2020/01/Data-Jabatan-Fungsional.pdf) yang merujuk Perpres 34/2008; belum diverifikasi ke lampiran primer. Pelaksana->Terampil, Pelaksana Lanjutan->Mahir. Tidak ada jenjang Pemula (Pelaksana Pemula) pada jabatan ini."
+  "note": "Perpres 34/2008 Lampiran (Word copy from JDIH Bandung; official BPK/peraturan.go.id PDFs omit the lampiran). Row/amount alignment read from text extraction: amounts listed in order of jenjang rows (Penyelia, Pelaksana Lanjutan, Pelaksana[, Pelaksana Pemula]). Only Terampil-category tiers exist; no Ahli tiers in this Perpres. Mapping: Penyelia->Penyelia, Pelaksana Lanjutan->Mahir, Pelaksana->Terampil, Pelaksana Pemula->Pemula. Lampiran Perpres 34/2008 tidak ada di salinan PDF resmi (peraturan.bpk.go.id/peraturan.go.id; halaman lampiran tidak terbit). Angka dari tabel sekunder BKD Kalteng (bkd.kalteng.go.id/wp-content/uploads/2020/01/Data-Jabatan-Fungsional.pdf) yang merujuk Perpres 34/2008; belum diverifikasi ke lampiran primer. Pelaksana->Terampil, Pelaksana Lanjutan->Mahir. Tidak ada jenjang Pemula (Pelaksana Pemula) pada jabatan ini.",
+  "bkn": "match",
+  "public": ""
  },
  {
   "name": "WIDYABASA",
   "perpres": "not found",
   "url": null,
   "levels": {},
-  "note": "No Perpres tunjangan jabatan fungsional with amounts found in second pass (Perpres 12/2006, 34/2008, 42/2009, 54/2007, 32/2007, 71/2013, 39/2009 and web searches). Rule: see rule_no_perpres (tunjangan umum) unless a Perpres exists. JF base: PermenPANRB 2/2022; no tunjangan Perpres found."
+  "note": "No Perpres tunjangan jabatan fungsional with amounts found in second pass (Perpres 12/2006, 34/2008, 42/2009, 54/2007, 32/2007, 71/2013, 39/2009 and web searches). Rule: see rule_no_perpres (tunjangan umum) unless a Perpres exists. JF base: PermenPANRB 2/2022; no tunjangan Perpres found.",
+  "bkn": "none",
+  "public": ""
  },
  {
   "name": "WIDYAISWARA",
@@ -1553,6 +1821,8 @@
    "Ahli Madya": 1390000,
    "Ahli Utama": 2040000
   },
-  "note": ""
+  "note": "",
+  "bkn": "match",
+  "public": ""
  }
 ]

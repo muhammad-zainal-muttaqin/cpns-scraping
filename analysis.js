@@ -74,7 +74,7 @@ export function allowanceOf(record) {
   const levels = lad.levels.map(l => l.allowance);
   return {functional:true, kind: lad.kind, levels, names: lad.levels.map(l => l.name), entry: lad.job.entry,
     amount: levels[lad.job.entry] ?? null, basis: lad.data?.perpres || null, url: lad.data?.url || null,
-    note: lad.data?.note || '', verified: true,
+    note: lad.data?.note || '', verified: true, bkn: lad.data?.bkn || null,
     // Jenjang without a tunjangan Perpres are paid tunjangan umum (Perpres 12/2006 Pasal 2).
     general: levels.some(v => v == null), generalUrl: GENERAL[1]};
 }
@@ -129,8 +129,9 @@ export function selectionOf(record, docs) {
   const document = byAgency.get(record.instansi);
   // Rules from the 2026 announcements: every matching per-jabatan rule, then the instansi defaults.
   const own = SKB_RULES.filter(r => r.instansi === record.instansi);
-  const hits = [...own.filter(r => r.pattern !== '.*' && new RegExp(r.pattern, 'i').test(record.nama_jabatan)),
-    ...own.filter(r => r.pattern === '.*')];
+  const specific = own.filter(r => r.pattern !== '.*' && new RegExp(r.pattern, 'i').test(record.nama_jabatan));
+  // A fallback default describes "other jabatan" and applies only when no specific rule matched.
+  const hits = [...specific, ...own.filter(r => r.pattern === '.*' && !(r.fallback && specific.length))];
   if (hits.length) {
     const type = hits.some(r => r.type === 'extra') ? 'extra' : 'cat';
     return {type, label: type === 'cat' ? 'SKB CAT saja' : 'CAT dan SKB tambahan',

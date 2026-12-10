@@ -1,6 +1,7 @@
 import { icon } from './icons.js';
 import { law, pay, careerPath, exitRules, projection, tukinScheme, tukinAt, generalAllowance } from './insight.js';
 import { official, skdThreshold, allowanceOf } from './analysis.js';
+const BKN_BOOK = 'https://www.bkn.go.id/wp-content/uploads/2024/12/Buku-Profil-JF-18122024.pdf';
 
 export const detailTabs = [
   ['data','Data BKN'], ['roadmap','Roadmap tes'], ['peluang','Peluang'], ['karir','Karier dan gaji'],
@@ -24,15 +25,12 @@ export function renderDetailView(record, ctx) {
 
   // Roadmap
   const ls = record.language, sk = record.selection, odds = record.odds;
-  const parts = info?.bobot?.rincian_skb?.length
-    ? info.bobot.rincian_skb.map(p => `${p.komponen}${p.bobot != null ? ' ' + p.bobot + '%' : ''}`)
-    : [];
   const steps = [
     ['Seleksi administrasi', stageDate(/^seleksi administrasi/i), `Verifikasi ${quantity((record.persyaratan || []).length)} dokumen yang tercantum di SSCASN. Pelamar yang tidak memenuhi syarat dapat menyanggah dalam masa sanggah.`],
     ['SKD CAT BKN, bobot 40%', stageDate(/pelaksanaan skd|^pelaksanaan seleksi kompetensi dasar/i), `TWK, TIU, dan TKP. Ambang jalur ${record.jenis_formasi.toLowerCase()}: ${skdThreshold(record.jenis_formasi) || 'lihat Kepmen PANRB 674/2026'}. Peserta yang lolos ambang dan masuk peringkat 3 kali kuota, yaitu ${quantity(odds.skbSeats)} orang untuk formasi ini, lanjut ke SKB.`],
   ];
   if (ls.type === 'post' || ls.type === 'admin') steps.push([ls.type === 'post' ? 'Unggah sertifikat bahasa setelah SKD' : 'Sertifikat bahasa saat mendaftar', '', ls.text]);
-  steps.push([`SKB, bobot 60%. ${sk.label}`, stageDate(/pelaksanaan skb/i), sk.text + (parts.length ? ` Komponen menurut pengumuman: ${parts.join(', ')}.` : '')]);
+  steps.push([`SKB, bobot 60%. ${sk.label}`, stageDate(/pelaksanaan skb/i), sk.text]);
   steps.push(['Integrasi nilai, sanggah, DRH, dan NIP', stageDate(/^pengumuman (kelulusan|hasil akhir|hasil integrasi)|pengumuman kelulusan/i), 'Nilai akhir = 40% SKD + 60% SKB. Peringkat terbaik sesuai kuota lanjut ke masa sanggah, pengisian DRH, dan usul penetapan NIP.']);
   const roadmapHtml = `<ol class="roadmap">${steps.map(([title, date, text]) => `<li><div class="roadmap-head"><strong>${escapeHtml(title)}</strong>${date ? `<span class="muted">${escapeHtml(date)}</span>` : ''}</div><p>${escapeHtml(text)}</p></li>`).join('')}</ol>
     <p class="muted">${officialLink(law.selection, 'Kepmen PANRB 674/2026')} · ${officialLink(sk.url, 'Pengumuman atau sumber SKB')}${info ? ' · Jadwal dari pengumuman instansi' : ' · Jadwal nasional BKN'}</p>`;
@@ -52,7 +50,7 @@ export function renderDetailView(record, ctx) {
   const rows = projection(record, path, allowance), scheme = tukinScheme(record, record.career);
   const fmtLevels = allowance.functional ? allowance.names.map((n, i) => `${n} ${allowance.levels[i] != null ? money(allowance.levels[i]) : 'tunjangan umum'}`).join(' → ') : '';
   const allowanceText = allowance.functional
-    ? `${allowance.basis && allowance.levels.some(v => v != null) ? officialLink(allowance.url, allowance.basis) : 'Perpres tunjangan jabatan fungsional ini belum terbit'}: ${fmtLevels}. ${allowance.general ? `Jenjang yang belum punya Perpres tunjangan menerima ${officialLink(allowance.generalUrl, 'tunjangan umum Perpres 12/2006 Pasal 2')} ${money(generalAllowance(p.entry))}. ` : ''}Selama CPNS: tunjangan umum ${money(generalAllowance(p.entry))}.`
+    ? `${allowance.basis && allowance.levels.some(v => v != null) ? officialLink(allowance.url, allowance.basis) : 'Perpres tunjangan jabatan fungsional ini belum terbit'}: ${fmtLevels}. ${allowance.general ? `Jenjang yang belum punya Perpres tunjangan menerima ${officialLink(allowance.generalUrl, 'tunjangan umum Perpres 12/2006 Pasal 2')} ${money(generalAllowance(p.entry))}. ` : ''}${allowance.bkn === 'match' ? `Besaran cocok dengan ${officialLink(BKN_BOOK, 'Buku Profil JF BKN 2024')}. ` : allowance.bkn === 'none' ? `${officialLink(BKN_BOOK, 'Buku Profil JF BKN 2024')} mencatat jabatan ini belum memiliki Perpres tunjangan. ` : ''}${allowance.note ? escapeHtml(allowance.note) + ' ' : ''}Selama CPNS: tunjangan umum ${money(generalAllowance(p.entry))}.`
     : `${officialLink(allowance.url, allowance.basis)}, ${money(generalAllowance(p.entry))} (golongan ${p.entry.split('/')[0]}).`;
   const careerRows = rows.map(r => `<tr><td>Tahun ${r.year}${r.year === 0 ? ' (CPNS)' : ''}</td><td>${r.grade}</td><td>${r.level}</td><td class="num">${r.cls}</td><td class="num">${money(r.gapok)}</td><td class="num">${money(r.allow)}${r.profession ? `<div class="muted">+ profesi ${money(r.profession)}</div>` : ''}</td><td class="num">${money(r.tukin)}</td><td class="num">${money(r.mealNet)}</td><td class="num">−${money(r.cut)}</td><td class="num"><strong>${money(r.net)}</strong></td><td class="num">${money(r.averaged)}</td></tr>`).join('');
   const careerHtml = `<p><strong>${escapeHtml(c.label)}</strong></p>${c.ladder.length ? list(c.ladder) : ''}<p>${escapeHtml(c.text)} ${officialLink(c.url, 'Dasar aturan')}</p>

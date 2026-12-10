@@ -71,13 +71,6 @@ export const SKB_RULES = [
   "url": "https://drive.google.com/file/d/1hxYfsve9qgJZTuBM1XREUXP_-Q8-flMv/view"
  },
  {
-  "instansi": "Kementerian Kesehatan",
-  "pattern": ".*",
-  "type": "cat",
-  "text": "Dokumen Drive hanya Surat Edaran persyaratan pendidikan dan STR jabatan fungsional kesehatan; ketentuan komponen/bobot SKB tidak ditemukan. Rinciannya mengikuti pengumuman Kemenkes dan ketentuan Panselnas (umumnya SKD 40% + SKB 60%).",
-  "url": "https://drive.google.com/file/d/11MmpgeerK1wANBWxzBOg-AYYDv3t0LSg/view"
- },
- {
   "instansi": "Kementerian Kehutanan",
   "pattern": ".*",
   "type": "cat",
@@ -232,20 +225,6 @@ export const SKB_RULES = [
   "url": "https://drive.google.com/file/d/1THqV2pJE2_vLyd8qlcyAQwpngaGzjkyG/view"
  },
  {
-  "instansi": "Kementerian Imigrasi dan Pemasyarakatan",
-  "pattern": ".*",
-  "type": "cat",
-  "text": "Dokumen Drive hanya Kepmen penetapan kebutuhan; komponen/bobot SKB tidak ada. Media melaporkan tahapan lanjutan meliputi pemeriksaan kesehatan, pengamatan fisik, kesamaptaan, psikologi, wawancara, keterampilan (belum diverifikasi). Rinciannya mengikuti pengumuman SDM/SA.02.01/19/2026.",
-  "url": "https://journalarta.com/news/2026/12/01/kementerian-imigrasi-dan-pemasyarakatan-cpns-2026-10629-formasi-syarat-jadwal-cara-daftar/"
- },
- {
-  "instansi": "Badan Intelijen Negara",
-  "pattern": ".*",
-  "type": "cat",
-  "text": "Dokumen Drive memuat formasi; ketentuan SKB tidak ditemukan. Rincian komponen dan bobot mengikuti pengumuman BIN.",
-  "url": "https://drive.google.com/file/d/1X0Qa-DcEoVnx59Q6-pI6S1yJVVqmRwEC/view"
- },
- {
   "instansi": "Kementerian Kependudukan Dan Pembangunan Keluarga/Badan Kependudukan Dan Keluarga Berencana Nasional",
   "pattern": ".*",
   "type": "cat",
@@ -267,20 +246,6 @@ export const SKB_RULES = [
   "url": "https://drive.google.com/file/d/1pIK8jBs6J63Sonrqyl9ckYg2e2lW-pVG/view"
  },
  {
-  "instansi": "Kementerian Keuangan",
-  "pattern": ".*",
-  "type": "cat",
-  "text": "Dokumen Drive hanya Kepmen kebutuhan; komponen SKB tidak ditemukan. Media: SKD 40% + SKB 60%, SKB CAT paling rendah 50%. Rincian per jabatan mengikuti pengumuman PENG-1/PANREK/2026.",
-  "url": "https://journalarta.com/news/2026/11/28/cara-lolos-skb-cpns-kemenkeu-2026-materi-pajak-bea-cukai-anggaran-wawancara/"
- },
- {
-  "instansi": "Kementerian Pertanian",
-  "pattern": ".*",
-  "type": "cat",
-  "text": "SKD 40% + SKB 60%; metode SKB per jabatan tidak terbaca di pengumuman (daftar kosong). Rinciannya mengikuti pengumuman Kementan.",
-  "url": "https://drive.google.com/file/d/1EsA-JuaMn7oCMnyjf3a6YpHhYUbdx4gX/view"
- },
- {
   "instansi": "Badan Siber dan Sandi Negara",
   "pattern": ".*",
   "type": "cat",
@@ -288,10 +253,68 @@ export const SKB_RULES = [
   "url": "https://drive.google.com/file/d/1BlGc8nTyJ7OEGzNisAqEkTJL9INSVMYb/view"
  },
  {
-  "instansi": "Kepolisian Negara",
+  "instansi": "Kementerian Kesehatan",
+  "pattern": "^dokter",
+  "type": "extra",
+  "text": "Tenaga medis (dokter, dokter gigi): SKB CAT BKN 65%, portofolio 25%, dan wawancara 10%; portofolio dan wawancara tidak menggugurkan. Mekanismenya diumumkan di casn.kemkes.go.id. Nilai akhir SKD 40% + SKB 60% (Pengumuman KP.01.02/A/19423/2026).",
+  "url": "https://casn.kemkes.go.id/documents26/cpns/Pengumuman_Pengadaan_CPNS_2026.pdf"
+ },
+ {
+  "instansi": "Kementerian Kesehatan",
   "pattern": ".*",
   "type": "cat",
-  "text": "SKD 40% + SKB 60%: SKB CAT BKN, SKB Praktik Kerja/Keterampilan (nilai praktik dan perilaku), SKB tambahan: Pemeriksaan Kesehatan (Rikkes), Tes Psikologi, Penelusuran Mental Kepribadian (PMK) dengan sistem gugur MS/TMS. Bobot per komponen tidak dirinci; media menyebut 70% CAT dan 30% Psikologi (belum diverifikasi).",
-  "url": "https://drive.google.com/file/d/1jO2Rmdtgodu_RhXK_4aulsPs4MGGH_PV/view"
+  "text": "Tenaga kesehatan dan jabatan lain: SKB hanya CAT BKN dengan bobot 100% dari nilai SKB. Nilai akhir SKD 40% + SKB 60% (Pengumuman KP.01.02/A/19423/2026).",
+  "url": "https://casn.kemkes.go.id/documents26/cpns/Pengumuman_Pengadaan_CPNS_2026.pdf",
+  "fallback": true
+ },
+ {
+  "instansi": "Kementerian Imigrasi dan Pemasyarakatan",
+  "pattern": "pengaman pemasyarakatan|pemeriksa keimigrasian pemula",
+  "type": "extra",
+  "text": "Pengaman Pemasyarakatan Pemula dan Pemeriksa Keimigrasian Pemula: CAT substansi jabatan 50%, tes kesamaptaan 30% (menggugurkan), tes kesehatan 10% (menggugurkan), wawancara 10%. Nilai akhir SKD 40% + SKB 60% (Pengumuman SDM/SA.02.01/19/2026).",
+  "url": "https://st-wp.cerehub.id/jadiasn.id/2026/11/20ce2f9a-pengumuman-cpns-kemenimipas-2026.pdf"
+ },
+ {
+  "instansi": "Kementerian Imigrasi dan Pemasyarakatan",
+  "pattern": "pranata komputer|widyaiswara",
+  "type": "extra",
+  "text": "Pranata Komputer dan Widyaiswara: CAT substansi jabatan 50%, praktik kerja 30%, tes kesehatan 15% (menggugurkan), wawancara 5%. Nilai akhir SKD 40% + SKB 60% (Pengumuman SDM/SA.02.01/19/2026).",
+  "url": "https://st-wp.cerehub.id/jadiasn.id/2026/11/20ce2f9a-pengumuman-cpns-kemenimipas-2026.pdf"
+ },
+ {
+  "instansi": "Kementerian Imigrasi dan Pemasyarakatan",
+  "pattern": ".*",
+  "type": "extra",
+  "text": "Jabatan lain (SLTA, D-III, S-1/D-IV, S-2, dokter): CAT substansi jabatan 70%, tes kesehatan 20% (menggugurkan), wawancara 10%. Nilai akhir SKD 40% + SKB 60% (Pengumuman SDM/SA.02.01/19/2026).",
+  "url": "https://st-wp.cerehub.id/jadiasn.id/2026/11/20ce2f9a-pengumuman-cpns-kemenimipas-2026.pdf",
+  "fallback": true
+ },
+ {
+  "instansi": "Kementerian Keuangan",
+  "pattern": ".*",
+  "type": "extra",
+  "text": "SKB: CAT BKN 50%, psikotes 30% (menggugurkan bila tidak memenuhi aspek psikologis), tes kesehatan dan kebugaran 20% (menggugurkan bila tidak memenuhi kriteria kesehatan), untuk semua jalur. Nilai akhir SKD 40% + SKB 60% (Pengumuman PENG-1/PANREK/2026).",
+  "url": "https://cdn.drillo.id/blog-file/fc1b027b-031f-41df-9529-3ac35f7b217d/pengumuman-cpns-kemenkeu-2026.pdf"
+ },
+ {
+  "instansi": "Kementerian Pertanian",
+  "pattern": ".*",
+  "type": "extra",
+  "text": "Nilai akhir SKD 40% + SKB 60%; peserta SKB paling banyak 3× formasi per jabatan. Jadwal memuat SKB dengan CAT (30 Maret–6 April 2027) dan SKB non-CAT (3–12 April 2027); pengumuman B-3728/KP.110/A2/11/2026 tidak merinci komponen dan bobot SKB non-CAT per jabatan; rinciannya diumumkan di casn.pertanian.go.id.",
+  "url": "https://casn.pertanian.go.id/berkas/01a229d1-adaa-7c41-9d0c-3d29e7ffad16/pengumuman-cpns-kementan-tahun-2026.pdf"
+ },
+ {
+  "instansi": "Badan Intelijen Negara",
+  "pattern": ".*",
+  "type": "extra",
+  "text": "Nilai akhir SKD 40% + SKB 60%. Menurut pemberitaan atas Pengumuman PENG-01/PANSEL CPNS/XI/2026: SKB terdiri dari tes psikologi 70%, pemeriksaan kesehatan fisik dan jiwa 25%, dan tes kesegaran jasmani 5%, ditambah tes pendalaman mental ideologi serta pemeriksaan bakat dan minat tanpa bobot. Salinan resmi pengumuman tidak dapat kami akses; cek di laman BIN.",
+  "url": "https://www.medcom.id/pendidikan/jobseeker/yNLZxo6k-syarat-cpns-bin-2026-lengkap-usia-ipk-tinggi-badan-hingga-dokumen"
+ },
+ {
+  "instansi": "Kepolisian Negara",
+  "pattern": ".*",
+  "type": "extra",
+  "text": "Nilai akhir SKD 40% + SKB 60%. Menurut pemberitaan atas Pengumuman Kapolri Peng/33/XI/KEP./2026: SKB CAT BKN 70% dan tes psikologi Polri 30%; pemeriksaan kesehatan dan penelitian kepribadian (PMK, nilai minimal 60) bersifat menggugurkan. Salinan resmi lampiran tidak dapat kami akses; cek di laman Polri.",
+  "url": "https://www.drillo.id/blog/cpns-polri-2026"
  }
 ];
