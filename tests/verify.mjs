@@ -4,10 +4,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { decodeCatalogBin } from '../store.js?v=3';
-import * as A from '../analysis.js?v=3';
-import { createStoreSearch, norm, distance, tokenize, cut, describeIntent } from '../search.js?v=3';
-import { escapeHtml, renderDetailView, renderCompareHtml, renderAgencySummary } from '../ui.js?v=3';
+import { decodeCatalogBin } from '../store.js?v=4';
+import * as A from '../analysis.js?v=4';
+import { createStoreSearch, norm, distance, tokenize, cut, describeIntent } from '../search.js?v=4';
+import { escapeHtml, renderDetailView, renderCompareHtml, renderAgencySummary } from '../ui.js?v=4';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rawBuf = fs.readFileSync(path.join(ROOT, 'data/catalog.bin'));
@@ -539,6 +539,19 @@ await test('regression: consistent ?v= cache-busting across index.html, JS impor
     versions.add(m[1]);
   }
   assert.equal(versions.size, 1, `Mismatched ?v= versions across files: ${[...versions].join(', ')}`);
+});
+
+await test('regression: no #more button, zero SVG mask bloat, no conflicting contain on content-visibility:auto, and instant Cmd+Down/beforematch guards', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8');
+  const app = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert.ok(!html.includes('id="more"'), '#more button must stay removed');
+  assert.ok(!css.includes('-webkit-mask:var(--ic)'), 'SVG mask pseudo-elements on 28k cards must stay removed (causes WebKit RAM/GPU spike)');
+  const chunkRule = /\.card-chunk\{[^}]+\}/.exec(css)?.[0] || '';
+  assert.ok(chunkRule.includes('content-visibility:auto'), '.card-chunk must keep content-visibility:auto');
+  assert.ok(!chunkRule.includes('contain:layout'), '.card-chunk must not mix conflicting contain:layout with content-visibility:auto');
+  assert.ok(app.includes("behavior: 'instant'") && app.includes('beforematch') && app.includes('dehydrateChunk'),
+    'app.js must keep instant Cmd+Down/Up jump, beforematch Cmd+F hydration, and off-screen chunk dehydration');
 });
 
 console.log(`\nALL ${passed} TESTS PASSED.`);

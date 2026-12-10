@@ -1,6 +1,6 @@
 // Icons, Indonesia map points, virtualized searchable select, agency notes, detail & compare views.
-import { official, skdThreshold, allowanceOf, pay, careerPath, exitRules, projection, tukinScheme, tukinAt, generalAllowance } from './analysis.js?v=3';
-import { norm } from './search.js?v=3';
+import { official, skdThreshold, allowanceOf, pay, careerPath, exitRules, projection, tukinScheme, tukinAt, generalAllowance } from './analysis.js?v=4';
+import { norm } from './search.js?v=4';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const escapeHtml = v => String(v ?? '').replace(/[&<>"']/g, ch => ESC[ch]);
@@ -60,17 +60,11 @@ export function icon(name) {
 }
 
 export function cardCssRules(instansi, logos) {
-  const iconNames = ['briefcase', 'pin', 'money', 'cap', 'list', 'speech', 'screen', 'trend', 'compare', 'check', 'arrow', 'building'];
-  const vars = iconNames.map(n => {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${PATHS[n]}</svg>`;
-    return `--ic-${n}:url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
-  }).join(';');
   const bldSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#13634c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${PATHS.building}</svg>`;
-  const agRules = `.record-top[data-ag=""]::before{background-image:url("data:image/svg+xml,${encodeURIComponent(bldSvg)}");background-size:22px 22px}` + instansi.map((ag, i) => {
+  return `.r-h[data-ag=""]{background-image:url("data:image/svg+xml,${encodeURIComponent(bldSvg)}");background-size:22px 22px}` + instansi.map((ag, i) => {
     const asset = logos[ag];
-    return asset ? `.record-top[data-ag="${i}"]::before{background-image:url("assets/logos/${asset.replace(/"/g, '%22')}")}` : '';
+    return asset ? `.r-h[data-ag="${i}"]{background-image:url("assets/logos/${asset.replace(/"/g, '%22')}")}` : '';
   }).join('');
-  return `:root{${vars}}${agRules}`;
 }
 
 const POINTS = {
