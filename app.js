@@ -2,7 +2,7 @@ import { loadCatalogBin } from './store.js';
 import { official, chance, workload } from './analysis.js';
 import { createStoreSearch, describeIntent, norm } from './search.js';
 import {
-  escapeHtml, quantity, money, officialLink, icon, mapPoint,
+  escapeHtml, quantity, money, officialLink, icon, cardCssRules, mapPoint,
   enhanceSearchableSelect, refreshSearchableSelect, setVirtualOptions, renderAgencySummary, renderDetailView, renderCompareHtml,
 } from './ui.js';
 
@@ -10,7 +10,8 @@ const $ = sel => document.querySelector(sel);
 const form = $('#filters'), dialog = $('#detail'), content = $('#detail-content');
 const VIEWS = ['formasi', 'semua', 'pelamar', 'dokumen', 'jadwal'];
 const sectionOf = v => (v === 'semua' ? 'formasi' : v);
-const PAGE_SIZE = 24, VALID_SORTS = new Set(['quota', 'salary', 'degrees', 'balance', 'title']);
+const VALID_SORTS = new Set(['quota', 'salary', 'degrees', 'balance', 'title']);
+const FIRST_CHUNK = 40, CHUNK_SIZE = 100, SYNC_LIMIT = 600, BATCH_CARDS = 2500;
 const SCOPE_TEXT = {
   ilkom: ['Khusus <strong>S-1 Ilmu Komputer</strong>. Bandingkan penempatan, penghasilan, dan syarat seleksi.', 'Filter formasi'],
   semua: ['<strong>Semua jurusan</strong>, seluruh formasi CPNS 2026 dari SSCASN. Bandingkan penempatan, penghasilan, jenjang karier, dan syarat seleksi.', 'Semua jurusan'],
@@ -33,8 +34,9 @@ $('#theme-toggle').addEventListener('click', () => {
   applyTheme(dark); save('ilkom-theme', dark ? 'dark' : 'light');
 });
 
-let store, search, scope = 'ilkom', selected = new Set(), salText = [];
-let lastIndices = new Int32Array(0), visible = PAGE_SIZE, renderedCount = 0, relaxations = [];
+let store, search, scope = 'ilkom', selected = new Set();
+let escInst = [], escJab = [], escJenis = [], escLok = [], salText = [], langTag = [], selTag = [], carTag = [], hasLogo = [];
+let lastIndices = new Int32Array(0), relaxations = [], renderEpoch = 0, flushRaf = 0, flushTimer = 0;
 let lastRegionKey = null, regionButtons = [], detailRecord = null, detailSections = [], detailTabButtons = [];
 let activeDetailTab = '', detailScrollRaf = 0, saveTimer = 0, pendingFilters = null;
 let ready = false, formWired = false, statsRendered = false, docsRendered = false, schedRendered = false;
@@ -42,7 +44,7 @@ let filterSelectsEnhanced = false, prodiPopulated = false;
 
 const elSearch = $('#search'), elSort = $('#sort'), elProv = $('#provinsi'), elKota = $('#kota');
 const elJalur = $('#jalur'), elInst = $('#instansi'), elProdi = $('#prodi'), elResults = $('#results');
-const elCount = $('#count'), elMore = $('#more'), elExport = $('#export-results');
+const elCount = $('#count'), elExport = $('#export-results');
 const elCompareToggle = $('#compare-toggle'), elCompareTray = $('#compare-tray'), elCompareStatus = $('#compare-status');
 const elFeedback = $('#search-feedback'), elIntents = $('#search-intents'), elNotes = $('#search-notes');
 const elChecks = ['underTenDegrees', 'long', 'nonLang', 'catOnly'].map(n => [n, form.elements[n]]);
@@ -167,77 +169,51 @@ function agencyMark(agency) {
 }
 
 const I_CMP = icon('compare');
-const cardPool = [], cardTpl = document.createElement('template');
-cardTpl.innerHTML = `<article class="record"><div class="record-top"><span class="agency-mark"></span><div class="record-heading"><p class="agency"></p><h3></h3></div><span class="spots">${icon('briefcase')} <span></span></span></div>
-  <p class="placement">${icon('pin')} <span></span></p>
-  <div class="record-facts"><span class="pay">${icon('money')} <span></span></span><span>${icon('cap')} <span></span></span><span>${icon('list')} <span></span></span></div>
-  <div class="tags"><span class="tag">${icon('speech')} <span></span></span><span class="tag">${icon('screen')} <span></span></span><span class="tag">${icon('trend')} <span></span></span></div>
-  <div class="record-actions"><button class="outline" data-pick="">${I_CMP} <span></span></button><button class="primary" data-id="">Lihat detail ${icon('arrow')}</button></div></article>`;
+const HTML_SPECIAL = /[&<>"']/;
+const fastEsc = s => (HTML_SPECIAL.test(s) ? escapeHtml(s) : s);
 
-function allocCard() {
-  const el = cardTpl.content.firstElementChild.cloneNode(true);
-  const spans = el.querySelectorAll('.record-facts > span > span'), tags = el.querySelectorAll('.tags > .tag'), pickBtn = el.querySelector('[data-pick]');
-  return {
-    el, lastIdx: -1, lastLogo: undefined, lastPicked: null, lastLCls: '', lastSCls: '', lastCCls: '',
-    mark: el.querySelector('.agency-mark'), agency: el.querySelector('.agency'), title: el.querySelector('h3'),
-    spots: el.querySelector('.spots > span'), loc: el.querySelector('.placement > span'),
-    pay: spans[0], deg: spans[1], jalur: spans[2],
-    tagL: tags[0], tagLTxt: tags[0].lastElementChild, tagS: tags[1], tagSTxt: tags[1].lastElementChild, tagC: tags[2], tagCTxt: tags[2].lastElementChild,
-    pickBtn, pickUse: pickBtn.querySelector('use'), pickTxt: pickBtn.lastElementChild, detailBtn: el.querySelector('[data-id]'),
+// Lightweight 15-node real-DOM card (0 <svg>, 0 <use> shadow DOMs, 0 <img>) inside 100-card content-visibility:auto chunks.
+// All matching cards (494 Ilkom / up to 28,683 Semua) are mounted in real DOM so browser Cmd+F works across every single row.
+function cardHtml(idx) {
+  const { jab, inst, jenis, jumlah, pendList, pendLen, lokasi, salIdx, selObjIdx, langObjIdx } = store;
+  const ii = inst[idx], ji = jab[idx], picked = selected.has(idx), t = escJab[ji];
+  return `<article class="record"><div class="record-top" data-ag="${hasLogo[ii] ? ii : ''}"><div class="record-heading"><p class="agency">${escInst[ii]}</p><h3>${t}</h3></div><span class="spots">${quantity(jumlah[idx])} kursi</span></div><p class="placement">${escLok[lokasi[idx]]}</p><div class="record-facts"><span class="pay">${salText[salIdx[idx]]}</span><span class="deg">${pendLen[pendList[idx]]} jurusan</span><span class="jal">${escJenis[jenis[idx]]}</span></div><div class="tags">${langTag[langObjIdx[idx]]}${selTag[selObjIdx[idx]]}${carTag[ji]}</div><div class="record-actions"><button class="outline" data-pick="${idx}" aria-pressed="${picked}" aria-label="Bandingkan ${t}">${picked ? 'Dipilih' : 'Bandingkan'}</button><button class="primary" data-id="${idx}" aria-label="Detail ${t}">Lihat detail</button></div></article>`;
+}
+
+function buildChunksHtml(from, to) {
+  let out = '';
+  for (let pos = from; pos < to; pos += CHUNK_SIZE) {
+    const end = Math.min(to, pos + CHUNK_SIZE);
+    let chunk = '<div class="card-chunk">';
+    for (let k = pos; k < end; k++) chunk += cardHtml(lastIndices[k]);
+    out += chunk + '</div>';
+  }
+  return out;
+}
+
+function cancelFlush() {
+  renderEpoch++;
+  if (flushRaf) { cancelAnimationFrame(flushRaf); flushRaf = 0; }
+  if (flushTimer) { clearTimeout(flushTimer); flushTimer = 0; }
+}
+
+function renderAllCards(count) {
+  cancelFlush();
+  const epoch = renderEpoch;
+  const firstEnd = count <= SYNC_LIMIT ? count : FIRST_CHUNK;
+  elResults.textContent = '';
+  elResults.insertAdjacentHTML('beforeend', buildChunksHtml(0, firstEnd));
+  if (firstEnd >= count) return;
+  let pos = firstEnd;
+  const step = () => {
+    flushTimer = 0;
+    if (epoch !== renderEpoch) return;
+    const next = Math.min(count, pos + BATCH_CARDS);
+    elResults.insertAdjacentHTML('beforeend', buildChunksHtml(pos, next));
+    pos = next;
+    if (pos < count) flushTimer = setTimeout(step, 0);
   };
-}
-
-function updateCardSlot(slot, idx) {
-  const picked = selected.has(idx);
-  if (slot.lastIdx === idx && slot.lastPicked === picked) return;
-  const { meta, jab, inst, jenis, jumlah, pendList, pendLen, lokasi, salIdx, careerByJab, selObjList, selObjIdx, langObjList, langObjIdx } = store;
-  if (slot.lastIdx !== idx) {
-    slot.lastIdx = idx;
-    const ag = meta.instansi[inst[idx]], title = meta.jabatan[jab[idx]], asset = meta.logos[ag] || '';
-    if (slot.lastLogo !== asset) {
-      slot.lastLogo = asset;
-      slot.mark.innerHTML = asset ? `<img src="assets/logos/${escapeHtml(asset)}" alt="" width="36" height="36" loading="lazy" decoding="async">` : icon('building');
-    }
-    slot.agency.textContent = ag; slot.title.textContent = title;
-    slot.spots.textContent = `${quantity(jumlah[idx])} kursi`;
-    slot.loc.textContent = meta.lokasi[lokasi[idx]];
-    slot.pay.textContent = salText[salIdx[idx]];
-    slot.deg.textContent = `${pendLen[pendList[idx]]} jurusan`;
-    slot.jalur.textContent = meta.jenis[jenis[idx]];
-    const lang = langObjList[langObjIdx[idx]], sel = selObjList[selObjIdx[idx]], car = careerByJab[jab[idx]];
-    const lCls = lang.type === 'post' || lang.type === 'admin' ? 'tag amber' : 'tag';
-    const sCls = sel.type === 'cat' ? 'tag green' : 'tag';
-    const cCls = car.type === 'principal' || car.type === 'middle' ? 'tag green' : 'tag';
-    if (slot.lastLCls !== lCls) slot.tagL.className = slot.lastLCls = lCls;
-    slot.tagLTxt.textContent = lang.label;
-    if (slot.lastSCls !== sCls) slot.tagS.className = slot.lastSCls = sCls;
-    slot.tagSTxt.textContent = sel.label;
-    if (slot.lastCCls !== cCls) slot.tagC.className = slot.lastCCls = cCls;
-    slot.tagCTxt.textContent = car.label;
-    slot.pickBtn.dataset.pick = slot.detailBtn.dataset.id = String(idx);
-    slot.pickBtn.setAttribute('aria-label', `Bandingkan ${title}`);
-    slot.detailBtn.setAttribute('aria-label', `Detail ${title}`);
-  }
-  if (slot.lastPicked !== picked) {
-    slot.lastPicked = picked;
-    slot.pickBtn.setAttribute('aria-pressed', String(picked));
-    if (slot.pickUse) slot.pickUse.setAttribute('href', `#i-${picked ? 'check' : 'compare'}`);
-    slot.pickTxt.textContent = picked ? 'Dipilih' : 'Bandingkan';
-  }
-}
-
-let poolShowingCards = false;
-function renderCardPool(count) {
-  if (!poolShowingCards) { elResults.replaceChildren(); poolShowingCards = true; }
-  const curLen = elResults.children.length;
-  if (count > curLen) {
-    const frag = document.createDocumentFragment();
-    for (let i = curLen; i < count; i++) frag.append((cardPool[i] ||= allocCard()).el);
-    elResults.append(frag);
-  } else if (count < curLen) {
-    for (let i = curLen - 1; i >= count; i--) elResults.children[i].remove();
-  }
-  for (let i = 0; i < count; i++) updateCardSlot(cardPool[i], lastIndices[i]);
+  flushRaf = requestAnimationFrame(() => { flushRaf = 0; if (epoch === renderEpoch) flushTimer = setTimeout(step, 0); });
 }
 
 let lastCompareKey = '', compareToggleNode = null;
@@ -265,8 +241,7 @@ function searchFeedback(parsed, intents) {
   elNotes.textContent = [fixes.length ? `Ejaan disesuaikan: ${fixes.join(' · ')}.` : '', parsed.ignored.length ? `Kata tanpa kecocokan: ${parsed.ignored.join(', ')}.` : ''].filter(Boolean).join(' ');
 }
 
-function renderResults(reset = true) {
-  if (reset) visible = PAGE_SIZE;
+function renderResults() {
   const rawFilters = formFilters(), query = elSearch.value, sortKey = elSort.value;
   let count, seats, parsed, intents;
   if (!query.trim()) {
@@ -280,13 +255,12 @@ function renderResults(reset = true) {
   searchFeedback(parsed, intents);
   relaxations = count ? [] : search.relaxations(query, rawFilters, parsed, scope);
   elCount.textContent = `${quantity(count)} formasi · ${quantity(seats)} kursi`;
-  renderedCount = Math.min(count, visible);
-  if (count) renderCardPool(renderedCount);
-  else {
-    poolShowingCards = false;
+  if (count) {
+    renderAllCards(count);
+  } else {
+    cancelFlush();
     elResults.innerHTML = `<div class="empty"><p>${icon('search')} Belum ada formasi untuk kombinasi ini.</p>${relaxations.length ? `<div class="relax-options">${relaxations.map((item, i) => `<button class="outline" data-relax="${i}">${escapeHtml(item.label)} · ${quantity(item.count)} formasi</button>`).join('')}</div>` : ''}</div>`;
   }
-  elMore.hidden = count <= renderedCount;
   elExport.disabled = !count;
   updateRegionSelection(rawFilters.provinsi);
   updateCompare();
@@ -294,23 +268,7 @@ function renderResults(reset = true) {
   return rawFilters;
 }
 
-function appendMoreResults() {
-  visible += PAGE_SIZE;
-  const nextEnd = Math.min(lastIndices.length, visible);
-  if (nextEnd > renderedCount) {
-    const frag = document.createDocumentFragment();
-    for (let i = renderedCount; i < nextEnd; i++) {
-      const slot = (cardPool[i] ||= allocCard());
-      updateCardSlot(slot, lastIndices[i]);
-      frag.append(slot.el);
-    }
-    elResults.append(frag);
-    renderedCount = nextEnd;
-  }
-  elMore.hidden = lastIndices.length <= renderedCount;
-}
-
-function editSelection(idx) {
+function editSelection(idx, button = null) {
   if (selected.has(idx)) selected.delete(idx);
   else if (selected.size < 4) selected.add(idx);
   else {
@@ -320,8 +278,12 @@ function editSelection(idx) {
     return;
   }
   save('ilkom-compare', [...selected].map(i => store.uuidAt(i)));
-  const pos = lastIndices.indexOf(idx);
-  if (pos >= 0 && pos < renderedCount && cardPool[pos]) updateCardSlot(cardPool[pos], idx);
+  const btn = button || elResults.querySelector(`button[data-pick="${idx}"]`);
+  if (btn) {
+    const picked = selected.has(idx);
+    btn.setAttribute('aria-pressed', String(picked));
+    btn.textContent = picked ? 'Dipilih' : 'Bandingkan';
+  }
   updateCompare();
 }
 
@@ -445,12 +407,11 @@ function wireFormasi() {
   }));
   wireSearch();
   elSort.addEventListener('change', () => renderResults());
-  elMore.addEventListener('click', appendMoreResults);
   elResults.addEventListener('click', e => {
     const btn = e.target.closest('button');
     if (!btn) return;
     if (btn.dataset.id !== undefined) showDetail(Number(btn.dataset.id));
-    if (btn.dataset.pick !== undefined) editSelection(Number(btn.dataset.pick));
+    if (btn.dataset.pick !== undefined) editSelection(Number(btn.dataset.pick), btn);
     if (btn.dataset.relax !== undefined) {
       const item = relaxations[Number(btn.dataset.relax)], filters = currentFilters();
       if (item.key) filters[item.key] = Array.isArray(filters[item.key]) ? [] : '';
@@ -658,6 +619,17 @@ route();
 
 loadCatalogBin('data/catalog.bin').then(s => {
   store = s;
+  const st = document.createElement('style');
+  st.textContent = cardCssRules(s.meta.instansi, s.meta.logos);
+  document.head.append(st);
+  escInst = s.meta.instansi.map(fastEsc);
+  escJab = s.meta.jabatan.map(fastEsc);
+  escJenis = s.meta.jenis.map(fastEsc);
+  escLok = s.meta.lokasi.map(fastEsc);
+  hasLogo = s.meta.instansi.map(ag => Boolean(s.meta.logos[ag]));
+  langTag = s.langObjList.map(l => `<span class="tag t-l${l.type === 'post' || l.type === 'admin' ? ' amber' : ''}">${fastEsc(l.label)}</span>`);
+  selTag = s.selObjList.map(k => `<span class="tag t-s${k.type === 'cat' ? ' green' : ''}">${fastEsc(k.label)}</span>`);
+  carTag = s.careerByJab.map(c => `<span class="tag t-c${c.type === 'principal' || c.type === 'middle' ? ' green' : ''}">${fastEsc(c.label)}</span>`);
   salText = Array.from({ length: s.salMin.length }, (_, i) => {
     const lo = s.salMin[i], hi = s.salMax[i];
     return lo > 0 && hi > 0 ? (lo === hi ? money(lo) : `${money(lo)} – ${money(hi)}`)

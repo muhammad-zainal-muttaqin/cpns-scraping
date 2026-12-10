@@ -59,6 +59,20 @@ export function icon(name) {
   return iconCache[name] ??= `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">${spriteMounted ? `<use href="#i-${name}"/>` : (PATHS[name] || '')}</svg>`;
 }
 
+export function cardCssRules(instansi, logos) {
+  const iconNames = ['briefcase', 'pin', 'money', 'cap', 'list', 'speech', 'screen', 'trend', 'compare', 'check', 'arrow', 'building'];
+  const vars = iconNames.map(n => {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${PATHS[n]}</svg>`;
+    return `--ic-${n}:url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  }).join(';');
+  const bldSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#13634c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${PATHS.building}</svg>`;
+  const agRules = `.record-top[data-ag=""]::before{background-image:url("data:image/svg+xml,${encodeURIComponent(bldSvg)}");background-size:22px 22px}` + instansi.map((ag, i) => {
+    const asset = logos[ag];
+    return asset ? `.record-top[data-ag="${i}"]::before{background-image:url("assets/logos/${asset.replace(/"/g, '%22')}")}` : '';
+  }).join('');
+  return `:root{${vars}}${agRules}`;
+}
+
 const POINTS = {
   aceh:[96,4.6], sumut:[98.7,2.5], sumbar:[100.5,-.9], riau:[101.8,.8], jambi:[103,-1.6], sumsel:[104,-3.2],
   bengkulu:[102.4,-3.7], lampung:[105,-5.1], babel:[106.4,-2.3], kepri:[104.6,1.8], banten:[106,-6.3], jakarta:[107,-5.95],
