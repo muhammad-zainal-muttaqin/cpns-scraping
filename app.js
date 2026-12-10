@@ -1,17 +1,17 @@
-import { loadCatalogBin } from './store.js?v=4';
-import { official, chance, workload } from './analysis.js?v=4';
-import { createStoreSearch, describeIntent, norm } from './search.js?v=4';
+import { loadCatalogBin } from './store.js?v=5';
+import { official, chance, workload } from './analysis.js?v=5';
+import { createStoreSearch, describeIntent, norm } from './search.js?v=5';
 import {
   escapeHtml, quantity, money, officialLink, icon, cardCssRules, mapPoint,
   enhanceSearchableSelect, refreshSearchableSelect, setVirtualOptions, renderAgencySummary, renderDetailView, renderCompareHtml,
-} from './ui.js?v=4';
+} from './ui.js?v=5';
 
 const $ = sel => document.querySelector(sel);
 const form = $('#filters'), dialog = $('#detail'), content = $('#detail-content');
 const VIEWS = ['formasi', 'semua', 'pelamar', 'dokumen', 'jadwal'];
 const sectionOf = v => (v === 'semua' ? 'formasi' : v);
 const VALID_SORTS = new Set(['quota', 'salary', 'degrees', 'balance', 'title']);
-const CHUNK_SIZE = 20, FULL_HYDRATE_LIMIT = 600;
+const REAL_DOM_LIMIT = 600, V_OVERSCAN = 5;
 const SCOPE_TEXT = {
   ilkom: ['Khusus <strong>S-1 Ilmu Komputer</strong>. Bandingkan penempatan, penghasilan, dan syarat seleksi.', 'Filter formasi'],
   semua: ['<strong>Semua jurusan</strong>, seluruh formasi CPNS 2026 dari SSCASN. Bandingkan penempatan, penghasilan, jenjang karier, dan syarat seleksi.', 'Semua jurusan'],
@@ -36,15 +36,21 @@ $('#theme-toggle').addEventListener('click', () => {
 
 let store, search, scope = 'ilkom', selected = new Set();
 let escInst = [], escJab = [], escJenis = [], escLok = [], salText = [], langTag = [], selTag = [], carTag = [], hasLogo = [];
-let lastIndices = new Int32Array(0), relaxations = [], renderEpoch = 0, flushRaf = 0, flushTimer = 0;
-let chunkNodes = [], chunkHydrated = new Uint8Array(0), chunkObs = null, totalChunks = 0;
-let lastRegionKey = null, regionButtons = [], detailRecord = null, detailSections = [], detailTabButtons = [];
+let lowInst = [], lowJab = [], lowJenis = [], lowLok = [], lowSal = [];
+let lastIndices = new Int32Array(0), relaxations = [];
+let vActive = false, vCols = 2, vStride = 264, vTotalRows = 0, vStart = -1, vEnd = -1, vTop = 0, vRaf = 0;
+const vRows = new Map();
+let vWrap = null, vWin = null;
+let findMatches = [], findCursor = -1, findHitPos = -1, findTables = null;
+let lastRegionKey = null, regionButtons = [], detailRecord = null, detailPos = -1;
+let detailSections = [], detailTabButtons = [], detailOffsets = null, detailTabsH = 44;
 let activeDetailTab = '', detailScrollRaf = 0, saveTimer = 0, pendingFilters = null;
 let ready = false, formWired = false, statsRendered = false, docsRendered = false, schedRendered = false;
-let filterSelectsEnhanced = false, prodiPopulated = false;
+let filterSelectsEnhanced = false, advSelectsEnhanced = false, prodiPopulated = false, regionsRendered = false;
 
 const elSearch = $('#search'), elSort = $('#sort'), elProv = $('#provinsi'), elKota = $('#kota');
 const elJalur = $('#jalur'), elInst = $('#instansi'), elProdi = $('#prodi'), elResults = $('#results');
+const elFindBar = $('#find-bar'), elFindInput = $('#find-input'), elFindCount = $('#find-count');
 const elCount = $('#count'), elExport = $('#export-results');
 const elCompareToggle = $('#compare-toggle'), elCompareTray = $('#compare-tray'), elCompareStatus = $('#compare-status');
 const elFeedback = $('#search-feedback'), elIntents = $('#search-intents'), elNotes = $('#search-notes');
@@ -94,12 +100,17 @@ function setOptions(el, values, any, preferred = '') {
   refreshSearchableSelect(el);
 }
 
-const cityOptions = (preferred = '') => setOptions(elKota, store.citiesFor(scope, selectedProvinces()), 'Semua kabupaten / kota', preferred);
+const cityOptions = (preferred = '') => setVirtualOptions(elKota, store.citiesFor(scope, selectedProvinces()), 'Semua kabupaten / kota', preferred);
 const refreshFormDropdowns = () => document.querySelectorAll('#filters select, #sort').forEach(refreshSearchableSelect);
 function ensureFilterSelectsEnhanced() {
   if (filterSelectsEnhanced) return;
   filterSelectsEnhanced = true;
-  form.querySelectorAll('select').forEach(enhanceSearchableSelect);
+  [elProdi, elJalur, elInst, elProv, elKota].forEach(enhanceSearchableSelect);
+}
+function ensureAdvancedSelectsEnhanced() {
+  if (advSelectsEnhanced) return;
+  advSelectsEnhanced = true;
+  form.querySelectorAll('.advanced select').forEach(enhanceSearchableSelect);
 }
 
 function applyFilters(profile) {
@@ -136,6 +147,15 @@ function updateProfileButtons(status = '') {
 }
 
 function renderRegions() {
+  regionsRendered = false;
+  regionButtons = [];
+  lastRegionKey = null;
+  if ($('#region-panel').open) mountRegions();
+}
+
+function mountRegions() {
+  if (regionsRendered || !store) return;
+  regionsRendered = true;
   const ordered = store.regionCounts(scope);
   $('#regions').innerHTML = ordered.map(([name, reg]) =>
     `<button type="button" class="region-chip" data-region="${escapeHtml(name)}" aria-pressed="false"><span class="region-check">${icon('check')}</span>${escapeHtml(name)} <span class="region-count">${quantity(reg.count)}</span></button>`
@@ -150,6 +170,7 @@ function renderRegions() {
 }
 
 function updateRegionSelection(provs) {
+  if (!regionsRendered) return;
   const key = provs.join('\0');
   if (key === lastRegionKey) return;
   lastRegionKey = key;
@@ -173,146 +194,190 @@ const I_CMP = icon('compare');
 const HTML_SPECIAL = /[&<>"']/;
 const fastEsc = s => (HTML_SPECIAL.test(s) ? escapeHtml(s) : s);
 
-// Self-hydrating real-DOM chunk architecture:
-// - ALL 28,683 formations live in real DOM (zero "Muat lebih banyak", 100% native Cmd+F in Safari/Chrome/Firefox).
-// - Off-screen chunks are 1 single <div> with 1 Text node (contain:strict) -> ~2,200 total DOM nodes instead of 489,000+ (~17x less RAM!).
-// - Visible chunks near viewport auto-hydrate into rich cards via IntersectionObserver and dehydrate when scrolled far away.
-function cardHtml(idx) {
+// Hybrid rendering:
+// - <= 600 results (including all Ilkom formations): mount directly in real DOM (~5ms, native Cmd+F works on every card).
+// - > 600 results (up to 28,683): O(1) incremental sliding-window virtual grid (~24 visible cards in DOM, ~0 MB RAM churn,
+//   zero IntersectionObserver / content-visibility:auto stalls in Safari WebKit, zero "Muat lebih banyak" button).
+function cardHtml(idx, pos) {
   const { jab, inst, jenis, jumlah, pendList, pendLen, lokasi, salIdx, selObjIdx, langObjIdx } = store;
-  const ii = inst[idx], ji = jab[idx], picked = selected.has(idx), t = escJab[ji];
-  return `<article class="record"><span class="spots">${quantity(jumlah[idx])} kursi</span><h3 class="r-h" data-ag="${hasLogo[ii] ? ii : ''}"><b>${escInst[ii]}</b>${t}</h3><p class="r-body">${escLok[lokasi[idx]]}\n<b>${salText[salIdx[idx]]}</b> · ${pendLen[pendList[idx]]} jurusan · ${escJenis[jenis[idx]]}\n${langTag[langObjIdx[idx]]}${selTag[selObjIdx[idx]]}${carTag[ji]}</p><p class="r-act"><button class="outline" data-pick="${idx}" aria-pressed="${picked}" aria-label="Bandingkan ${t}">${picked ? '✓ Dipilih' : 'Bandingkan'}</button><button class="primary" data-id="${idx}" aria-label="Detail ${t}">Lihat detail →</button></p></article>`;
+  const ii = inst[idx], ji = jab[idx], picked = selected.has(idx), t = escJab[ji], lok = escLok[lokasi[idx]];
+  return `<article class="record${pos === findHitPos ? ' find-hit' : ''}"><span class="spots">${quantity(jumlah[idx])} kursi</span><h3 class="r-h" data-ag="${hasLogo[ii] ? ii : ''}"><b>${escInst[ii]}</b>${t}</h3><p class="r-lok" title="${lok}">${lok}</p><p class="r-meta"><b>${salText[salIdx[idx]]}</b> · ${pendLen[pendList[idx]]} jurusan · ${escJenis[jenis[idx]]}</p><p class="r-tags">${langTag[langObjIdx[idx]]}${selTag[selObjIdx[idx]]}${carTag[ji]}</p><p class="r-act"><button class="outline" data-pick="${idx}" aria-pressed="${picked}" aria-label="Bandingkan ${t}">${picked ? '✓ Dipilih' : 'Bandingkan'}</button><button class="primary" data-id="${idx}" data-pos="${pos}" aria-label="Detail ${t}">Lihat detail →</button></p></article>`;
 }
 
-function chunkPlainText(c) {
-  const { meta, jab, inst, jenis, jumlah, pendList, pendLen, lokasi, salIdx, selObjList, selObjIdx, langObjList, langObjIdx, careerByJab } = store;
-  const start = c * CHUNK_SIZE, end = Math.min(lastIndices.length, start + CHUNK_SIZE);
-  let out = '';
-  for (let k = start; k < end; k++) {
-    const i = lastIndices[k], ji = jab[i];
-    out += `${meta.instansi[inst[i]]} ${meta.jabatan[ji]} ${jumlah[i]} kursi ${meta.lokasi[lokasi[i]]} ${salText[salIdx[i]]} ${pendLen[pendList[i]]} jurusan ${meta.jenis[jenis[i]]} ${langObjList[langObjIdx[i]].label} ${selObjList[selObjIdx[i]].label} ${careerByJab[ji].label}\n`;
+function setFindHit(pos) {
+  const prev = elResults.querySelector('.record.find-hit');
+  if (prev) prev.classList.remove('find-hit');
+  findHitPos = pos;
+  if (pos < 0 || !vActive) return;
+  syncVirtualOrigin();
+  const targetY = Math.max(0, vTop + Math.floor(pos / vCols) * vStride - Math.floor(window.innerHeight * 0.25));
+  window.scrollTo({ top: targetY, behavior: 'instant' });
+  updateVirtualWindow();
+  elResults.querySelector(`[data-pos="${pos}"]`)?.closest('.record')?.classList.add('find-hit');
+}
+
+function updateFindStatus() {
+  const q = elFindInput.value.trim();
+  const n = findMatches.length;
+  elFindCount.textContent = !q ? '' : n ? `${quantity(findCursor + 1)} / ${quantity(n)}` : '0 / 0';
+  $('#find-prev').disabled = $('#find-next').disabled = n === 0;
+}
+
+function runVirtualFind(raw) {
+  const q = raw.trim().toLowerCase();
+  findMatches = []; findCursor = -1;
+  if (!q || !vActive) { setFindHit(-1); updateFindStatus(); return; }
+  if (!findTables) {
+    findTables = {
+      iM: new Uint8Array(lowInst.length), jM: new Uint8Array(lowJab.length),
+      lM: new Uint8Array(lowLok.length), jeM: new Uint8Array(lowJenis.length), sM: new Uint8Array(lowSal.length),
+    };
   }
-  return out;
+  const { iM, jM, lM, jeM, sM } = findTables;
+  let anyI = 0, anyJ = 0, anyL = 0, anyJe = 0, anyS = 0;
+  for (let i = 0; i < lowInst.length; i++) anyI |= (iM[i] = lowInst[i].includes(q) ? 1 : 0);
+  for (let i = 0; i < lowJab.length; i++) anyJ |= (jM[i] = lowJab[i].includes(q) ? 1 : 0);
+  for (let i = 0; i < lowLok.length; i++) anyL |= (lM[i] = lowLok[i].includes(q) ? 1 : 0);
+  for (let i = 0; i < lowJenis.length; i++) anyJe |= (jeM[i] = lowJenis[i].includes(q) ? 1 : 0);
+  for (let i = 0; i < lowSal.length; i++) anyS |= (sM[i] = lowSal[i].includes(q) ? 1 : 0);
+  const checkExtra = /\d|kursi|jurusan/.test(q);
+  const { inst, jab, lokasi, jenis, salIdx, jumlah, pendList, pendLen } = store;
+  for (let k = 0; k < lastIndices.length; k++) {
+    const idx = lastIndices[k];
+    if ((anyI && iM[inst[idx]]) || (anyJ && jM[jab[idx]]) || (anyL && lM[lokasi[idx]]) ||
+        (anyJe && jeM[jenis[idx]]) || (anyS && sM[salIdx[idx]]) ||
+        (checkExtra && (`${jumlah[idx]} kursi ${pendLen[pendList[idx]]} jurusan`).includes(q))) {
+      findMatches.push(k);
+    }
+  }
+  if (findMatches.length) {
+    findCursor = 0;
+    setFindHit(findMatches[0]);
+  } else {
+    setFindHit(-1);
+  }
+  updateFindStatus();
 }
 
-function chunkRichHtml(c) {
-  const start = c * CHUNK_SIZE, end = Math.min(lastIndices.length, start + CHUNK_SIZE);
+function stepVirtualFind(delta) {
+  if (!findMatches.length) return;
+  findCursor = (findCursor + delta + findMatches.length) % findMatches.length;
+  setFindHit(findMatches[findCursor]);
+  updateFindStatus();
+}
+
+function openFindBar() {
+  elFindBar.hidden = false;
+  elFindInput.focus();
+  elFindInput.select();
+  if (elFindInput.value.trim()) runVirtualFind(elFindInput.value);
+  else updateFindStatus();
+}
+
+function closeFindBar() {
+  if (elFindBar.hidden) return;
+  elFindBar.hidden = true;
+  findMatches = []; findCursor = -1;
+  setFindHit(-1);
+}
+
+function makeVirtualRow(row) {
+  const d = document.createElement('div');
+  d.className = 'v-row';
+  const start = row * vCols, end = Math.min(lastIndices.length, start + vCols);
   let html = '';
-  for (let k = start; k < end; k++) html += cardHtml(lastIndices[k]);
-  return html;
+  for (let k = start; k < end; k++) html += cardHtml(lastIndices[k], k);
+  d.innerHTML = html;
+  return d;
 }
 
-function hydrateChunk(c) {
-  if (chunkHydrated[c]) return;
-  const el = chunkNodes[c];
-  if (!el) return;
-  const sel = window.getSelection();
-  const matched = sel && sel.rangeCount && el.contains(sel.anchorNode) ? sel.toString().trim() : '';
-  chunkHydrated[c] = 1;
-  el.className = 'card-chunk hyd';
-  el.style.height = '';
-  el.innerHTML = chunkRichHtml(c);
-  if (matched) {
-    const low = matched.toLowerCase();
-    for (const card of el.children) {
-      if (card.textContent.toLowerCase().includes(low)) { card.scrollIntoView({ block: 'center', behavior: 'instant' }); break; }
+function syncVirtualOrigin() {
+  if (!vActive) return;
+  vTop = elResults.getBoundingClientRect().top + window.scrollY;
+}
+
+function updateVirtualWindow(force = false) {
+  if (!vActive) return;
+  const maxRel = Math.max(0, vTotalRows * vStride - window.innerHeight);
+  const relTop = Math.min(maxRel, Math.max(0, window.scrollY - vTop));
+  const start = Math.max(0, Math.floor(relTop / vStride) - V_OVERSCAN);
+  const end = Math.min(vTotalRows, Math.ceil((relTop + window.innerHeight) / vStride) + V_OVERSCAN);
+  if (!force && start === vStart && end === vEnd) return;
+
+  if (force || start >= vEnd || end <= vStart || !vRows.size) {
+    vRows.clear();
+    const frag = document.createDocumentFragment();
+    for (let r = start; r < end; r++) {
+      const node = makeVirtualRow(r);
+      vRows.set(r, node);
+      frag.append(node);
+    }
+    vWin.replaceChildren(frag);
+  } else {
+    for (let r = vStart; r < start; r++) { vRows.get(r)?.remove(); vRows.delete(r); }
+    for (let r = end; r < vEnd; r++) { vRows.get(r)?.remove(); vRows.delete(r); }
+    if (start < vStart) {
+      const frag = document.createDocumentFragment();
+      for (let r = start; r < vStart; r++) {
+        const node = makeVirtualRow(r);
+        vRows.set(r, node);
+        frag.append(node);
+      }
+      vWin.prepend(frag);
+    }
+    if (end > vEnd) {
+      const frag = document.createDocumentFragment();
+      for (let r = vEnd; r < end; r++) {
+        const node = makeVirtualRow(r);
+        vRows.set(r, node);
+        frag.append(node);
+      }
+      vWin.append(frag);
     }
   }
+  vStart = start; vEnd = end;
+  vWin.style.transform = `translate3d(0,${start * vStride}px,0)`;
 }
 
-function dehydrateChunk(c) {
-  if (!chunkHydrated[c]) return;
-  const el = chunkNodes[c];
-  if (!el) return;
-  const sel = window.getSelection();
-  if (sel && sel.rangeCount && el.contains(sel.anchorNode)) return;
-  const h = el.offsetHeight;
-  chunkHydrated[c] = 0;
-  el.className = 'card-chunk';
-  if (h > 0) el.style.height = `${h}px`;
-  el.textContent = chunkPlainText(c);
+function scheduleVirtualUpdate() {
+  if (!vActive || vRaf) return;
+  vRaf = requestAnimationFrame(() => { vRaf = 0; updateVirtualWindow(); });
 }
 
-function ensureChunkObserver() {
-  if (chunkObs) return;
-  chunkObs = new IntersectionObserver(entries => {
-    for (let i = 0; i < entries.length; i++) {
-      const e = entries[i], c = Number(e.target.dataset.c);
-      if (e.isIntersecting) hydrateChunk(c);
-      else if (totalChunks > 30) dehydrateChunk(c);
-    }
-  }, { rootMargin: '1600px 0px' });
-}
-
-function cancelFlush() {
-  renderEpoch++;
-  if (flushRaf) { cancelAnimationFrame(flushRaf); flushRaf = 0; }
-  if (flushTimer) { clearTimeout(flushTimer); flushTimer = 0; }
-  if (chunkObs) chunkObs.disconnect();
+function resetVirtual() {
+  vActive = false; vStart = -1; vEnd = -1; vRows.clear();
+  if (vWin) vWin.textContent = '';
+  if (vRaf) { cancelAnimationFrame(vRaf); vRaf = 0; }
+  findHitPos = -1;
 }
 
 function renderAllCards(count) {
-  cancelFlush();
-  const epoch = renderEpoch;
-  totalChunks = Math.ceil(count / CHUNK_SIZE);
-  chunkNodes = new Array(totalChunks);
-  chunkHydrated = new Uint8Array(totalChunks);
-  elResults.textContent = '';
-
-  // Small/medium results (e.g. all 494 Ilkom cards): mount all rich chunks synchronously in ~5ms!
-  if (count <= FULL_HYDRATE_LIMIT) {
-    const frag = document.createDocumentFragment();
-    for (let c = 0; c < totalChunks; c++) {
-      const d = document.createElement('div');
-      d.className = 'card-chunk hyd';
-      d.dataset.c = String(c);
-      d.innerHTML = chunkRichHtml(c);
-      chunkNodes[c] = d;
-      chunkHydrated[c] = 1;
-      frag.append(d);
-    }
-    elResults.append(frag);
+  resetVirtual();
+  if (count <= REAL_DOM_LIMIT) {
+    closeFindBar();
+    elResults.className = 'grid-real';
+    let html = '';
+    for (let k = 0; k < count; k++) html += cardHtml(lastIndices[k], k);
+    elResults.innerHTML = html;
     return;
   }
-
-  // Large results (up to 28,683): hydrate first 2 chunks synchronously (~1.5ms), then mount ALL remaining chunks as 1-node text divs in 1 single DocumentFragment!
-  ensureChunkObserver();
-  const initHyd = Math.min(2, totalChunks);
-  const firstFrag = document.createDocumentFragment();
-  for (let c = 0; c < initHyd; c++) {
-    const d = document.createElement('div');
-    d.className = 'card-chunk hyd';
-    d.dataset.c = String(c);
-    d.innerHTML = chunkRichHtml(c);
-    chunkNodes[c] = d;
-    chunkHydrated[c] = 1;
-    firstFrag.append(d);
-    chunkObs.observe(d);
+  vCols = window.innerWidth <= 540 ? 1 : 2;
+  vStride = vCols === 1 ? 274 : 264;
+  vTotalRows = Math.ceil(count / vCols);
+  if (!vWrap) {
+    vWrap = document.createElement('div');
+    vWrap.className = 'v-wrap';
+    vWin = document.createElement('div');
+    vWin.className = 'v-win';
+    vWrap.append(vWin);
   }
-  elResults.append(firstFrag);
-  if (initHyd >= totalChunks) return;
-
-  flushRaf = requestAnimationFrame(() => {
-    flushRaf = 0;
-    if (epoch !== renderEpoch) return;
-    flushTimer = setTimeout(() => {
-      flushTimer = 0;
-      if (epoch !== renderEpoch) return;
-      const frag = document.createDocumentFragment();
-      const rowH = window.innerWidth <= 540 ? 225 : 235;
-      for (let c = initHyd; c < totalChunks; c++) {
-        const d = document.createElement('div');
-        d.className = 'card-chunk';
-        d.dataset.c = String(c);
-        const rem = count - c * CHUNK_SIZE;
-        if (rem < CHUNK_SIZE) d.style.height = `${Math.ceil(rem / (window.innerWidth <= 540 ? 1 : 2)) * rowH}px`;
-        d.textContent = chunkPlainText(c);
-        chunkNodes[c] = d;
-        frag.append(d);
-        chunkObs.observe(d);
-      }
-      elResults.append(frag);
-    }, 0);
-  });
+  vWrap.style.height = `${Math.max(0, vTotalRows * vStride - 12)}px`;
+  elResults.className = '';
+  if (vWrap.parentNode !== elResults) elResults.replaceChildren(vWrap);
+  vActive = true;
+  syncVirtualOrigin();
+  updateVirtualWindow(true);
+  if (!elFindBar.hidden && elFindInput.value.trim()) runVirtualFind(elFindInput.value);
 }
 
 let lastCompareKey = '', compareToggleNode = null;
@@ -357,7 +422,8 @@ function renderResults() {
   if (count) {
     renderAllCards(count);
   } else {
-    cancelFlush();
+    resetVirtual();
+    elResults.className = '';
     elResults.innerHTML = `<div class="empty"><p>${icon('search')} Belum ada formasi untuk kombinasi ini.</p>${relaxations.length ? `<div class="relax-options">${relaxations.map((item, i) => `<button class="outline" data-relax="${i}">${escapeHtml(item.label)} · ${quantity(item.count)} formasi</button>`).join('')}</div>` : ''}</div>`;
   }
   elExport.disabled = !count;
@@ -392,20 +458,26 @@ function ensureInsight(r) {
   return r;
 }
 
-function showDetail(idx) {
+function showDetail(idx, pos = -1) {
   const r = detailRecord = ensureInsight(store.getRecord(idx));
+  detailPos = pos >= 0 && lastIndices[pos] === idx ? pos : lastIndices.indexOf(idx);
   const { pagerHtml, bodyHtml } = renderDetailView(r, {
     agencyMark, agencyInfo: store.agencyInfo, agencyStats: store.agencyStats,
-    references: store.meta.referensi, detailIndex: lastIndices.indexOf(idx), detailTotal: lastIndices.length,
+    references: store.meta.referensi, detailIndex: detailPos, detailTotal: lastIndices.length,
   });
+  const wasOpen = dialog.open;
+  if (wasOpen) content.scrollTop = 0;
   $('#detail-pager').innerHTML = pagerHtml;
   content.dataset.record = String(idx);
   content.innerHTML = bodyHtml;
   detailSections = [...content.querySelectorAll('[data-tab]')];
   detailTabButtons = [...content.querySelectorAll('[data-jump]')];
+  detailOffsets = null;
   activeDetailTab = 'data';
-  if (!dialog.open) dialog.showModal();
-  dialog.scrollTop = 0;
+  if (!wasOpen) {
+    document.documentElement.classList.add('modal-open');
+    dialog.showModal();
+  }
 }
 
 function setActiveTab(id) {
@@ -416,10 +488,15 @@ function setActiveTab(id) {
 
 function openCompare() {
   const items = [...selected].map(i => ensureInsight(store.getRecord(i)));
+  const wasOpen = dialog.open;
+  if (wasOpen) content.scrollTop = 0;
   $('#detail-pager').innerHTML = ''; delete content.dataset.record;
-  detailSections = []; detailTabButtons = [];
+  detailPos = -1; detailSections = []; detailTabButtons = []; detailOffsets = null;
   content.innerHTML = renderCompareHtml(items);
-  if (!dialog.open) dialog.showModal();
+  if (!wasOpen) {
+    document.documentElement.classList.add('modal-open');
+    dialog.showModal();
+  }
 }
 
 function exportResults() {
@@ -509,7 +586,7 @@ function wireFormasi() {
   elResults.addEventListener('click', e => {
     const btn = e.target.closest('[data-id],[data-pick],[data-relax]');
     if (!btn) return;
-    if (btn.dataset.id !== undefined) showDetail(Number(btn.dataset.id));
+    if (btn.dataset.id !== undefined) showDetail(Number(btn.dataset.id), btn.dataset.pos !== undefined ? Number(btn.dataset.pos) : -1);
     if (btn.dataset.pick !== undefined) editSelection(Number(btn.dataset.pick), btn);
     if (btn.dataset.relax !== undefined) {
       const item = relaxations[Number(btn.dataset.relax)], filters = currentFilters();
@@ -517,26 +594,50 @@ function wireFormasi() {
       applyFilters({ ...filters, search: item.query }); renderResults(); elCount.focus();
     }
   });
-  elResults.addEventListener('beforematch', e => {
-    const ch = e.target.closest?.('.card-chunk');
-    if (ch?.dataset.c !== undefined) hydrateChunk(Number(ch.dataset.c));
+  window.addEventListener('scroll', scheduleVirtualUpdate, { passive: true });
+  elFindInput.addEventListener('input', () => runVirtualFind(elFindInput.value));
+  elFindInput.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); closeFindBar(); }
+    else if (e.key === 'Enter') { e.preventDefault(); stepVirtualFind(e.shiftKey ? -1 : 1); }
   });
-  document.addEventListener('selectionchange', () => {
-    const node = document.getSelection()?.anchorNode;
-    const ch = node && (node.nodeType === 1 ? node : node.parentElement)?.closest?.('.card-chunk:not(.hyd)');
-    if (ch?.dataset.c !== undefined) hydrateChunk(Number(ch.dataset.c));
+  $('#find-prev').addEventListener('click', () => stepVirtualFind(-1));
+  $('#find-next').addEventListener('click', () => stepVirtualFind(1));
+  $('#find-close').addEventListener('click', closeFindBar);
+  window.addEventListener('resize', () => {
+    detailOffsets = null;
+    if (!vActive) return;
+    const nextCols = window.innerWidth <= 540 ? 1 : 2;
+    if (nextCols !== vCols) renderAllCards(lastIndices.length);
+    else { syncVirtualOrigin(); updateVirtualWindow(); }
+  }, { passive: true });
+  $('#region-panel').addEventListener('toggle', e => {
+    if (e.currentTarget.open) mountRegions();
+    if (vActive) { syncVirtualOrigin(); updateVirtualWindow(); }
   });
-  // Instant jump on Cmd+Down/Cmd+Up/End/Home so Safari doesn't smooth-scroll across 1,350+ chunks.
+  form.querySelector('.advanced').addEventListener('toggle', e => {
+    if (e.currentTarget.open) ensureAdvancedSelectsEnhanced();
+  });
+  // Instant Cmd+F virtual find bar (>600 items), Cmd+Down/Up/End/Home, and '/' to focus search.
   window.addEventListener('keydown', e => {
-    if (dialog.open || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) return;
-    if ((e.metaKey && e.key === 'ArrowDown') || (!e.metaKey && !e.ctrlKey && e.key === 'End')) {
+    if (dialog.open) return;
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'f' && vActive) {
+      e.preventDefault(); openFindBar(); return;
+    }
+    if (!elFindBar.hidden && ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'g' || e.key === 'F3')) {
+      e.preventDefault(); stepVirtualFind(e.shiftKey ? -1 : 1); return;
+    }
+    if (!elFindBar.hidden && e.key === 'Escape') { e.preventDefault(); closeFindBar(); return; }
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) return;
+    if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault(); elSearch.focus(); elSearch.select();
+    } else if ((e.metaKey && e.key === 'ArrowDown') || (!e.metaKey && !e.ctrlKey && e.key === 'End')) {
       e.preventDefault();
-      if (totalChunks > 2) { hydrateChunk(totalChunks - 1); if (totalChunks > 3) hydrateChunk(totalChunks - 2); }
       window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+      updateVirtualWindow();
     } else if ((e.metaKey && e.key === 'ArrowUp') || (!e.metaKey && !e.ctrlKey && e.key === 'Home')) {
       e.preventDefault();
-      if (totalChunks > 0) hydrateChunk(0);
       window.scrollTo({ top: 0, behavior: 'instant' });
+      updateVirtualWindow();
     }
   });
   $('#filter-toggle').addEventListener('click', e => {
@@ -544,22 +645,32 @@ function wireFormasi() {
     if (!expanded) ensureFilterSelectsEnhanced();
     btn.setAttribute('aria-expanded', String(!expanded));
     btn.innerHTML = `${icon('filter')} ${expanded ? 'Tampilkan filter' : 'Sembunyikan filter'}`;
+    if (vActive) requestAnimationFrame(() => { syncVirtualOrigin(); updateVirtualWindow(); });
   });
   window.matchMedia('(min-width: 801px)').addEventListener('change', e => { if (e.matches) ensureFilterSelectsEnhanced(); });
   dialog.querySelector('.close').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+  dialog.addEventListener('close', () => {
+    document.documentElement.classList.remove('modal-open');
+    content.scrollTop = 0;
+  });
   $('#detail-pager').addEventListener('click', e => {
     const step = Number(e.target.closest('[data-step]')?.dataset.step);
-    const pos = lastIndices.indexOf(Number(content.dataset.record)) + step;
-    if (step && pos >= 0 && pos < lastIndices.length) showDetail(lastIndices[pos]);
+    const pos = (detailPos >= 0 ? detailPos : lastIndices.indexOf(Number(content.dataset.record))) + step;
+    if (step && pos >= 0 && pos < lastIndices.length) showDetail(lastIndices[pos], pos);
   });
-  dialog.addEventListener('scroll', () => {
+  content.addEventListener('scroll', () => {
     if (detailScrollRaf || !detailSections.length) return;
     detailScrollRaf = requestAnimationFrame(() => {
       detailScrollRaf = 0;
-      const top = dialog.querySelector('.detail-tabs')?.getBoundingClientRect().bottom ?? 0;
-      let cur = null;
-      for (let i = 0; i < detailSections.length; i++) {
-        if (detailSections[i].getBoundingClientRect().top <= top + 24) cur = detailSections[i]; else break;
+      if (!detailOffsets) {
+        detailTabsH = content.querySelector('.detail-tabs')?.offsetHeight || 44;
+        detailOffsets = detailSections.map(s => s.offsetTop);
+      }
+      const y = content.scrollTop + detailTabsH + 28;
+      let cur = detailSections[0];
+      for (let i = 1; i < detailSections.length; i++) {
+        if (detailOffsets[i] <= y) cur = detailSections[i]; else break;
       }
       if (cur) setActiveTab(cur.dataset.tab);
     });
@@ -723,7 +834,7 @@ function route() {
   document.querySelectorAll('[data-view]').forEach(v => { v.hidden = v.id !== sec; });
   document.querySelectorAll('.header nav a').forEach(a => a.hash === `#${cur}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   elCompareTray.hidden = sec !== 'formasi' || !selected.size;
-  if (sec !== 'formasi') window.scrollTo(0, 0);
+  if (sec !== 'formasi') { closeFindBar(); window.scrollTo(0, 0); }
   if (!ready) return;
   if (sec === 'jadwal') renderSchedule();
   else if (sec === 'pelamar') renderStats();
@@ -738,7 +849,7 @@ function route() {
 window.addEventListener('hashchange', route);
 route();
 
-loadCatalogBin('data/catalog.bin?v=4').then(s => {
+loadCatalogBin('data/catalog.bin?v=5').then(s => {
   store = s;
   const st = document.createElement('style');
   st.textContent = cardCssRules(s.meta.instansi, s.meta.logos);
@@ -747,6 +858,10 @@ loadCatalogBin('data/catalog.bin?v=4').then(s => {
   escJab = s.meta.jabatan.map(fastEsc);
   escJenis = s.meta.jenis.map(fastEsc);
   escLok = s.meta.lokasi.map(fastEsc);
+  lowInst = s.meta.instansi.map(v => v.toLowerCase());
+  lowJab = s.meta.jabatan.map(v => v.toLowerCase());
+  lowJenis = s.meta.jenis.map(v => v.toLowerCase());
+  lowLok = s.meta.lokasi.map(v => v.toLowerCase());
   hasLogo = s.meta.instansi.map(ag => Boolean(s.meta.logos[ag]));
   langTag = s.langObjList.map(l => `<i class="t${l.type === 'post' || l.type === 'admin' ? ' a' : ''}">${fastEsc(l.label)}</i>`);
   selTag = s.selObjList.map(k => `<i class="t${k.type === 'cat' ? ' g' : ''}">${fastEsc(k.label)}</i>`);
@@ -756,6 +871,7 @@ loadCatalogBin('data/catalog.bin?v=4').then(s => {
     return lo > 0 && hi > 0 ? (lo === hi ? money(lo) : `${money(lo)} – ${money(hi)}`)
       : lo > 0 ? `Mulai ${money(lo)}` : hi > 0 ? `Hingga ${money(hi)}` : 'Tidak dicantumkan SSCASN (lihat proyeksi THP)';
   });
+  lowSal = salText.map(v => v.toLowerCase());
   selected = new Set(store.findIndicesByUuids(saved('ilkom-compare', []).slice(0, 4)));
   search = createStoreSearch(store, idx => selected.has(idx));
   ready = true;

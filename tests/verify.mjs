@@ -4,10 +4,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { decodeCatalogBin } from '../store.js?v=4';
-import * as A from '../analysis.js?v=4';
-import { createStoreSearch, norm, distance, tokenize, cut, describeIntent } from '../search.js?v=4';
-import { escapeHtml, renderDetailView, renderCompareHtml, renderAgencySummary } from '../ui.js?v=4';
+import { decodeCatalogBin } from '../store.js?v=5';
+import * as A from '../analysis.js?v=5';
+import { createStoreSearch, norm, distance, tokenize, cut, describeIntent } from '../search.js?v=5';
+import { escapeHtml, renderDetailView, renderCompareHtml, renderAgencySummary } from '../ui.js?v=5';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rawBuf = fs.readFileSync(path.join(ROOT, 'data/catalog.bin'));
@@ -541,17 +541,21 @@ await test('regression: consistent ?v= cache-busting across index.html, JS impor
   assert.equal(versions.size, 1, `Mismatched ?v= versions across files: ${[...versions].join(', ')}`);
 });
 
-await test('regression: no #more button, zero SVG mask bloat, no conflicting contain on content-visibility:auto, and instant Cmd+Down/beforematch guards', () => {
+await test('regression: no #more button, zero SVG mask bloat, sliding-window virtual grid, and Safari dialog safety guards', () => {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const css = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8');
   const app = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
   assert.ok(!html.includes('id="more"'), '#more button must stay removed');
-  assert.ok(!css.includes('-webkit-mask:var(--ic)'), 'SVG mask pseudo-elements on 28k cards must stay removed (causes WebKit RAM/GPU spike)');
-  const chunkRule = /\.card-chunk\{[^}]+\}/.exec(css)?.[0] || '';
-  assert.ok(chunkRule.includes('content-visibility:auto'), '.card-chunk must keep content-visibility:auto');
-  assert.ok(!chunkRule.includes('contain:layout'), '.card-chunk must not mix conflicting contain:layout with content-visibility:auto');
-  assert.ok(app.includes("behavior: 'instant'") && app.includes('beforematch') && app.includes('dehydrateChunk'),
-    'app.js must keep instant Cmd+Down/Up jump, beforematch Cmd+F hydration, and off-screen chunk dehydration');
+  assert.ok(!css.includes('-webkit-mask:var(--ic)'), 'SVG mask pseudo-elements on cards must stay removed');
+  assert.ok(!css.includes('content-visibility:auto'), 'content-visibility:auto chunk dump must stay removed (causes Safari WebKit hang & +915MB RAM churn)');
+  const detSecRule = /\.detail-section\{[^}]+\}/.exec(css)?.[0] || '';
+  assert.ok(!detSecRule.includes('contain:'), '.detail-section inside top-layer <dialog> must not use CSS contain (causes Safari blank-tile clipping)');
+  assert.ok(html.includes('class="dialog-body"') && css.includes('overscroll-behavior:contain') && css.includes('html.modal-open'),
+    'dialog must use isolated scrollable .dialog-body with overscroll-behavior:contain and background scroll lock');
+  assert.ok(html.includes('id="find-bar"') && app.includes('runVirtualFind') && app.includes('openFindBar'),
+    'must provide zero-DOM-bloat Cmd+F virtual find bar for >600 lists without dumping millions of chars to DOM');
+  assert.ok(app.includes("behavior: 'instant'") && app.includes('updateVirtualWindow') && app.includes('setVirtualOptions(elKota'),
+    'app.js must keep instant Cmd+Down/Up jump, incremental sliding-window virtualizer, and virtualized #kota dropdown');
 });
 
 console.log(`\nALL ${passed} TESTS PASSED.`);
