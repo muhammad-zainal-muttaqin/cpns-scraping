@@ -51,14 +51,33 @@ export function skdThreshold(route) {
   return thresholds[route];
 }
 
+// Tunjangan jabatan fungsional per jenjang [Ahli Pertama, Muda, Madya, Utama] per bulan.
+// verified=false: Perpres khusus belum ditemukan; angka memakai pola umum JF keahlian.
+const PATTERN = [540000, 960000, 1260000, 1500000];
 const allowances = [
-  [/^sandiman ahli pertama$/i, 540000, 'https://peraturan.bpk.go.id/Download/170368/Perpres%20Nomor%2079%20Tahun%202021.pdf#page=6'],
-  [/^pranata hubungan masyarakat ahli pertama$/i, 540000, 'https://peraturan.bpk.go.id/Download/195294/Perpres%20Nomor%2036%20Tahun%202022.pdf#page=5'],
+  [/^pranata komputer ahli pertama$/i, [540000, 960000, 1260000, 1500000], 'Perpres 9/2017', 'https://peraturan.bpk.go.id/Details/62155/perpres-no-9-tahun-2017', true],
+  [/^arsiparis ahli pertama$/i, [520000, 800000, 1100000, 1300000], 'Perpres 15/2017', 'https://peraturan.bpk.go.id/Details/62166', true],
+  [/^perencana ahli pertama$/i, [540000, 1100000, 1380000, 2025000], 'Perpres 97/2022', 'https://peraturan.go.id/files/perpres97-2022.pdf', true],
+  [/^analis kebijakan ahli pertama$/i, [540000, 920000, 1150000, 1685000], 'Perpres 68/2017', 'https://peraturan.go.id/files/ps68-2017.pdf', true],
+  [/^analis keimigrasian ahli pertama$/i, [540000, 960000, 1260000, 1500000], 'Perpres 26/2017', 'https://peraturan.go.id/files/ps26-2017.pdf', true],
+  [/^analis kekayaan intelektual ahli pertama$/i, [540000, 960000, 1260000, 1500000], 'Profil JF BKN 2024', 'https://www.bkn.go.id/wp-content/uploads/2024/12/Buku-Profil-JF-18122024.pdf', true],
+  [/^sandiman ahli pertama$/i, [540000, 1080000, 1575000, 2100000], 'Perpres 79/2021', 'https://peraturan.bpk.go.id/Details/177016/perpres-no-79-tahun-2021', true],
+  [/^pranata hubungan masyarakat ahli pertama$/i, [540000, 956000, 1275000, 1275000], 'Perpres 36/2022', 'https://peraturan.go.id/files/ps36-2022.pdf', true],
+  [/^pranata laboratorium pendidikan ahli pertama$/i, [540000, 960000, 1260000, 1260000], 'Perpres 21/2013', 'https://peraturan.bpk.go.id/Details/41391/perpres-no-21-tahun-2013', true],
+  [/^pengembang teknologi pembelajaran ahli pertama$/i, [540000, 1100000, 1380000, 1380000], 'Perpres 108/2021', 'https://peraturan.go.id/files/ps108-2021.pdf', true],
+  [/^pranata informasi diplomatik ahli pertama$/i, [540000, 1012000, 1445000, 1445000], 'Perpres 48/2022', 'https://peraturan.go.id/files/ps48-2022.pdf', true],
+  [/^auditor ahli pertama$/i, [450000, 700000, 1100000, 1400000], 'Perpres 5/2014', 'https://peraturan.bpk.go.id/Details/41496/perpres-no-5-tahun-2014', true],
+  [/^manggala informatika ahli pertama$/i, [540000, 1190000, 1493000, 2190000], 'Perpres 113/2024', 'https://peraturan.bpk.go.id/Details/303829/perpres-no-113-tahun-2024', true],
+  [/ahli pertama$/i, PATTERN, 'Perpres khusus belum ditemukan, pola umum JF keahlian', 'https://jdih.menpan.go.id/common/dokumen/2023permenpanrb001.pdf', false],
 ];
+// Pelaksana tanpa tunjangan jabatan menerima tunjangan umum golongan III.
+export const GENERAL_ALLOWANCE = 185000;
+const GENERAL = ['Perpres 12/2006 tunjangan umum', 'https://peraturan.go.id/files/ps12-2006.pdf'];
 
 export function allowanceOf(record) {
-  const rule = allowances.find(([pattern]) => pattern.test(record.nama_jabatan));
-  return rule ? {amount:rule[1], url:rule[2]} : null;
+  const rule = allowances.find(([pattern]) => pattern.test(record.nama_jabatan.trim()));
+  if (rule) return {amount:rule[1][0], levels:rule[1], basis:rule[2], url:rule[3], verified:rule[4], functional:true};
+  return {amount:GENERAL_ALLOWANCE, levels:[GENERAL_ALLOWANCE], basis:GENERAL[0], url:GENERAL[1], verified:true, functional:false};
 }
 
 const reqLangCache = new WeakMap();

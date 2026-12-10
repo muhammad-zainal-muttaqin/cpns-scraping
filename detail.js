@@ -1,5 +1,5 @@
 import { icon } from './icons.js';
-import { law, pay, careerPath, exitRules } from './insight.js';
+import { law, pay, careerPath, exitRules, projection, tukinScheme } from './insight.js';
 import { official, skdThreshold, allowanceOf } from './analysis.js';
 
 export const detailTabs = [
@@ -49,18 +49,19 @@ export function renderDetailView(record, ctx) {
 
   // Career & Allowances
   const c = record.career, path = careerPath(record, c), p = pay(record), allowance = allowanceOf(record);
-  const careerRows = path.steps.map(step => `<tr><td>Tahun ${step.year}${step.year === 0 ? ' (CPNS 80%)' : ''}</td><td>${step.grade}</td><td class="num">${money(step.year === 0 ? Math.round(step.base * .8) : step.base)}</td></tr>`).join('');
+  const rows = projection(record, path, allowance), scheme = tukinScheme(record, allowance.functional);
+  const careerRows = rows.map(r => `<tr><td>Tahun ${r.year}${r.year === 0 ? ' (CPNS)' : ''}</td><td>${r.grade}</td><td>${r.level}</td><td class="num">${r.cls}</td><td class="num">${money(r.gapok)}</td><td class="num">${money(r.allow)}</td><td class="num">${money(r.tukin)}</td><td class="num">${money(r.mealNet)}</td><td class="num">−${money(r.cut)}</td><td class="num"><strong>${money(r.net)}</strong></td><td class="num">${money(r.averaged)}</td></tr>`).join('');
   const careerHtml = `<p><strong>${escapeHtml(c.label)}</strong></p>${c.ladder.length ? list(c.ladder) : ''}<p>${escapeHtml(c.text)} ${officialLink(c.url, 'Dasar aturan')}</p>
     ${path.implementer ? '<p>Jabatan pelaksana lulusan S-1 masuk pada III/a dan umumnya berhenti di III/d. Untuk naik ke golongan IV, pegawai perlu pindah ke jabatan fungsional melalui uji kompetensi atau promosi jabatan struktural, sesuai kebutuhan instansi.</p>' : ''}
-    <h4>Proyeksi gaji pokok jika naik pangkat reguler tiap 4 tahun</h4>
-    <div class="table-wrap"><table><thead><tr><th>Waktu</th><th>Golongan</th><th class="num">Gaji pokok awal golongan</th></tr></thead><tbody>${careerRows}</tbody></table></div>
-    <p class="muted">Estimasi berdasarkan ${officialLink(law.salary, 'PP 5/2024')}. Kenaikan berkala tiap 2 tahun menambah gaji pokok di dalam golongan yang sama. Puncak ${path.peak} memerlukan angka kredit, kinerja, dan formasi jenjang yang tersedia.</p>
-    <p>Penghasilan SSCASN ${escapeHtml(finance(record))}. ${p.extra ? `Selisih di atas gaji pokok, ${money(p.extra[0])}–${money(p.extra[1])}, umumnya berasal dari tukin atau tunjangan jabatan. Komponen ini mengikuti kelas jabatan, sehingga naik tajam hanya jika kelas jabatan naik.` : ''}</p>`;
+    <h4>Proyeksi THP per bulan, naik pangkat reguler tiap 4 tahun</h4>
+    <div class="table-wrap"><table><thead><tr><th>Waktu</th><th>Gol.</th><th>Jenjang</th><th class="num">Kelas</th><th class="num">Gaji pokok</th><th class="num">${allowance.functional ? 'Tunj. fungsional' : 'Tunj. umum'}</th><th class="num">Tukin</th><th class="num">Uang makan</th><th class="num">Potongan</th><th class="num">THP / bulan</th><th class="num">Rata-rata + THR & gaji-13</th></tr></thead><tbody>${careerRows}</tbody></table></div>
+    <p class="muted">Estimasi pegawai lajang, kinerja dan kehadiran penuh. <strong>Gaji pokok</strong>: ${officialLink(law.salary, 'PP 5/2024')}, termasuk kenaikan berkala tiap 2 tahun (diinterpolasi dari batas bawah–atas tabel); CPNS 80%. <strong>Tunjangan</strong>: ${allowance.functional ? `${officialLink(allowance.url, allowance.basis)}${allowance.verified ? '' : ' (perkiraan)'}, naik saat jenjang naik (Pertama ${allowance.levels.map(money).join(' → ')}); selama CPNS tunjangan umum Rp185.000.` : `${officialLink(allowance.url, allowance.basis)}, Rp185.000 tetap.`} <strong>Tukin</strong>: ${escapeHtml(scheme.basis)}${scheme.verified ? '' : ' (perkiraan)'}, kelas masuk ${scheme.entryClass}${scheme.matched ? ' (cocok dengan angka SSCASN)' : ''}; ${allowance.functional ? 'asumsi kelas Muda +1, Madya +3, Utama +5' : 'pelaksana tetap di kelas yang sama'}; CPNS 80%. <strong>Uang makan</strong>: Rp37.000 × 22 hari, PPh 5%. <strong>Potongan</strong>: iuran pensiun dan THT 8% gaji pokok, BPJS Kesehatan 1%; PPh 21 ditanggung pemerintah. <strong>Kolom terakhir</strong>: THP setahun ditambah THR dan gaji ke-13 (gaji pokok + tunjangan + tukin), dibagi 12. Belum termasuk tunjangan keluarga dan beras. Puncak ${path.peak} memerlukan angka kredit, kinerja, dan formasi jenjang.</p>
+    <p>Penghasilan SSCASN ${escapeHtml(finance(record))}. Angka SSCASN umumnya gaji pokok ditambah tukin kelas jabatan, belum termasuk tunjangan jabatan dan uang makan.</p>`;
 
   const allowanceRows = [
     [`Gaji pokok ${p.entry} (PP 5/2024)`, `${money(p.base)} / bulan`, `Selama CPNS dibayar 80%: ${money(p.probationBase)}.`],
-    ['Tukin dan tunjangan jabatan (estimasi)', p.extra ? `${money(p.extra[0])} – ${money(p.extra[1])}` : 'Tidak tercantum', 'Selisih rentang penghasilan SSCASN dengan gaji pokok. Rinciannya mengikuti aturan instansi.'],
-    ...(allowance ? [['Tunjangan jabatan fungsional', `${money(allowance.amount)} / bulan`, 'Diterima setelah diangkat penuh dalam jabatan.']] : []),
+    [`Tukin kelas ${scheme.entryClass}`, `${money(scheme.table[scheme.entryClass])} / bulan`, `${scheme.basis}${scheme.verified ? '' : ' (perkiraan)'}. Selama CPNS 80%. Dibayar sesuai capaian kinerja dan kehadiran.`],
+    [allowance.functional ? 'Tunjangan jabatan fungsional' : 'Tunjangan umum', `${money(allowance.amount)} / bulan`, `${allowance.basis}${allowance.verified ? '' : ' (perkiraan)'}. ${allowance.functional ? 'Diterima setelah diangkat penuh dalam jabatan.' : 'Untuk PNS tanpa tunjangan jabatan struktural atau fungsional.'}`],
     ['Uang makan golongan III', `${money(p.mealPerDay)} / hari`, `Sekitar ${money(p.meal)} per bulan untuk 22 hari kerja, atau ${money(p.mealNet)} setelah PPh 5%. Tidak dibayar saat cuti atau dinas luar.`],
     ['Tunjangan suami atau istri', `${money(p.spouse)} / bulan`, '10% gaji pokok. Jika pasangan sama-sama ASN, hanya dibayar kepada salah satu.'],
     ['Tunjangan anak', `${money(p.child)} / anak`, '2% gaji pokok per anak, paling banyak 2 anak.'],
@@ -68,7 +69,7 @@ export function renderDetailView(record, ctx) {
     ['THR dan gaji ke-13', '2 kali setahun', 'Dibayar pada dua waktu terpisah. Komponennya gaji pokok, tunjangan melekat, dan tukin sesuai PP tahun berjalan, tanpa uang makan.'],
   ];
   const allowanceHtml = `<div class="table-wrap"><table class="allowances"><tbody>${allowanceRows.map(([name, value, note]) => `<tr><th scope="row">${escapeHtml(name)}<span class="muted">${escapeHtml(note)}</span></th><td class="num">${escapeHtml(value)}</td></tr>`).join('')}</tbody></table></div>
-    <p class="muted">${officialLink(law.salary, 'PP 5/2024')} · ${officialLink(law.probation, 'Gaji pokok CPNS 80%')} · ${officialLink(law.meal, 'PMK 39/2024 standar biaya masukan')}. Tunjangan keluarga dan beras dihitung dari gaji pokok PNS penuh.</p>`;
+    <p class="muted">${officialLink(law.salary, 'PP 5/2024')} · ${officialLink(law.probation, 'Gaji pokok CPNS 80%')} · ${officialLink(law.meal, 'PMK 32/2025 standar biaya masukan 2026')}. Tunjangan keluarga dan beras dihitung dari gaji pokok PNS penuh.</p>`;
 
   // Workload & Exit
   const w = record.work;

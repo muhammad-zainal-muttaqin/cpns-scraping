@@ -4,7 +4,7 @@
 export const law = {
   salary: 'https://peraturan.bpk.go.id/Details/276755/pp-no-5-tahun-2024',
   probation: 'https://peraturan.bpk.go.id/Home/Download/57655/PP%20NO%207%20TH%201977.pdf#page=3',
-  meal: 'https://jdih.kemenkeu.go.id/dok/pmk-39-tahun-2024',
+  meal: 'https://jdih.kemenkeu.go.id/dok/pmk-32-tahun-2025',
   selection: 'https://data-jdih.menpan.go.id/dokumen/2026kepmenpanrb674.pdf',
   implementer: 'https://jdih.menpan.go.id/dokumen-hukum/peraturan-menteri-pendayagunaan-aparatur-negara-dan-reformasi-birokrasi-republik-indonesia-nomor-45-tahun-2022-tentang-1522',
   functional: 'https://jdih.menpan.go.id/common/dokumen/2023permenpanrb001.pdf',
@@ -15,7 +15,7 @@ export const GRADE_PAY = {
   'III/a': 2785700, 'III/b': 2903600, 'III/c': 3026400, 'III/d': 3154400,
   'IV/a': 3287800, 'IV/b': 3426900, 'IV/c': 3571900, 'IV/d': 3722900, 'IV/e': 3880400,
 };
-const MEAL_PER_DAY = 37000;   // golongan III, PMK standar biaya masukan
+const MEAL_PER_DAY = 37000;   // golongan III, PMK 32/2025 SBM 2026
 const MEAL_TAX = 0.05;        // PPh 21 final golongan III atas uang makan
 const WORK_DAYS = 22;
 const RICE_PER_PERSON = 72420; // Rp7.242/kg x 10 kg
@@ -129,4 +129,86 @@ export function exitRules(info) {
     if (!seen.has(key)) seen.set(key, text);
   }
   return [...seen.values()];
+}
+
+// Gaji pokok tertinggi per golongan (MKG 32 tahun), PP 5/2024. Nilai antara diinterpolasi geometris per 2 tahun.
+const GRADE_PAY_MAX = {
+  'III/a': 4575200, 'III/b': 4768800, 'III/c': 4970500, 'III/d': 5180700,
+  'IV/a': 5399900, 'IV/b': 5628300, 'IV/c': 5866400, 'IV/d': 6114500, 'IV/e': 6373200,
+};
+export function basePay(grade, years) {
+  const min = GRADE_PAY[grade], max = GRADE_PAY_MAX[grade];
+  const steps = Math.min(16, Math.floor(years / 2));
+  return Math.round(min * Math.pow(max / min, steps / 16) / 100) * 100;
+}
+
+// Tukin per kelas jabatan 7–13.
+const TUKIN_TABLES = {
+  standard: {7: 3915950, 8: 4595150, 9: 5079200, 10: 5979200, 11: 8757600, 12: 9896000, 13: 10936000},
+  kemenkeu: {7: 3320000, 8: 3980000, 9: 4179000, 10: 4690000, 11: 6050000, 12: 6790000, 13: 7610000},
+  bpkp: {7: 5079000, 8: 6349000, 9: 7474000, 10: 8458000, 11: 10947000, 12: 12370000, 13: 13670000},
+  ma: {7: 3050000, 8: 3420000, 9: 3840000, 10: 4300000, 11: 4820000, 12: 5400000, 13: 6050000},
+};
+const AGENCY_TUKIN = [
+  [/Kementerian Keuangan/i, 'kemenkeu', 'Perpres 156/2014 jo. 111/2017 (non-DJP)', true],
+  [/Badan Pengawasan Keuangan/i, 'bpkp', 'Perpres 34/2023', true],
+  [/Badan Intelijen Negara/i, 'bpkp', 'Perpres 203/2024, tabel belum terbit publik; dipakai skala setara BPKP', false],
+  [/Mahkamah Agung/i, 'ma', 'Perpres 8/2020 (skema maksimal)', true],
+  [/Badan Pusat Statistik/i, 'standard', 'Perpres 99/2018', true],
+  [/Badan Gizi Nasional/i, 'standard', 'Perpres 74/2025', true],
+  [/Pertanian/i, 'standard', 'Perpres 121/2018', true],
+  [/Pendidikan Dasar/i, 'standard', 'Perpres 18/2025', true],
+  [/Pendidikan Tinggi/i, 'standard', 'Perpres 19/2025', true],
+  [/Koperasi/i, 'standard', 'Perpres 50/2024', true],
+  [/Luar Negeri/i, 'standard', 'Perpres 124/2018', true],
+  [/Kejaksaan/i, 'standard', 'Perpres 29/2020', true],
+  [/Kelautan/i, 'standard', 'Perpres 131/2017', true],
+  [/Kependudukan/i, 'standard', 'Perpres 4/2024', true],
+  [/Imigrasi/i, 'standard', 'Perpres 30/2025', true],
+  [/Kehutanan|Kementerian Hukum|Hak Asasi/i, 'standard', 'Tabel standar 17 kelas (Rp2.531.250–Rp33.240.000)', true],
+];
+const JF_CLASS_STEP = [0, 1, 3, 5];   // Pertama 8, Muda 9, Madya 11, Utama 13
+const LEVEL_NAMES = ['Ahli Pertama', 'Ahli Muda', 'Ahli Madya', 'Ahli Utama'];
+const levelOf = grade => grade < 'III/c' ? 0 : grade < 'IV/a' ? 1 : grade < 'IV/d' ? 2 : 3;
+
+export function tukinScheme(record, functional) {
+  const rule = AGENCY_TUKIN.find(([pattern]) => pattern.test(record.instansi)) || [null, 'standard', 'Tabel standar, instansi belum terpetakan', false];
+  const table = TUKIN_TABLES[rule[1]];
+  // Kelas masuk: cocokkan angka SSCASN (gaji pokok + tukin) ke tabel; jika tidak cocok, JF = 8, pelaksana = 7.
+  const base = GRADE_PAY[grade(record)];
+  const implied = [record.penghasilan_min - base, record.penghasilan_max - base];
+  const match = Object.entries(table).find(([, value]) => implied.some(v => Math.abs(v - value) < 1000));
+  const entryClass = match ? +match[0] : functional ? 8 : 7;
+  return {table, entryClass, basis: rule[2], verified: rule[3], matched: Boolean(match)};
+}
+
+const IWP = 0.08;            // iuran pensiun 4,75% + THT 3,25% dari gaji pokok
+const BPJS = 0.01;           // iuran peserta BPJS Kesehatan, dasar maksimal Rp12 juta
+const BPJS_CAP = 12000000;
+
+// Estimated monthly take-home for a single employee. PPh 21 atas gaji, tunjangan, dan tukin ditanggung pemerintah.
+export function takeHome({base, allowance, tukin, mealNet, probation}) {
+  const gapok = probation ? Math.round(base * PROBATION) : base;
+  const gross = gapok + allowance + tukin + mealNet;
+  const cut = Math.round(gapok * IWP + Math.min(gapok + allowance + tukin, BPJS_CAP) * BPJS);
+  return {gapok, gross, cut, net: gross - cut};
+}
+
+// Full monthly projection per 4-year step: gaji pokok (with berkala), tunjangan jabatan per jenjang, tukin per kelas.
+export function projection(record, path, allowance) {
+  const scheme = tukinScheme(record, allowance.functional);
+  return path.steps.map(step => {
+    const probation = step.year === 0;
+    const level = allowance.functional ? levelOf(step.grade) : 0;
+    const cls = Math.min(13, scheme.entryClass + (allowance.functional ? JF_CLASS_STEP[level] : 0));
+    const base = basePay(step.grade, step.year);
+    const allow = probation ? 185000 : allowance.levels[Math.min(level, allowance.levels.length - 1)];
+    const tukinFull = scheme.table[cls];
+    const tukin = probation ? Math.round(tukinFull * PROBATION) : tukinFull;
+    const mealNet = Math.round(MEAL_PER_DAY * WORK_DAYS * (1 - MEAL_TAX));
+    const t = takeHome({base, allowance: allow, tukin, mealNet, probation});
+    const bonus = 2 * (t.gapok + allow + tukin);            // THR + gaji ke-13
+    return {...step, base, level: allowance.functional ? LEVEL_NAMES[level] : 'Pelaksana', cls, allow, tukin, mealNet, ...t,
+      yearly: t.net * 12 + bonus, averaged: Math.round((t.net * 12 + bonus) / 12)};
+  });
 }
