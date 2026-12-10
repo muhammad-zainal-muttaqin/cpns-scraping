@@ -4,10 +4,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { decodeCatalogBin } from '../store.js';
-import * as A from '../analysis.js';
-import { createStoreSearch, norm, distance, tokenize, cut, describeIntent } from '../search.js';
-import { escapeHtml, renderDetailView, renderCompareHtml, renderAgencySummary } from '../ui.js';
+import { decodeCatalogBin } from '../store.js?v=3';
+import * as A from '../analysis.js?v=3';
+import { createStoreSearch, norm, distance, tokenize, cut, describeIntent } from '../search.js?v=3';
+import { escapeHtml, renderDetailView, renderCompareHtml, renderAgencySummary } from '../ui.js?v=3';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rawBuf = fs.readFileSync(path.join(ROOT, 'data/catalog.bin'));
@@ -518,6 +518,27 @@ await test('regression: suggest() & evaluate() cache coherence on dynamic saved/
   assert.ok(Array.isArray(s1) && Array.isArray(s2));
   savedSet.clear();
   assert.equal(dynSearch.evaluate('tersimpan', {}, 'semua').count, 0);
+});
+
+await test('regression: consistent ?v= cache-busting across index.html, JS imports & catalog.bin', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const refs = [];
+  for (const m of html.matchAll(/(?:href|src)="((?:data\/catalog\.bin|style\.css|(?:app|store|analysis|search|ui)\.js)[^"]*)"/g)) {
+    refs.push(['index.html', m[1]]);
+  }
+  for (const f of ['app.js', 'store.js', 'ui.js', 'search.js', 'analysis.js']) {
+    const src = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    for (const m of src.matchAll(/from\s+['"]\.\/([^'"]+)['"]/g)) refs.push([f, m[1]]);
+    for (const m of src.matchAll(/['"](data\/catalog\.bin[^'"]*)['"]/g)) refs.push([f, m[1]]);
+  }
+  assert.ok(refs.length >= 14, `Expected >=14 versioned asset/module refs, got ${refs.length}`);
+  const versions = new Set();
+  for (const [file, ref] of refs) {
+    const m = /\?v=([a-zA-Z0-9._-]+)$/.exec(ref);
+    assert.ok(m, `Missing ?v= cache-bust query in ${file}: "${ref}"`);
+    versions.add(m[1]);
+  }
+  assert.equal(versions.size, 1, `Mismatched ?v= versions across files: ${[...versions].join(', ')}`);
 });
 
 console.log(`\nALL ${passed} TESTS PASSED.`);

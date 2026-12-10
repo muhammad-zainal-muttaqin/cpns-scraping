@@ -1,10 +1,10 @@
-import { loadCatalogBin } from './store.js';
-import { official, chance, workload } from './analysis.js';
-import { createStoreSearch, describeIntent, norm } from './search.js';
+import { loadCatalogBin } from './store.js?v=3';
+import { official, chance, workload } from './analysis.js?v=3';
+import { createStoreSearch, describeIntent, norm } from './search.js?v=3';
 import {
   escapeHtml, quantity, money, officialLink, icon, cardCssRules, mapPoint,
   enhanceSearchableSelect, refreshSearchableSelect, setVirtualOptions, renderAgencySummary, renderDetailView, renderCompareHtml,
-} from './ui.js';
+} from './ui.js?v=3';
 
 const $ = sel => document.querySelector(sel);
 const form = $('#filters'), dialog = $('#detail'), content = $('#detail-content');
@@ -617,7 +617,7 @@ function route() {
 window.addEventListener('hashchange', route);
 route();
 
-loadCatalogBin('data/catalog.bin').then(s => {
+loadCatalogBin('data/catalog.bin?v=3').then(s => {
   store = s;
   const st = document.createElement('style');
   st.textContent = cardCssRules(s.meta.instansi, s.meta.logos);
