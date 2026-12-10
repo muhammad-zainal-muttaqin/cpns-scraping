@@ -1,6 +1,6 @@
 // Icons, Indonesia map points, virtualized searchable select, agency notes, detail & compare views.
-import { official, skdThreshold, allowanceOf, pay, careerPath, exitRules, projection, tukinScheme, tukinAt, generalAllowance } from './analysis.js?v=6';
-import { norm } from './search.js?v=6';
+import { official, skdThreshold, allowanceOf, pay, careerPath, exitRules, projection, tukinScheme, tukinAt, generalAllowance } from './analysis.js?v=7';
+import { norm } from './search.js?v=7';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const escapeHtml = v => String(v ?? '').replace(/[&<>"']/g, ch => ESC[ch]);
@@ -86,25 +86,39 @@ const ROW_H = 34;
 const selValueDesc = typeof HTMLSelectElement !== 'undefined' ? Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value') : null;
 export const refreshSearchableSelect = select => controls.get(select)?.();
 
-export function setVirtualOptions(select, values, any, preferred = '', preRaw = null) {
-  const norms = preRaw ? preRaw.toLowerCase().split('\x00') : null;
+function ensureVirtualData(select) {
+  if (select._vItems) return select._vItems;
+  const values = select._vValues;
+  if (!values) return null;
+  const norms = select._vRaw ? select._vRaw.toLowerCase().split('\x00') : null;
   const items = new Array(values.length + 1);
-  items[0] = { value: '', text: any, norm: searchNorm(any) };
-  const valSet = new Set();
+  items[0] = { value: '', text: select._vAny, norm: searchNorm(select._vAny) };
   for (let i = 0; i < values.length; i++) {
     const v = values[i];
-    valSet.add(v);
     items[i + 1] = { value: v, text: v, norm: norms ? norms[i] : searchNorm(v) };
   }
-  select._vItems = items; select._vSet = valSet; select._vAny = any;
+  return (select._vItems = items);
+}
+
+function hasVirtualValue(select, s) {
+  if (!s) return false;
+  if (!select._vSet) select._vSet = new Set(select._vValues || []);
+  return select._vSet.has(s);
+}
+
+export function setVirtualOptions(select, values, any, preferred = '', preRaw = null) {
+  select._vValues = values; select._vRaw = preRaw; select._vAny = any;
+  select._vItems = null; select._vSet = null;
   if (!select._vPatched) {
     select._vPatched = true;
     Object.defineProperty(select, 'value', {
       get() { return selValueDesc.get.call(this); },
       set(v) {
-        const s = String(v ?? ''), valid = s && this._vSet?.has(s) ? s : '';
+        const s = String(v ?? ''), valid = s && hasVirtualValue(this, s) ? s : '';
         if (!valid) {
-          if (this.options.length !== 1) this.innerHTML = `<option value="">${escapeHtml(this._vAny)}</option>`;
+          if (this.options.length !== 1 || this.options[0].textContent !== this._vAny) {
+            this.innerHTML = `<option value="">${escapeHtml(this._vAny)}</option>`;
+          }
           selValueDesc.set.call(this, '');
         } else {
           if (this.options.length !== 2 || this.options[1].value !== valid) {
@@ -151,7 +165,7 @@ export function enhanceSearchableSelect(select) {
   const fireChange = () => { select.dispatchEvent(new Event('input', { bubbles: true })); select.dispatchEvent(new Event('change', { bubbles: true })); };
 
   function rebuildItems() {
-    if (select._vItems) { items = select._vItems; return; }
+    if (select._vValues) { items = select._vItems || []; return; }
     const opts = select.options;
     items = new Array(opts.length);
     for (let i = 0; i < opts.length; i++) { const o = opts[i]; items[i] = { opt: o, value: o.value, text: o.text, norm: o._norm ??= searchNorm(o.text) }; }
@@ -220,10 +234,11 @@ export function enhanceSearchableSelect(select) {
   }
 
   function render(query, preserveScroll = false) {
+    if (select._vValues && !items.length) items = ensureVirtualData(select) || [];
     const prevScroll = preserveScroll ? listEl.scrollTop : 0, prevActive = active;
     const words = searchNorm(query).trim().split(/\s+/), hasFilter = words[0].length > 0;
     hasSpecific = isMulti && [...select.selectedOptions].some(o => o.value !== '');
-    if (!hasFilter && select._vItems) shown = items;
+    if (!hasFilter && select._vValues) shown = items;
     else {
       shown = [];
       for (let i = 0; i < items.length; i++) {
@@ -241,7 +256,7 @@ export function enhanceSearchableSelect(select) {
     empty.hidden = shown.length > 0; listEl.hidden = !shown.length; winStart = winEnd = -1;
     active = preserveScroll ? (prevActive >= 0 && prevActive < shown.length ? prevActive : -1)
       : query ? (shown.length ? 0 : -1)
-      : select._vItems ? (select.value ? shown.findIndex(it => it.value === select.value) : 0) : shown.findIndex(it => it.opt.selected);
+      : select._vValues ? (select.value ? shown.findIndex(it => it.value === select.value) : 0) : shown.findIndex(it => it.opt.selected);
     if (!virtual) {
       listEl.style.paddingTop = listEl.style.paddingBottom = '';
       listEl.innerHTML = shown.map(rowHtml).join('');

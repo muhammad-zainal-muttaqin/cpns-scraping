@@ -4,10 +4,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { decodeCatalogBin } from '../store.js?v=6';
-import * as A from '../analysis.js?v=6';
-import { createStoreSearch, norm, distance, tokenize, cut, describeIntent } from '../search.js?v=6';
-import { escapeHtml, renderDetailView, renderCompareHtml, renderAgencySummary } from '../ui.js?v=6';
+import { decodeCatalogBin } from '../store.js?v=7';
+import * as A from '../analysis.js?v=7';
+import { createStoreSearch, norm, distance, tokenize, cut, describeIntent } from '../search.js?v=7';
+import { escapeHtml, renderDetailView, renderCompareHtml, renderAgencySummary } from '../ui.js?v=7';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rawBuf = fs.readFileSync(path.join(ROOT, 'data/catalog.bin'));
@@ -552,10 +552,10 @@ await test('regression: no #more button, zero SVG mask bloat, sliding-window vir
   assert.ok(!detSecRule.includes('contain:'), '.detail-section inside top-layer <dialog> must not use CSS contain (causes Safari blank-tile clipping)');
   assert.ok(html.includes('class="dialog-body"') && css.includes('overscroll-behavior:contain') && css.includes('html.modal-open'),
     'dialog must use isolated scrollable .dialog-body with overscroll-behavior:contain and background scroll lock');
-  assert.ok(!html.includes('id="find-bar"') && app.includes('focusSearch') && app.includes("e.key.toLowerCase() === 'f'"),
-    'Cmd+F on formasi/semua must route directly to smart #search without extra find-bar UI');
-  assert.ok(app.includes("behavior: 'instant'") && app.includes('updateVirtualWindow') && app.includes('setVirtualOptions(elKota'),
-    'app.js must keep instant Cmd+Down/Up jump, incremental sliding-window virtualizer, and virtualized #kota dropdown');
+  assert.ok(!html.includes('id="find-bar"') && app.includes('focusSearch') && app.includes("e.code === 'KeyF'") && app.includes('{ capture: true }'),
+    'Cmd+F on formasi/semua must route directly to smart #search in capture phase without extra find-bar UI');
+  assert.ok(app.includes("behavior: 'instant'") && app.includes('updateVirtualWindow') && app.includes('setVirtualOptions(elKota') && app.includes('REAL_DOM_LIMIT = 24'),
+    'app.js must keep unified sliding-window virtualizer (REAL_DOM_LIMIT=24), instant Cmd+Down/Up, and virtualized #kota dropdown');
 });
 
 console.log(`\nALL ${passed} TESTS PASSED.`);

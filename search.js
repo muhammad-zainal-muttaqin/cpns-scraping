@@ -44,7 +44,7 @@ function nearest(items, score, max) {
   let best = max + 1;
   const out = [];
   for (let i = 0; i < items.length; i++) {
-    const d = score(items[i]);
+    const d = score(items[i], best <= max ? best : max);
     if (d <= max) { if (d < best) { best = d; out.length = 0; out.push(items[i]); } else if (d === best) out.push(items[i]); }
   }
   return out;
@@ -269,17 +269,52 @@ function buildCorpusFromRaw(raw, offsets, count, pref = null, full = null) {
   return { text: raw.toLowerCase() + '\x00', offsets, n: count, pref, full };
 }
 
+const PLAIN_ALNUM = /^[a-z0-9]+$/;
 function scanCorpus(corpus, needle, wordStart, wordEnd, onHit) {
   const { text, offsets, n, pref } = corpus;
   const nlen = needle.length;
-  let p = 0, hits = 0, cur = 0;
+  let hits = 0, cur = 0;
+  if (wordStart && !wordEnd && nlen <= 2 && PLAIN_ALNUM.test(needle)) {
+    const re = new RegExp(`(?:^|[^a-z0-9])${needle}`, 'g');
+    let m;
+    while ((m = re.exec(text)) !== null) {
+      const p = m.index + m[0].length - nlen;
+      let lo;
+      if (p < offsets[cur + 1]) {
+        lo = cur;
+      } else {
+        let step = 1;
+        while (cur + step < n && offsets[cur + step] <= p) { cur += step; step <<= 1; }
+        lo = cur;
+        let hi = Math.min(n - 1, cur + step);
+        while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (offsets[mid] <= p) lo = mid; else hi = mid - 1; }
+      }
+      onHit(lo);
+      hits++;
+      if (pref) {
+        const absEnd = pref[lo] + (p - offsets[lo]) + nlen;
+        for (let k = lo + 1; k < n && pref[k] >= absEnd; k++) onHit(k);
+      }
+      cur = lo + 1;
+      if (cur >= n) break;
+      re.lastIndex = offsets[cur] - 1;
+    }
+    return hits;
+  }
+  let p = 0;
   while ((p = text.indexOf(needle, p)) !== -1) {
     if (wordStart && p > 0 && isAlnum(text.charCodeAt(p - 1))) { p++; continue; }
     if (wordEnd && isAlnum(text.charCodeAt(p + nlen))) { p++; continue; }
-    let step = 1;
-    while (cur + step < n && offsets[cur + step] <= p) { cur += step; step <<= 1; }
-    let lo = cur, hi = Math.min(n - 1, cur + step);
-    while (lo < hi) { const m = (lo + hi + 1) >> 1; if (offsets[m] <= p) lo = m; else hi = m - 1; }
+    let lo;
+    if (p < offsets[cur + 1]) {
+      lo = cur;
+    } else {
+      let step = 1;
+      while (cur + step < n && offsets[cur + step] <= p) { cur += step; step <<= 1; }
+      lo = cur;
+      let hi = Math.min(n - 1, cur + step);
+      while (lo < hi) { const m = (lo + hi + 1) >> 1; if (offsets[m] <= p) lo = m; else hi = m - 1; }
+    }
     onHit(lo);
     hits++;
     if (pref) {
@@ -403,6 +438,7 @@ export function createStoreSearch(store, isSavedIdx) {
     let hit = lookupCache.get(cKey);
     if (hit) return hit;
     const cs = getCorpora(), src = scope === 'ilkom' ? store.ilkomIndices : store.allSeq, scopeLen = src.length;
+    const pOff = store.prodiOff, pLists = store.prodiLists;
     const bits = new Uint32Array(BIT_WORDS);
     gen++;
     let hitMask = 0, rLo = 0, rHi = 0;
@@ -410,7 +446,7 @@ export function createStoreSearch(store, isSavedIdx) {
       id => { jabM[id] = gen; hitMask |= 1; },
       id => { instM[id] = gen; hitMask |= 2; },
       id => { if (id < 32) rLo |= 1 << id; else rHi |= 1 << (id - 32); },
-      id => { hitMask |= 4; for (let k = store.prodiOff[id], end = store.prodiOff[id + 1]; k < end; k++) plM[store.prodiLists[k]] = gen; },
+      id => { hitMask |= 4; for (let k = pOff[id], end = pOff[id + 1]; k < end; k++) plM[pLists[k]] = gen; },
       id => { jdM[id] = gen; hitMask |= 8; },
       id => { reqM[id] = gen; hitMask |= 16; },
       id => { lokM[id] = gen; hitMask |= 32; },
@@ -431,7 +467,7 @@ export function createStoreSearch(store, isSavedIdx) {
     let near = [];
     if (!directCount && term.length >= 4) {
       const max = term.length >= 8 ? 2 : 1;
-      near = nearest(getVocabForChar(term[0]), w => closeness(term, w, max), max);
+      near = nearest(getVocabForChar(term[0]), (w, lim) => closeness(term, w, lim), max);
       for (let i = 0; i < near.length; i++) scanNeedle(near[i], true, true);
     }
 
@@ -635,5 +671,7 @@ export function createStoreSearch(store, isSavedIdx) {
     return [];
   }
 
-  return { evaluate, relaxations, suggest };
+  function warm(scope = 'semua') { getScopeMeta(scope); getCorpora(); }
+
+  return { evaluate, relaxations, suggest, warm };
 }

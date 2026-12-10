@@ -1,5 +1,5 @@
 // Zero-copy columnar store for data/catalog.bin (CPN3: all 28.7k formations, lossless, zero lazy load).
-import { initRules, careerForTitle, reqLangInfo, languageForParts, buildDocByAgency, selectionForPair } from './analysis.js?v=6';
+import { initRules, careerForTitle, reqLangInfo, languageForParts, buildDocByAgency, selectionForPair } from './analysis.js?v=7';
 
 const HEX = Array.from({ length: 256 }, (_, i) => i.toString(16).padStart(2, '0'));
 const BAL_NAMES = ['tight', 'medium', 'wide'];
@@ -13,7 +13,7 @@ async function inflateRaw(bytes) {
   return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
 }
 
-export async function loadCatalogBin(url = 'data/catalog.bin?v=6') {
+export async function loadCatalogBin(url = 'data/catalog.bin?v=7') {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`HTTP ${res.status} · ${url}`);
   return decodeCatalogBin(await res.arrayBuffer());
@@ -161,7 +161,7 @@ export async function decodeCatalogBin(buf) {
   }
   const ilkomIndices = Int32Array.from(ilkomArr);
 
-  // Prefix-sum plOff & CSR inverted index prodiId -> pendListIds
+  // Prefix-sum plOff & lazy CSR inverted index prodiId -> pendListIds (built on first prodi/search use)
   const plOff = new Uint32Array(nPL + 1);
   let maxPend = 0;
   for (let pl = 0; pl < nPL; pl++) {
@@ -170,13 +170,18 @@ export async function decodeCatalogBin(buf) {
     plOff[pl + 1] = plOff[pl] + ln;
   }
   const nProdi = meta.pendidikan.length;
-  const prodiCounts = new Uint32Array(nProdi);
-  for (let k = 0; k < nFlat; k++) prodiCounts[plFlat[k]]++;
-  const prodiOff = new Uint32Array(nProdi + 1);
-  for (let p = 0; p < nProdi; p++) prodiOff[p + 1] = prodiOff[p] + prodiCounts[p];
-  const prodiLists = new Uint16Array(nFlat), prodiCur = new Uint32Array(prodiOff.subarray(0, nProdi));
-  for (let pl = 0; pl < nPL; pl++) {
-    for (let k = plOff[pl], end = plOff[pl + 1]; k < end; k++) prodiLists[prodiCur[plFlat[k]]++] = pl;
+  let _prodiOff = null, _prodiLists = null;
+  function ensureProdiIndex() {
+    if (_prodiOff) return;
+    const prodiCounts = new Uint32Array(nProdi);
+    for (let k = 0; k < nFlat; k++) prodiCounts[plFlat[k]]++;
+    _prodiOff = new Uint32Array(nProdi + 1);
+    for (let p = 0; p < nProdi; p++) _prodiOff[p + 1] = _prodiOff[p] + prodiCounts[p];
+    _prodiLists = new Uint16Array(nFlat);
+    const prodiCur = new Uint32Array(_prodiOff.subarray(0, nProdi));
+    for (let pl = 0; pl < nPL; pl++) {
+      for (let k = plOff[pl], end = plOff[pl + 1]; k < end; k++) _prodiLists[prodiCur[plFlat[k]]++] = pl;
+    }
   }
 
   let prodiMap = null;
@@ -319,9 +324,10 @@ export async function decodeCatalogBin(buf) {
       hasProv = true;
     }
     if (prodiId >= 0 && prodiId !== lastProdiId) {
+      ensureProdiIndex();
       lastProdiId = prodiId;
       if (++curProdiGen === 0xFFFFFFFF) { prodiGen.fill(0); curProdiGen = 1; }
-      for (let k = prodiOff[prodiId], end = prodiOff[prodiId + 1]; k < end; k++) prodiGen[prodiLists[k]] = curProdiGen;
+      for (let k = _prodiOff[prodiId], end = _prodiOff[prodiId + 1]; k < end; k++) prodiGen[_prodiLists[k]] = curProdiGen;
     }
     const pGen = curProdiGen;
     const kuotaOne = raw.kuota === 'one', kuotaMin = kuotaOne ? 0 : +raw.kuota || 0;
@@ -395,14 +401,18 @@ export async function decodeCatalogBin(buf) {
     return (scopeValsCache[scope] = { jalur: pick(meta.jenis, jM), instansi: pick(meta.instansi, iM), provinsi: pick(provNames, pM) });
   }
 
+  const defaultCitiesCache = {};
   function citiesFor(scope, selectedProvs) {
+    if (!selectedProvs.length && defaultCitiesCache[scope]) return defaultCitiesCache[scope];
     const pSet = selectedProvs.length ? new Set(selectedProvs) : null, out = new Set();
     for (let i = 0; i < nReg; i++) {
       if (scope === 'ilkom' && !ilkomRegions[i]) continue;
       const r = meta.regions[i];
       if (r?.kab_kota && (!pSet || pSet.has(r.provinsi))) out.add(r.kab_kota);
     }
-    return [...out].sort(COLLATOR.compare);
+    const sorted = [...out].sort(COLLATOR.compare);
+    if (!selectedProvs.length) defaultCitiesCache[scope] = sorted;
+    return sorted;
   }
 
   function regionCounts(scope) {
@@ -432,7 +442,9 @@ export async function decodeCatalogBin(buf) {
   }
 
   return {
-    N, meta, jab, inst, jenis, jumlah, pendList, pendLen, prodiOff, prodiLists,
+    N, meta, jab, inst, jenis, jumlah, pendList, pendLen,
+    get prodiOff() { ensureProdiIndex(); return _prodiOff; },
+    get prodiLists() { ensureProdiIndex(); return _prodiLists; },
     lokasi, lokPref, lokSufRaw, lokOffsets, pendRaw, pendOffsets, jdRaw, jdOffsets, reg, jobdesc, salIdx, salMin, salMax, reqList, usiaIdx, usiaMin, usiaMax, flags,
     maskLo, maskHi, maskIsl, lokMask, regMask,
     careerByJab, selObjList, selObjIdx, langObjList, langObjIdx, langCode,

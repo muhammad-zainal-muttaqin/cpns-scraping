@@ -1,17 +1,17 @@
-import { loadCatalogBin } from './store.js?v=6';
-import { official, chance, workload } from './analysis.js?v=6';
-import { createStoreSearch, describeIntent, norm } from './search.js?v=6';
+import { loadCatalogBin } from './store.js?v=7';
+import { official, chance, workload } from './analysis.js?v=7';
+import { createStoreSearch, describeIntent, norm } from './search.js?v=7';
 import {
   escapeHtml, quantity, money, officialLink, icon, cardCssRules, mapPoint,
   enhanceSearchableSelect, refreshSearchableSelect, setVirtualOptions, renderAgencySummary, renderDetailView, renderCompareHtml,
-} from './ui.js?v=6';
+} from './ui.js?v=7';
 
 const $ = sel => document.querySelector(sel);
 const form = $('#filters'), dialog = $('#detail'), content = $('#detail-content');
 const VIEWS = ['formasi', 'semua', 'pelamar', 'dokumen', 'jadwal'];
 const sectionOf = v => (v === 'semua' ? 'formasi' : v);
 const VALID_SORTS = new Set(['quota', 'salary', 'degrees', 'balance', 'title']);
-const REAL_DOM_LIMIT = 600, V_OVERSCAN = 5;
+const REAL_DOM_LIMIT = 24, V_OVERSCAN = 4;
 const SCOPE_TEXT = {
   ilkom: ['Khusus <strong>S-1 Ilmu Komputer</strong>. Bandingkan penempatan, penghasilan, dan syarat seleksi.', 'Filter formasi'],
   semua: ['<strong>Semua jurusan</strong>, seluruh formasi CPNS 2026 dari SSCASN. Bandingkan penempatan, penghasilan, jenjang karier, dan syarat seleksi.', 'Semua jurusan'],
@@ -134,7 +134,8 @@ function applyFilters(profile) {
   }
   elSearch.value = profile.search || '';
   elSort.value = VALID_SORTS.has(profile.sort) ? profile.sort : 'quota';
-  refreshFormDropdowns();
+  refreshSearchableSelect(elSort);
+  if (advSelectsEnhanced) form.querySelectorAll('.advanced select').forEach(refreshSearchableSelect);
 }
 
 function updateProfileButtons(status = '') {
@@ -191,13 +192,14 @@ const I_CMP = icon('compare');
 const HTML_SPECIAL = /[&<>"']/;
 const fastEsc = s => (HTML_SPECIAL.test(s) ? escapeHtml(s) : s);
 
-// Hybrid rendering:
-// - <= 600 results (including all Ilkom formations): mount directly in real DOM (~5ms, native Cmd+F works on every card).
-// - > 600 results (up to 28,683): O(1) incremental sliding-window virtual grid (~24 visible cards in DOM, ~0 MB RAM churn,
-//   zero IntersectionObserver / content-visibility:auto stalls in Safari WebKit, zero "Muat lebih banyak" button).
+// Unified virtual rendering (Cmd+F routes to #search, so zero reason to dump 500–28,683 cards to DOM):
+// - <= 24 results: mount flat directly in real DOM (<1ms).
+// - > 24 results (494 Ilkom up to 28,683 Semua): O(1) incremental sliding-window virtual grid (~16–20 visible cards,
+//   ~775 DOM nodes total, ~0 MB RAM churn, zero "Muat lebih banyak" button).
 function cardHtml(idx, pos) {
-  const { jab, inst, jenis, jumlah, pendList, pendLen, lokasi, salIdx, selObjIdx, langObjIdx } = store;
-  const ii = inst[idx], ji = jab[idx], picked = selected.has(idx), t = escJab[ji], lok = escLok[lokasi[idx]];
+  const { meta, jab, inst, jenis, jumlah, pendList, pendLen, lokasi, salIdx, selObjIdx, langObjIdx } = store;
+  const ii = inst[idx], ji = jab[idx], li = lokasi[idx], picked = selected.has(idx), t = escJab[ji];
+  const lok = escLok[li] ??= fastEsc(meta.lokasi[li]);
   return `<article class="record"><span class="spots">${quantity(jumlah[idx])} kursi</span><h3 class="r-h" data-ag="${hasLogo[ii] ? ii : ''}"><b>${escInst[ii]}</b>${t}</h3><p class="r-lok" title="${lok}">${lok}</p><p class="r-meta"><b>${salText[salIdx[idx]]}</b> · ${pendLen[pendList[idx]]} jurusan · ${escJenis[jenis[idx]]}</p><p class="r-tags">${langTag[langObjIdx[idx]]}${selTag[selObjIdx[idx]]}${carTag[ji]}</p><p class="r-act"><button class="outline" data-pick="${idx}" aria-pressed="${picked}" aria-label="Bandingkan ${t}">${picked ? '✓ Dipilih' : 'Bandingkan'}</button><button class="primary" data-id="${idx}" data-pos="${pos}" aria-label="Detail ${t}">Lihat detail →</button></p></article>`;
 }
 
@@ -450,7 +452,7 @@ function wireSearch() {
     close(); renderResults(); elSearch.focus();
   }
   elSearch.addEventListener('input', e => { if (!e.isComposing) show(renderResults()); });
-  elSearch.addEventListener('focus', () => show());
+  elSearch.addEventListener('focus', () => { search?.warm(scope); show(); });
   elSearch.addEventListener('blur', close);
   elSearch.addEventListener('keydown', e => {
     if (e.isComposing) return;
@@ -531,11 +533,12 @@ function wireFormasi() {
     elSearch.focus();
     elSearch.select();
   };
-  // Route Cmd+F/Ctrl+F & '/' on formasi/semua directly to smart NLP #search; keep native find inside <dialog>.
+  // Route Cmd+F/Ctrl+F & '/' on formasi/semua directly to smart NLP #search (capture phase on window for Safari reliability);
+  // keep native browser find inside open <dialog> and on #pelamar/#dokumen/#jadwal.
   window.addEventListener('keydown', e => {
     if (dialog.open) return;
-    if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'f' && sectionOf(currentView()) === 'formasi') {
-      e.preventDefault(); focusSearch(); return;
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && (e.code === 'KeyF' || e.key === 'f' || e.key === 'F') && sectionOf(currentView()) === 'formasi') {
+      e.preventDefault(); e.stopPropagation(); focusSearch(); return;
     }
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) return;
     if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && sectionOf(currentView()) === 'formasi') {
@@ -549,7 +552,7 @@ function wireFormasi() {
       window.scrollTo({ top: 0, behavior: 'instant' });
       updateVirtualWindow();
     }
-  });
+  }, { capture: true });
   $('#filter-toggle').addEventListener('click', e => {
     const btn = e.currentTarget, expanded = btn.getAttribute('aria-expanded') === 'true';
     if (!expanded) ensureFilterSelectsEnhanced();
@@ -759,7 +762,7 @@ function route() {
 window.addEventListener('hashchange', route);
 route();
 
-loadCatalogBin('data/catalog.bin?v=6').then(s => {
+loadCatalogBin('data/catalog.bin?v=7').then(s => {
   store = s;
   const st = document.createElement('style');
   st.textContent = cardCssRules(s.meta.instansi, s.meta.logos);
@@ -767,7 +770,7 @@ loadCatalogBin('data/catalog.bin?v=6').then(s => {
   escInst = s.meta.instansi.map(fastEsc);
   escJab = s.meta.jabatan.map(fastEsc);
   escJenis = s.meta.jenis.map(fastEsc);
-  escLok = s.meta.lokasi.map(fastEsc);
+  escLok = new Array(s.meta.lokasi.length);
   hasLogo = s.meta.instansi.map(ag => Boolean(s.meta.logos[ag]));
   langTag = s.langObjList.map(l => `<i class="t${l.type === 'post' || l.type === 'admin' ? ' a' : ''}">${fastEsc(l.label)}</i>`);
   selTag = s.selObjList.map(k => `<i class="t${k.type === 'cat' ? ' g' : ''}">${fastEsc(k.label)}</i>`);
@@ -781,6 +784,8 @@ loadCatalogBin('data/catalog.bin?v=6').then(s => {
   search = createStoreSearch(store, idx => selected.has(idx));
   ready = true;
   route();
+  // Pre-warm search rules/corpora after first paint so the very first keystroke is instant (<4ms).
+  setTimeout(() => search?.warm(scope), 120);
 }).catch(err => {
   $('#source').textContent = 'Katalog gagal dimuat. Buka situs melalui server lokal dan muat ulang halaman.';
   elCount.textContent = 'Data belum tersedia';
