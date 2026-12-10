@@ -291,3 +291,5 @@ th{background:var(--soft);font-size:.875rem}tbody tr:last-child td{border-bottom
 .rekap-closed{list-style:none;padding:0;display:grid;gap:6px}
 .rekap-closed li{display:flex;align-items:center;gap:10px}
 .rekap-closed-title{margin-top:28px}
+.rekap-flags{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 10px}
+.rekap-flags label{display:flex;align-items:center;gap:6px;cursor:pointer}

@@ -57,7 +57,7 @@ const finance = (record) => {
   if (min > 0 && max > 0) return min === max ? money(min) : `${money(min)} – ${money(max)}`;
   if (min > 0) return `Mulai ${money(min)}`;
   if (max > 0) return `Hingga ${money(max)}`;
-  return 'Tidak tercantum';
+  return 'Tidak dicantumkan SSCASN (lihat proyeksi THP)';
 };
 const saved = (key, fallback) => {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
@@ -613,8 +613,10 @@ function editSelection(id, button) {
   updateCompare();
 }
 
+let detailRecord;
 async function showDetail(record) {
   await ensureDetailReady();
+  detailRecord = record;
   ensureInsight(record);
   const {pagerHtml, bodyHtml} = detailMod.renderDetailView(record, {
     escapeHtml, quantity, money, finance, officialLink, list, agencyMark,
@@ -940,7 +942,7 @@ function wireFormasiEvents() {
     const simulate = event.target.closest('[data-simulate]');
     if (!simulate) return;
     event.preventDefault();
-    const record = byId.get(simulate.dataset.simulate);
+    const record = byId.get(simulate.dataset.simulate) || detailRecord;
     const applicants = Number(simulate.elements.applicants.value);
     if (!(applicants > 0)) return;
     const share = Math.min(100, record.jumlah / applicants * 100);

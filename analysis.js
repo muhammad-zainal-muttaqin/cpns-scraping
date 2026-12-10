@@ -1,3 +1,5 @@
+import { ladderOf } from './jabatan.js';
+import { SKB_RULES } from './skb-rules.js';
 export const official = {
   sscasn: 'https://sscasn.bkn.go.id/daftar-formasi/',
   selection: 'https://data-jdih.menpan.go.id/dokumen/2026kepmenpanrb674.pdf',
@@ -21,24 +23,34 @@ const careerSources = [
   [/^pranata informasi diplomatik\b/i, 'middle', 'https://jdih.kemlu.go.id/panel/assets/eb268c46-55f3-4272-856c-bae7d4a64812#page=36'],
 ];
 
+const KIND_TEXT = {
+  keahlian: 'Jabatan fungsional keahlian. Naik jenjang lewat angka kredit dan kinerja, uji kompetensi, serta ketersediaan formasi pada jenjang tujuan.',
+  keterampilan: 'Jabatan fungsional keterampilan berhenti di Penyelia (III/d). Untuk naik ke golongan IV, pegawai yang sudah S-1/D-IV dapat pindah ke jenjang keahlian lewat uji kompetensi (perpindahan jabatan, PermenPANRB 1/2023).',
+  dosen: 'Jabatan akademik dosen naik lewat angka kredit Tridharma (pendidikan, penelitian, pengabdian). Setelah sertifikasi dosen, ada tunjangan profesi 1× gaji pokok; profesor mendapat tunjangan kehormatan 2× gaji pokok (UU 14/2005).',
+};
+const LADDER_URL = {
+  keahlian: official.career, keterampilan: official.career,
+  dosen: 'https://peraturan.bpk.go.id/Details/45369/uu-no-14-tahun-2005',
+};
+
 export function careerOf(record) {
-  const match = careerSources.find(([pattern]) => pattern.test(record.nama_jabatan));
-  if (match) {
-    const principal = match[1] === 'principal';
-    return {
-      type: match[1], label: principal ? 'Ahli Utama · hingga IV/e' : 'Ahli Madya · hingga IV/c',
-      ladder: ['Ahli Pertama (III/a–III/b)', 'Ahli Muda (III/c–III/d)', 'Ahli Madya (IV/a–IV/c)',
-        ...(principal ? ['Ahli Utama (IV/d–IV/e)'] : [])],
-      text: 'Jenjang tersedia dalam aturan jabatan. Kenaikan bergantung pada kinerja, angka kredit, kompetensi, dan kebutuhan pada jenjang tujuan.',
-      url: match[2],
-    };
+  const lad = ladderOf(record);
+  if (lad.kind === 'pelaksana') {
+    return {type:'implementer', kind:'pelaksana', label:'Pelaksana · naik lewat pindah ke JF', ladder:[], ladderData: lad,
+      text:'Jabatan pelaksana tidak punya jenjang fungsional. Pangkat tertinggi bergantung pada pendidikan (SMA III/b, D-3 III/c, S-1 III/d). Naik lebih tinggi lewat perpindahan ke jabatan fungsional (uji kompetensi) atau promosi jabatan struktural.',
+      url: official.implementer};
   }
-  if (/ahli pertama|ahli muda|ahli madya|ahli utama/i.test(record.nama_jabatan)) {
-    return {type:'functional', label:'Jabatan fungsional keahlian', ladder:[],
-      text:'Jenjang masuk tercantum pada nama jabatan. Untuk menilai batas pangkat, lihat peraturan khusus jabatan dan kebutuhan instansi. Struktur umum JF mencakup Pertama, Muda, Madya, dan Utama, dengan cakupan yang dapat berbeda antarjabatan.', url:official.career};
-  }
-  return {type:'implementer', label:'Karier pelaksana · cek pemetaan', ladder:[],
-    text:'Nama formasi tidak menunjukkan jenjang jabatan fungsional. Tanyakan peta jabatan dan mekanisme perpindahan atau promosi pada instansi tujuan. Data formasi ini belum menetapkan batas pangkat untuk pelamar tertentu.', url:official.implementer};
+  const sourced = careerSources.find(([pattern]) => pattern.test(record.nama_jabatan));
+  const top = lad.levels.at(-1), entry = lad.levels[lad.job.entry] || lad.levels[0];
+  const peak = top.grades.at(-1);
+  const type = lad.kind === 'keterampilan' ? 'skilled' : peak === 'IV/e' ? 'principal' : peak.startsWith('IV') ? 'middle' : 'skilled';
+  return {
+    type, kind: lad.kind, ladderData: lad,
+    label: `${entry.name} → ${top.name} · hingga ${peak}`,
+    ladder: lad.levels.map(l => `${l.name} (${l.grades[0]}${l.grades.length > 1 ? '–' + l.grades.at(-1) : ''})`),
+    text: KIND_TEXT[lad.kind] + (lad.job.spec ? ` Spesialisasi: ${lad.job.spec.toLowerCase()}.` : ''),
+    url: sourced?.[2] || lad.data?.url || LADDER_URL[lad.kind],
+  };
 }
 
 export function skdThreshold(route) {
@@ -51,33 +63,20 @@ export function skdThreshold(route) {
   return thresholds[route];
 }
 
-// Tunjangan jabatan fungsional per jenjang [Ahli Pertama, Muda, Madya, Utama] per bulan.
-// verified=false: Perpres khusus belum ditemukan; angka memakai pola umum JF keahlian.
-const PATTERN = [540000, 960000, 1260000, 1500000];
-const allowances = [
-  [/^pranata komputer ahli pertama$/i, [540000, 960000, 1260000, 1500000], 'Perpres 9/2017', 'https://peraturan.bpk.go.id/Details/62155/perpres-no-9-tahun-2017', true],
-  [/^arsiparis ahli pertama$/i, [520000, 800000, 1100000, 1300000], 'Perpres 15/2017', 'https://peraturan.bpk.go.id/Details/62166', true],
-  [/^perencana ahli pertama$/i, [540000, 1100000, 1380000, 2025000], 'Perpres 97/2022', 'https://peraturan.go.id/files/perpres97-2022.pdf', true],
-  [/^analis kebijakan ahli pertama$/i, [540000, 920000, 1150000, 1685000], 'Perpres 68/2017', 'https://peraturan.go.id/files/ps68-2017.pdf', true],
-  [/^analis keimigrasian ahli pertama$/i, [540000, 960000, 1260000, 1500000], 'Perpres 26/2017', 'https://peraturan.go.id/files/ps26-2017.pdf', true],
-  [/^analis kekayaan intelektual ahli pertama$/i, [540000, 960000, 1260000, 1500000], 'Profil JF BKN 2024', 'https://www.bkn.go.id/wp-content/uploads/2024/12/Buku-Profil-JF-18122024.pdf', true],
-  [/^sandiman ahli pertama$/i, [540000, 1080000, 1575000, 2100000], 'Perpres 79/2021', 'https://peraturan.bpk.go.id/Details/177016/perpres-no-79-tahun-2021', true],
-  [/^pranata hubungan masyarakat ahli pertama$/i, [540000, 956000, 1275000, 1275000], 'Perpres 36/2022', 'https://peraturan.go.id/files/ps36-2022.pdf', true],
-  [/^pranata laboratorium pendidikan ahli pertama$/i, [540000, 960000, 1260000, 1260000], 'Perpres 21/2013', 'https://peraturan.bpk.go.id/Details/41391/perpres-no-21-tahun-2013', true],
-  [/^pengembang teknologi pembelajaran ahli pertama$/i, [540000, 1100000, 1380000, 1380000], 'Perpres 108/2021', 'https://peraturan.go.id/files/ps108-2021.pdf', true],
-  [/^pranata informasi diplomatik ahli pertama$/i, [540000, 1012000, 1445000, 1445000], 'Perpres 48/2022', 'https://peraturan.go.id/files/ps48-2022.pdf', true],
-  [/^auditor ahli pertama$/i, [450000, 700000, 1100000, 1400000], 'Perpres 5/2014', 'https://peraturan.bpk.go.id/Details/41496/perpres-no-5-tahun-2014', true],
-  [/^manggala informatika ahli pertama$/i, [540000, 1190000, 1493000, 2190000], 'Perpres 113/2024', 'https://peraturan.bpk.go.id/Details/303829/perpres-no-113-tahun-2024', true],
-  [/ahli pertama$/i, PATTERN, 'Perpres khusus belum ditemukan, pola umum JF keahlian', 'https://jdih.menpan.go.id/common/dokumen/2023permenpanrb001.pdf', false],
-];
-// Pelaksana tanpa tunjangan jabatan menerima tunjangan umum golongan III.
-export const GENERAL_ALLOWANCE = 185000;
+// Pelaksana tanpa tunjangan jabatan menerima tunjangan umum (Perpres 12/2006).
 const GENERAL = ['Perpres 12/2006 tunjangan umum', 'https://peraturan.go.id/files/ps12-2006.pdf'];
 
 export function allowanceOf(record) {
-  const rule = allowances.find(([pattern]) => pattern.test(record.nama_jabatan.trim()));
-  if (rule) return {amount:rule[1][0], levels:rule[1], basis:rule[2], url:rule[3], verified:rule[4], functional:true};
-  return {amount:GENERAL_ALLOWANCE, levels:[GENERAL_ALLOWANCE], basis:GENERAL[0], url:GENERAL[1], verified:true, functional:false};
+  const lad = record.career?.ladderData || ladderOf(record);
+  if (lad.kind === 'pelaksana') {
+    return {functional:false, levels:[], basis:GENERAL[0], url:GENERAL[1], verified:true};
+  }
+  const levels = lad.levels.map(l => l.allowance);
+  return {functional:true, kind: lad.kind, levels, names: lad.levels.map(l => l.name), entry: lad.job.entry,
+    amount: levels[lad.job.entry] ?? null, basis: lad.data?.perpres || null, url: lad.data?.url || null,
+    note: lad.data?.note || '', verified: true,
+    // Jenjang without a tunjangan Perpres are paid tunjangan umum (Perpres 12/2006 Pasal 2).
+    general: levels.some(v => v == null), generalUrl: GENERAL[1]};
 }
 
 const reqLangCache = new WeakMap();
@@ -113,25 +112,6 @@ export function languageOf(record) {
     text:'Pencarian dalam syarat SSCASN untuk baris ini tidak menemukan sertifikat bahasa. Periksa ketentuan instansi, termasuk syarat setelah SKD.',url:official.sscasn};
 }
 
-const selectionRules = new Map([
-  ['Kejaksaan Republik Indonesia', ['extra', 'CAT 50%, praktik kerja 40%, dan wawancara 10% dari nilai SKB. Tes kesehatan bersifat menggugurkan. Untuk Sandiman, praktik mencakup simulasi penanganan insiden serta penyusunan analisis risiko dan rekomendasi.', official.prosecutor]],
-  ['Mahkamah Agung RI', ['extra', 'Untuk jabatan teknis seperti Penata Kelola Sistem dan Teknologi Informasi, SKB terdiri dari CAT 50%, potensi akademik 40%, dan wawancara 10%.', official.court]],
-  ['Kementerian Luar Negeri', ['extra', 'Untuk Pranata Informasi Diplomatik, ringkasan pengumuman mencantumkan CAT 50%, esai 40%, dan wawancara 10%. Lihat petunjuk format ujian pada pengumuman instansi.']],
-  ['Badan Pengawasan Keuangan dan Pembangunan', ['extra', 'Pengumuman memuat SKB CAT, psikotes, dan wawancara.']],
-  ['Kementerian Kehutanan', ['cat', 'Untuk jabatan teknis yang ditampilkan dalam katalog Ilkom ini, pengumuman mencantumkan SKB CAT BKN. Ketentuan tes lapangan dan sertifikat berlaku pada jabatan kehutanan tertentu.']],
-  ['Badan Intelijen Negara', ['extra', 'Rangkaian SKB mencakup CAT dan tes lanjutan instansi. Periksa pengumuman BIN untuk urutan dan ketentuan kesehatan, psikologi, kesamaptaan, serta evaluasi akhir.']],
-  ['Kementerian Imigrasi dan Pemasyarakatan', ['extra', 'SKB menggabungkan CAT dan tahapan instansi. Untuk Analis Keimigrasian, cek pengumuman penempatan mengenai tes kesehatan, kesamaptaan, serta wawancara.']],
-  ['Kementerian Keuangan', ['extra', 'Selain CAT, periksa pengumuman Kemenkeu untuk psikotes dan tes kesehatan atau kebugaran yang berlaku pada jabatan yang dilamar.']],
-  ['Kementerian Kelautan dan Perikanan', ['extra', 'Ringkasan pengumuman untuk kualifikasi sarjana memuat CAT dan tes tambahan yang menilai potensi, pertimbangan situasional, serta kemampuan umum. Cek rincian pada pengumuman.']],
-  ['Kementerian Pendidikan Dasar dan Menengah', ['cat', 'Untuk jabatan nonguru dalam katalog Ilkom, pengumuman mencantumkan SKB CAT BKN.']],
-  ['Kementerian Hak Asasi Manusia', ['extra', 'Pengumuman memuat SKB CAT, praktik kerja, dan wawancara.']],
-  ['Kementerian Pendidikan Tinggi, Sains, dan Teknologi', ['extra', 'Untuk penempatan SMA Unggul Garuda Baru, SKB terdiri dari CAT 80%, psikotes 10% yang menggugurkan, dan wawancara 10%. Untuk unit utama, PTN, dan LLDIKTI, pengumuman hanya mencantumkan SKB CAT BKN bagi jabatan nondosen.']],
-  ['Badan Gizi Nasional', ['cat', 'Pengumuman mencantumkan SKB CAT BKN.']],
-  ['Badan Pusat Statistik', ['cat', 'Pengumuman mencantumkan SKB CAT BKN.']],
-  ['Kementerian Hukum', ['cat', 'Pengumuman mencantumkan SKB CAT BKN.']],
-  ['Kementerian Koperasi', ['cat', 'Pengumuman mencantumkan SKB CAT BKN.']],
-  ['Kementerian Kependudukan Dan Pembangunan Keluarga/Badan Kependudukan Dan Keluarga Berencana Nasional', ['cat', 'Pengumuman mencantumkan SKB CAT BKN.']],
-]);
 
 const docMapCache = new WeakMap();
 
@@ -146,10 +126,15 @@ export function selectionOf(record, docs) {
     }
     docMapCache.set(docs, byAgency);
   }
-  const rule = selectionRules.get(record.instansi);
   const document = byAgency.get(record.instansi);
-  if (rule && (rule[2] || document)) {
-    return {type:rule[0],label:rule[0] === 'cat' ? 'SKB CAT saja' : 'CAT dan SKB tambahan',text:rule[1],url:rule[2] || document.url};
+  // Rules from the 2026 announcements: every matching per-jabatan rule, then the instansi defaults.
+  const own = SKB_RULES.filter(r => r.instansi === record.instansi);
+  const hits = [...own.filter(r => r.pattern !== '.*' && new RegExp(r.pattern, 'i').test(record.nama_jabatan)),
+    ...own.filter(r => r.pattern === '.*')];
+  if (hits.length) {
+    const type = hits.some(r => r.type === 'extra') ? 'extra' : 'cat';
+    return {type, label: type === 'cat' ? 'SKB CAT saja' : 'CAT dan SKB tambahan',
+      text: [...new Set(hits.map(r => r.text))].join(' '), url: hits[0].url || document?.url || official.sscasn};
   }
   return {type:'unknown',label:'Tipe SKB perlu dicek',
     text:'Rincian SKB khusus untuk formasi ini belum diverifikasi. Periksa pengumuman terbaru untuk jenis, bobot, dan ketentuan tes tambahan.',url:document?.url || official.sscasn};

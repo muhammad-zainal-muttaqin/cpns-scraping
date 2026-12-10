@@ -1,3 +1,4 @@
+import { IMPLEMENTER_PEAK } from './jabatan.js';
 // Per-formation analysis. Scores here are heuristics built from the formation's own fields;
 // every factor is returned so the page can show how a score was reached.
 
@@ -83,6 +84,17 @@ export function chance(record, agencyStats) {
 }
 
 const WORK_RULES = [
+  [/manggala agni/i, 20, 'Pengendalian kebakaran hutan dan lahan: siaga dan patroli lapangan, intens di musim kemarau'],
+  [/polisi kehutanan/i, 18, 'Patroli dan pengamanan kawasan hutan, operasi lapangan di lokasi terpencil'],
+  [/pengaman pemasyarakatan|pembina keamanan pemasyarakatan/i, 18, 'Penjagaan lapas/rutan dengan sistem shift termasuk malam dan hari libur'],
+  [/dokter|perawat|bidan|radiografer|penata anestesi|asisten penata anestesi|teknisi transfusi|teknisi elektromedis|fisikawan medis|apoteker|asisten apoteker|pranata laboratorium kesehatan|perekam medis|nutrisionis|fisioterapis|terapis|okupasi|ortotis/i, 16, 'Layanan kesehatan dengan jadwal jaga/shift dan panggilan darurat'],
+  [/jaksa|analis perkara|pengelola penanganan perkara/i, 14, 'Penanganan perkara dengan tenggat persidangan'],
+  [/^pemeriksa ahli|^pemeriksa terampil|^pemeriksa$/i, 14, 'Pemeriksaan keuangan negara dengan penugasan ke luar kota berkala'],
+  [/dosen/i, 12, 'Tridharma: mengajar, membimbing, meneliti, dan pengabdian; padat saat ujian, akreditasi, dan tenggat publikasi'],
+  [/guru/i, 10, 'Mengajar terjadwal 24–40 jam tatap muka per minggu ditambah administrasi pembelajaran'],
+  [/statistisi|asisten statistisi/i, 10, 'Survei dan sensus lapangan berkala'],
+  [/penyuluh|petugas lapangan keluarga berencana|pengawas|inspektur mutu|pengendali ekosistem|pengendali organisme/i, 10, 'Kunjungan lapangan rutin ke wilayah binaan'],
+  [/kelasi|juru mesin kapal|nakhoda|mualim/i, 18, 'Tugas di kapal dengan pelayaran berhari-hari'],
   [/intelijen|sandiman/i, 18, 'Tugas intelijen atau persandian dengan piket dan kerahasiaan tinggi'],
   [/keimigrasian/i, 15, 'Layanan imigrasi di bandara, pelabuhan, atau pos lintas batas dengan sistem shift'],
   [/auditor|pengawas/i, 14, 'Pemeriksaan ke satuan kerja lain dengan perjalanan dinas berkala'],
@@ -129,10 +141,18 @@ export function pay(record) {
 }
 
 export function careerPath(record, career) {
-  const entry = grade(record);
-  const implementer = career.type === 'implementer';
-  const peak = implementer ? 'III/d' : career.type === 'middle' ? 'IV/c' : career.type === 'principal' ? 'IV/e' : 'IV/c';
   const order = Object.keys(GRADE_PAY);
+  const lad = career.ladderData;
+  const byEducation = grade(record);
+  const implementer = !lad || lad.kind === 'pelaksana';
+  let entry = byEducation, peak;
+  if (implementer) {
+    peak = IMPLEMENTER_PEAK[byEducation] || 'III/d';
+  } else {
+    const ladderEntry = (lad.levels[lad.job.entry] || lad.levels[0]).grades[0];
+    if (order.indexOf(ladderEntry) > order.indexOf(entry)) entry = ladderEntry;
+    peak = lad.levels.at(-1).grades.at(-1);
+  }
   const steps = [];
   let year = 0;
   for (let i = order.indexOf(entry); i <= order.indexOf(peak); i++) {
@@ -168,45 +188,63 @@ export function basePay(grade, years) {
 
 // Tukin per kelas jabatan 7–13.
 const TUKIN_TABLES = {
-  standard: {5: 3134250, 6: 3510000, 7: 3915950, 8: 4595150, 9: 5079200, 10: 5979200, 11: 8757600, 12: 9896000, 13: 10936000},
+  // Tabel umum 17 kelas (kelas 17 Rp33.240.000).
+  standard: {5: 3134250, 6: 3510400, 7: 3915950, 8: 4595150, 9: 5079200, 10: 5979200, 11: 8757600, 12: 9896000, 13: 10936000, 14: 17064000, 15: 19280000},
+  // Kemenag dan PNS Polri (kelas 17 Rp29.085.000).
+  lower: {5: 2493000, 6: 2702000, 7: 2928000, 8: 3319000, 9: 3781000, 10: 4551000, 11: 5183000, 12: 7271000, 13: 8562000},
   kemenkeu: {7: 3320000, 8: 3980000, 9: 4179000, 10: 4690000, 11: 6050000, 12: 6790000, 13: 7610000},
-  bpkp: {7: 5079000, 8: 6349000, 9: 7474000, 10: 8458000, 11: 10947000, 12: 12370000, 13: 13670000},
+  // BPKP dan BIN (kelas 17 Rp41.550.000).
+  bpkp: {5: 4607000, 6: 4837000, 7: 5079000, 8: 6349000, 9: 7474000, 10: 8458000, 11: 10947000, 12: 12370000, 13: 13670000},
+  bpk: {5: 4807000, 6: 5764000, 7: 6633000, 8: 7523000, 9: 9360000, 10: 10760000, 11: 12370000, 12: 16000000, 13: 20010000},
   ma: {7: 3050000, 8: 3420000, 9: 3840000, 10: 4300000, 11: 4820000, 12: 5400000, 13: 6050000},
 };
 const AGENCY_TUKIN = [
-  [/Kementerian Keuangan/i, 'kemenkeu', 'Perpres 156/2014 jo. 111/2017 (non-DJP)', true],
-  [/Badan Pengawasan Keuangan/i, 'bpkp', 'Perpres 34/2023', true],
-  [/Badan Intelijen Negara/i, 'bpkp', 'Perpres 203/2024, tabel belum terbit publik; dipakai skala setara BPKP', false],
-  [/Mahkamah Agung/i, 'ma', 'Perpres 8/2020 (skema maksimal)', true],
-  [/Badan Pusat Statistik/i, 'standard', 'Perpres 99/2018', true],
-  [/Badan Gizi Nasional/i, 'standard', 'Perpres 74/2025', true],
-  [/Pertanian/i, 'standard', 'Perpres 121/2018', true],
-  [/Pendidikan Dasar/i, 'standard', 'Perpres 18/2025', true],
-  [/Pendidikan Tinggi/i, 'standard', 'Perpres 19/2025', true],
-  [/Koperasi/i, 'standard', 'Perpres 50/2024', true],
-  [/Luar Negeri/i, 'standard', 'Perpres 124/2018', true],
-  [/Kejaksaan/i, 'standard', 'Perpres 29/2020', true],
-  [/Kelautan/i, 'standard', 'Perpres 131/2017', true],
-  [/Kependudukan/i, 'standard', 'Perpres 4/2024', true],
-  [/Imigrasi/i, 'standard', 'Perpres 30/2025', true],
-  [/Badan Pemeriksa Keuangan/i, 'bpkp', 'Tukin BPK (skala setara BPKP)', false],
-  [/Kementerian Agama|Kementerian Kesehatan|Siber dan Sandi|Kepolisian/i, 'standard', 'Tabel standar 17 kelas (perkiraan)', false],
-  [/Kehutanan|Kementerian Hukum|Hak Asasi/i, 'standard', 'Tabel standar 17 kelas (Rp2.531.250–Rp33.240.000)', true],
+  [/Kementerian Keuangan/i, 'kemenkeu', 'Perpres 156/2014 jo. 111/2017 (non-DJP)', 'https://peraturan.bpk.go.id/Details/73433'],
+  [/Badan Pengawasan Keuangan/i, 'bpkp', 'Perpres 34/2023', 'https://peraturan.bpk.go.id/Details/251081/perpres-no-34-tahun-2023'],
+  [/Badan Intelijen Negara/i, 'bpkp', 'Perpres 203/2024', 'https://peraturan.bpk.go.id/Download/371129/Perpres%20Nomor%20203%20Tahun%202024.pdf'],
+  [/Badan Pemeriksa Keuangan/i, 'bpk', 'Perpres 188/2014', 'https://peraturan.bpk.go.id/Download/67591/Perpres%20Nomor%20188%20Tahun%202014.pdf'],
+  [/Mahkamah Agung/i, 'ma', 'Perpres 8/2020 (skema maksimal)', 'https://peraturan.bpk.go.id/Details/131389/perpres-no-8-tahun-2020'],
+  [/Kementerian Agama/i, 'lower', 'Perpres 130/2018', 'https://peraturan.go.id/files/ps130-2018.pdf'],
+  [/Kepolisian/i, 'lower', 'Perpres 103/2018 (PNS Polri)', 'https://setkab.go.id/wp-content/uploads/2018/11/Perpres-Nomor-103-Tahun-2018-1.pdf'],
+  [/Kementerian Kesehatan/i, 'standard', 'Perpres 127/2018; kelas per jabatan KMK 899/2025. RS vertikal BLU membayar remunerasi', 'https://peraturan.go.id/files/ps127-2018.pdf'],
+  [/Siber dan Sandi/i, 'standard', 'Perpres 12/2020', 'https://peraturan.bpk.go.id/Download/122186/Perpres%20Nomor%2012%20Tahun%202020.pdf'],
+  [/Badan Pusat Statistik/i, 'standard', 'Perpres 99/2018', 'https://peraturan.bpk.go.id/Details/94389'],
+  [/Badan Gizi Nasional/i, 'standard', 'Perpres 74/2025', 'https://peraturan.bpk.go.id/Search?keywords=perpres+74+2025'],
+  [/Pertanian/i, 'standard', 'Perpres 121/2018', 'https://jdih.setkab.go.id/PUUdoc/175651/Perpres_Nomor_121_Tahun_2018.pdf'],
+  [/Pendidikan Dasar/i, 'standard', 'Perpres 18/2025', 'https://jdih.kemendikdasmen.go.id/'],
+  [/Pendidikan Tinggi/i, 'standard', 'Perpres 19/2025 (dosen: tukin dikurangi tunjangan profesi)', 'https://peraturan.bpk.go.id/Search?keywords=perpres+19+2025'],
+  [/Koperasi/i, 'standard', 'Perpres 50/2024', 'https://peraturan.bpk.go.id/Details/282692/perpres-no-50-tahun-2024'],
+  [/Luar Negeri/i, 'standard', 'Perpres 124/2018', 'https://peraturan.bpk.go.id/Download/88508/Perpres%20Nomor%20124%20Tahun%202018.pdf'],
+  [/Kejaksaan/i, 'standard', 'Perpres 29/2020', 'https://peraturan.bpk.go.id/Download/122999/Perpres%20Nomor%2029%20Tahun%202020.pdf'],
+  [/Kelautan/i, 'standard', 'Perpres 131/2017', 'https://setkab.go.id/wp-content/uploads/2017/12/Perpres_Nomor_131_Tahun_2017.pdf'],
+  [/Kependudukan/i, 'standard', 'Perpres 4/2024', 'https://peraturan.bpk.go.id/Download/334890/Perpres%20Nomor%204%20Tahun%202024.pdf'],
+  [/Imigrasi/i, 'standard', 'Perpres 30/2025', 'https://peraturan.bpk.go.id/Download/401570/Perpres%20Nomor%2030%20Tahun%202025.pdf'],
+  [/Kehutanan/i, 'standard', 'Perpres 34/2025', 'https://peraturan.bpk.go.id/Download/401491/Perpres%20Nomor%2034%20Tahun%202025.pdf'],
+  [/Hak Asasi/i, 'standard', 'Perpres 29/2025', 'https://peraturan.bpk.go.id/Search?keywords=perpres+29+2025'],
+  [/Kementerian Hukum/i, 'standard', 'Perpres 28/2025', 'https://peraturan.bpk.go.id/Search?keywords=perpres+28+2025'],
 ];
-export const tukinAt = (table, cls) => table[cls] ?? table[Math.min(...Object.keys(table).map(Number))];
-const JF_CLASS_STEP = [0, 1, 3, 5];   // Pertama 8, Muda 9, Madya 11, Utama 13
-const LEVEL_NAMES = ['Ahli Pertama', 'Ahli Muda', 'Ahli Madya', 'Ahli Utama'];
-const levelOf = grade => grade < 'III/c' ? 0 : grade < 'IV/a' ? 1 : grade < 'IV/d' ? 2 : 3;
+// Nearest listed class at or below the one asked for (tables here list kelas 5–13, standard up to 15).
+export const tukinAt = (table, cls) => {
+  const keys = Object.keys(table).map(Number).sort((a, b) => a - b);
+  return table[cls] ?? table[keys.filter(k => k <= cls).at(-1) ?? keys[0]];
+};
 
-export function tukinScheme(record, functional) {
-  const rule = AGENCY_TUKIN.find(([pattern]) => pattern.test(record.instansi)) || [null, 'standard', 'Tabel standar, instansi belum terpetakan', false];
+export function tukinScheme(record, career) {
+  const lad = career?.ladderData;
+  const functional = lad && lad.kind !== 'pelaksana';
+  const rule = AGENCY_TUKIN.find(([pattern]) => pattern.test(record.instansi));
+  if (!rule) throw new Error(`Tabel tukin belum terpetakan: ${record.instansi}`);
   const table = TUKIN_TABLES[rule[1]];
   // Kelas masuk: cocokkan angka SSCASN (gaji pokok + tukin) ke tabel; jika tidak cocok, JF = 8, pelaksana = 7.
   const base = GRADE_PAY[grade(record)];
   const implied = [record.penghasilan_min - base, record.penghasilan_max - base];
   const match = Object.entries(table).find(([, value]) => implied.some(v => Math.abs(v - value) < 1000));
-  const entryClass = match ? +match[0] : functional ? 8 : isGradeII(grade(record)) ? 6 : 7;
-  return {table, entryClass, basis: rule[2], verified: rule[3], matched: Boolean(match)};
+  const ladderClass = functional ? (lad.levels[lad.job.entry] || lad.levels[0]).cls : null;
+  const pelaksanaClass = {'II/a': 5, 'II/b': 5, 'II/c': 6, 'II/d': 6}[grade(record)] || 7;
+  const entryClass = match ? +match[0] : functional ? ladderClass : pelaksanaClass;
+  // Shift every jenjang by how far SSCASN's entry class sits from the ladder's default.
+  const shift = functional ? entryClass - ladderClass : 0;
+  return {table, entryClass, shift, basis: rule[2], url: rule[3], verified: true, matched: Boolean(match)};
 }
 
 const IWP = 0.08;            // iuran pensiun 4,75% + THT 3,25% dari gaji pokok
@@ -221,22 +259,33 @@ export function takeHome({base, allowance, tukin, mealNet, probation}) {
   return {gapok, gross, cut, net: gross - cut};
 }
 
-// Full monthly projection per 4-year step: gaji pokok (with berkala), tunjangan jabatan per jenjang, tukin per kelas.
-export function projection(record, path, allowance) {
-  const scheme = tukinScheme(record, allowance.functional);
+// Dosen and guru receive tunjangan profesi (1x gaji pokok) after certification; assumed from year 4.
+// Where tukin applies it is reduced by the tunjangan profesi (Perpres 19/2025 Pasal 7 for dosen).
+const PROFESSION_FROM_YEAR = 4;
+const isProfession = career => career?.kind === 'dosen' || career?.ladderData?.job.base === 'GURU';
+
+// Full monthly projection per 4-year step: gaji pokok (with berkala), tunjangan per jenjang, tukin per kelas.
+export function projection(record, path, allowance, career = record.career) {
+  const scheme = tukinScheme(record, career);
+  const lad = career?.ladderData;
+  const functional = allowance.functional;
   return path.steps.map(step => {
     const probation = step.year === 0;
-    const level = allowance.functional ? levelOf(step.grade) : 0;
-    const cls = Math.min(13, scheme.entryClass + (allowance.functional ? JF_CLASS_STEP[level] : 0));
+    const levelIdx = functional ? Math.max(0, lad.levels.findIndex(l => l.grades.includes(step.grade))) : 0;
+    const level = functional ? lad.levels[levelIdx] : null;
+    const cls = functional ? level.cls + scheme.shift : scheme.entryClass;
     const base = basePay(step.grade, step.year);
     const general = generalAllowance(step.grade);
-    const allow = probation || !allowance.functional ? general : allowance.levels[Math.min(level, allowance.levels.length - 1)];
-    const tukinFull = tukinAt(scheme.table, cls);
+    const allow = probation || !functional ? general : (level.allowance ?? general);
+    const gapokFull = base;
+    const profession = isProfession(career) && step.year >= PROFESSION_FROM_YEAR ? gapokFull : 0;
+    const honor = career?.kind === 'dosen' && level?.name === 'Profesor' ? 2 * gapokFull : 0;
+    const tukinFull = Math.max(0, tukinAt(scheme.table, cls) - profession);
     const tukin = probation ? Math.round(tukinFull * PROBATION) : tukinFull;
     const mealNet = Math.round(mealPerDay(step.grade) * WORK_DAYS * (1 - mealTax(step.grade)));
-    const t = takeHome({base, allowance: allow, tukin, mealNet, probation});
+    const t = takeHome({base, allowance: allow + profession + honor, tukin, mealNet, probation});
     const bonus = 2 * (t.gapok + allow + tukin);            // THR + gaji ke-13
-    return {...step, base, level: allowance.functional ? LEVEL_NAMES[level] : 'Pelaksana', cls, allow, tukin, mealNet, ...t,
+    return {...step, base, level: functional ? level.name : 'Pelaksana', cls, allow, profession: profession + honor, tukin, mealNet, ...t,
       yearly: t.net * 12 + bonus, averaged: Math.round((t.net * 12 + bonus) / 12)};
   });
 }

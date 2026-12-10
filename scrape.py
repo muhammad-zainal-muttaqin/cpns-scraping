@@ -74,6 +74,22 @@ PLACES = {
 # Words that mark a unit outside the head office, so a missing province is an error, not "pusat".
 REGIONAL_UNIT = re.compile(r'\b(UNIVERSITAS|INSTITUT|POLITEKNIK|AKADEMI|SEKOLAH|SMA|SMK|BALAI|UPT|'
                            r'KANTOR WILAYAH|LEMBAGA LAYANAN)\b')
+# Kabupaten/kota names (BPS codes, Papua split per UU 2022) for locations that name only a city.
+KABKOTA = {k: v for k, v in json.loads((ROOT / 'kabkota.json').read_text(encoding='utf-8')).items() if k != 'BANJAR'}
+SORTED_KABKOTA = tuple((re.compile(r'\b' + re.escape(name) + r'\b'), pid, name)
+                       for name, pid in sorted(KABKOTA.items(), key=lambda kv: len(kv[0]), reverse=True))
+# Units whose location string names neither a province nor a city (universities, parks, balai).
+UNIT_LOKASI = json.loads((ROOT / 'unit-lokasi.json').read_text(encoding='utf-8'))
+SORTED_UNITS = tuple(sorted(UNIT_LOKASI.items(), key=lambda kv: len(kv[0]), reverse=True))
+# Kemenimipas numbers its UPT/Kanwil groups without naming places; placement is set after passing.
+PENDING_UNIT = re.compile(r'UPT IMIGRASI DAN PEMASYARAKATAN \d+|KANTOR WILAYAH IMIGRASI DAN PEMASYARAKATAN \d+|KEMENTERIAN HUKUM - KANTOR WILAYAH$')
+SNT_REGION = re.compile(r'SEKOLAH NASIONAL TERINTEGRASI REGIONAL (I{1,3}V?|IV)(?![A-Z])')
+SNT_REGIONS = {
+    'I': ('Regional I (Sumatera)', ['Aceh', 'Sumatera Utara', 'Riau', 'Jambi', 'Sumatera Barat', 'Lampung', 'Kepulauan Bangka Belitung']),
+    'II': ('Regional II (Jawa dan Kalimantan)', ['Jawa Barat', 'Banten', 'Jawa Tengah', 'Jawa Timur', 'Kalimantan Timur', 'Kalimantan Utara', 'Kalimantan Barat']),
+    'III': ('Regional III (Sulawesi)', ['Sulawesi Selatan', 'Gorontalo', 'Sulawesi Tengah', 'Sulawesi Utara', 'Sulawesi Tenggara']),
+    'IV': ('Regional IV (Nusa Tenggara, Maluku, Papua)', ['Nusa Tenggara Timur', 'Maluku Utara', 'Papua Selatan']),
+}
 SORTED_PLACES = tuple((key, PLACES[key]) for key in sorted(PLACES, key=len, reverse=True))
 SORTED_PROVINCE_ALIASES = tuple(
     (re.compile(r'\b' + re.escape(alias) + r'\b'), PROVINCE_ALIASES[alias])
@@ -118,7 +134,28 @@ def region(lokasi, instansi):
         if pattern.search(text):
             return {'scope': 'Daerah / UPT', 'provinsi_id': pid, 'provinsi': PROVINCES[pid],
                     'kab_kota': f'Wilayah {PROVINCES[pid]}', 'parse_confidence': 'exact'}
-    if REGIONAL_UNIT.search(text.replace(instansi.upper(), '')):
+    if PENDING_UNIT.search(text):
+        return {'scope': 'Penempatan setelah lulus', 'provinsi_id': 'menyusul',
+                'provinsi': 'Ditetapkan setelah kelulusan', 'kab_kota': 'Diumumkan instansi setelah lulus',
+                'parse_confidence': 'official_pending'}
+    regional = SNT_REGION.search(text)
+    if regional:
+        name, cover = SNT_REGIONS[regional.group(1)]
+        return {'scope': 'Lintas provinsi', 'provinsi_id': 'regional', 'provinsi': f'Lintas provinsi · {name}',
+                'kab_kota': 'Lokasi sekolah sesuai penetapan', 'cakupan': cover, 'parse_confidence': 'regional'}
+    # Most specific segment first: "RSUP Dr. M. Djamil Padang | RSUD Tarempa" is in Anambas, not Padang.
+    segments = [seg.strip() for seg in text.split('|')][::-1]
+    for key, unit in ((k, u) for seg in segments for k, u in SORTED_UNITS if k in seg):
+            place = {'scope': 'Daerah / UPT', 'provinsi_id': unit[0], 'provinsi': PROVINCES[unit[0]],
+                     'kab_kota': unit[1], 'parse_confidence': 'unit'}
+            if len(unit) > 2:
+                place['cakupan'] = unit[2]
+            return place
+    for pattern, pid, name in ((p, i, n) for seg in segments for p, i, n in SORTED_KABKOTA if p.search(seg)):
+            return {'scope': 'Daerah / UPT', 'provinsi_id': pid, 'provinsi': PROVINCES[pid],
+                    'kab_kota': name.title(), 'parse_confidence': 'kabkota'}
+    # Head-office directorates (e.g. "Direktorat Sekolah Dasar") are not schools.
+    if REGIONAL_UNIT.search(re.sub(r'(SUB)?DIREKTORAT[^|]*', '', text).replace(instansi.upper(), '')):
         return None
     return {'scope': 'Kantor Pusat', 'provinsi_id': 'pusat', 'provinsi': 'Kantor Pusat / Nasional',
             'kab_kota': 'Pusat (Umumnya Jabodetabek)', 'parse_confidence': 'inferred_central'}
