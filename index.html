@@ -16,7 +16,7 @@
   <header class="mast"><div class="wrap header">
     <a class="brand" href="#formasi"><span class="brand-mark" data-icon="brand"></span><span>Formasi<strong>Ilkom</strong></span></a>
     <nav aria-label="Navigasi utama">
-      <a href="#formasi"><span data-icon="compass"></span>Jelajah</a><a href="#pelamar"><span data-icon="chart"></span>Pelamar</a><a href="#dokumen"><span data-icon="file"></span>Dokumen</a><a href="#jadwal"><span data-icon="calendar"></span>Jadwal</a><a href="#rekap"><span data-icon="list"></span>Semua Jurusan</a>
+      <a href="#formasi"><span data-icon="compass"></span>Jelajah</a><a href="#pelamar"><span data-icon="chart"></span>Pelamar</a><a href="#dokumen"><span data-icon="file"></span>Dokumen</a><a href="#jadwal"><span data-icon="calendar"></span>Jadwal</a><a href="#semua"><span data-icon="list"></span>Semua Jurusan</a>
     </nav>
     <button id="theme-toggle" type="button" class="theme-toggle" aria-label="Mode malam" aria-pressed="false"><span data-icon="moon"></span></button>
     <a class="portal" href="https://sscasn.bkn.go.id/daftar-formasi/"><span data-icon="external"></span><span>Portal SSCASN</span></a>
@@ -25,7 +25,7 @@
     <section id="formasi" data-view>
       <div class="intro hero">
         <div class="hero-content"><h1>Jelajah Formasi <em>CPNS 2026</em></h1>
-        <p>Khusus <strong>S-1 Ilmu Komputer</strong>. Bandingkan penempatan, penghasilan, dan syarat seleksi.</p>
+        <p id="scope-lead">Khusus <strong>S-1 Ilmu Komputer</strong>. Bandingkan penempatan, penghasilan, dan syarat seleksi.</p>
         <p class="source" id="source">Memuat katalog formasi…</p></div>
         <img class="hero-map" src="assets/indonesia.svg" width="576" height="224" alt="" fetchpriority="high">
       </div>
@@ -33,8 +33,9 @@
         <aside class="filters" aria-label="Filter formasi">
           <button class="mobile-filter outline" type="button" id="filter-toggle" aria-controls="filters" aria-expanded="false"><span data-icon="filter"></span> Tampilkan filter</button>
           <form id="filters">
-            <div class="filter-head"><h2><span data-icon="filter"></span> Filter formasi</h2><button class="text-button" type="reset">Reset</button></div>
-            <div class="degree-lock"><span data-icon="cap"></span><div><small>Program studi</small><strong>S-1 Ilmu Komputer</strong></div></div>
+            <div class="filter-head"><h2><span data-icon="filter"></span> <span id="filter-title">Filter formasi</span></h2><button class="text-button" type="reset">Reset</button></div>
+            <div class="degree-lock" id="degree-lock"><span data-icon="cap"></span><div><small>Program studi</small><strong>S-1 Ilmu Komputer</strong></div></div>
+            <div id="prodi-field" hidden><label class="field">Program studi / jurusan<select name="prodi" id="prodi"><option value="">Semua jurusan</option></select></label></div>
             <label class="field">Jalur formasi<select name="jalur" id="jalur"><option value="">Semua jalur</option></select></label>
             <label class="field">Instansi<select name="instansi" id="instansi"><option value="">Semua instansi</option></select></label>
             <label class="field">Provinsi<select name="provinsi" id="provinsi" multiple><option value="">Semua provinsi</option></select></label>
@@ -116,7 +117,6 @@
     <section id="pelamar" data-view hidden></section>
     <section id="dokumen" data-view hidden></section>
     <section id="jadwal" data-view hidden></section>
-    <section id="rekap" data-view hidden></section>
   </main>
   <div class="compare-tray" id="compare-tray" hidden><span id="compare-status"></span><button class="primary" type="button" id="compare-open"><span data-icon="compare"></span> Bandingkan</button></div>
   <span class="sr-only" id="selection-status" role="status"></span>

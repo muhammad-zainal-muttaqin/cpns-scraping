@@ -497,12 +497,16 @@ const Search = (() => {
         for (const island of declared.islands) islands.add(island);
       }
     }
-    return {...raw, ix: i, no: i + 1,
+    return {...raw, ix: i, no: i + 1, role: roleBase(raw.nama_jabatan),
       programs: Array.isArray(raw.pendidikan_list) ? raw.pendidikan_list : pieces(raw.nama_pendidikan),
       requirements: reqInfo.list,
       lang: raw.language ? ['admin','post'].includes(raw.language.type) : reqInfo.hasLang,
       regions, islands};
   };
+
+  // Jabatan tanpa jenjang dan spesialisasi: "Dokter Ahli Pertama - Dokter (Umum)" menjadi "Dokter".
+  const LEVEL_TAIL = /\s+(ahli pertama|ahli muda|ahli madya|ahli utama|pemula|terampil|mahir|penyelia|asisten ahli|lektor kepala|lektor|profesor)$/i;
+  const roleBase = name => String(name ?? '').split(' - ')[0].trim().replace(LEVEL_TAIL, '').trim() || String(name ?? '');
 
   // Model filter: state berisi pilihan yang sudah dikunci; kueri menambah pratinjau dan kata bebas di atasnya.
   function createFinder(raw, agencies = [], {isSaved = () => false} = {}) {
@@ -510,7 +514,7 @@ const Search = (() => {
     const unique = field => [...new Set(rows.map(r => r[field]))];
     const facets = {
       agency: {values: unique('instansi'), test: (r, v) => r.instansi === v},
-      role: {values: unique('nama_jabatan'), test: (r, v) => r.nama_jabatan === v},
+      role: {values: unique('role'), test: (r, v) => r.role === v},
       island: {values: ISLANDS.map(([label]) => label).filter(l => rows.some(r => r.islands.has(l))), test: (r, v) => r.islands.has(v)},
       region: {values: REGIONS.map(([label]) => label).filter(l => rows.some(r => r.regions.has(l))), test: (r, v) => r.regions.has(v)},
       disability: {values: ['1', '0', 'missing'], test: (r, v) => marker(r) === v},
@@ -518,7 +522,7 @@ const Search = (() => {
     const flags = {multi: r => r.jumlah > 1, nolang: r => !r.lang, task: r => !!String(r.jobdesc ?? '').trim(), saved: r => isSaved(r)};
 
     const agencyAlias = agencyPhrases(agencies, facets.agency.values);
-    const roleAlias = facets.role.values.flatMap(role => { const full = norm(role); return [[full, role], [full.replace(/ ahli pertama$/, ''), role]]; });
+    const roleAlias = facets.role.values.map(role => [norm(role), role]);
     for (const [alias, base] of Object.entries(ROLE_ALIASES)) { const role = facets.role.values.find(v => norm(v).startsWith(base)); if (role) roleAlias.push([alias, role]); }
     const regionAlias = [...regionWords].flatMap(([label, words]) => words.map(p => [p, label]));
     const islandAlias = ISLANDS.flatMap(([label, words]) => words.map(p => [p, label]));

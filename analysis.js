@@ -133,7 +133,9 @@ export function selectionOf(record, docs) {
   // A fallback default describes "other jabatan" and applies only when no specific rule matched.
   const hits = [...specific, ...own.filter(r => r.pattern === '.*' && !(r.fallback && specific.length))];
   if (hits.length) {
-    const type = hits.some(r => r.type === 'extra') ? 'extra' : 'cat';
+    // Any non-CAT test named in the announcement makes this "CAT dan SKB tambahan".
+    const NON_CAT = /wawancara|psiko|praktik|kesamaptaan|potensi akademik|portofolio|esai|microteaching|mengajar|kesegaran|kebugaran|tes kesehatan|sertifikat kompetensi|bahasa asing/i;
+    const type = hits.some(r => r.type === 'extra' || NON_CAT.test(r.text)) ? 'extra' : 'cat';
     return {type, label: hits.find(r => r.label)?.label || (type === 'cat' ? 'SKB CAT saja' : 'CAT dan SKB tambahan'),
       text: [...new Set(hits.map(r => r.text))].join(' '), url: hits[0].url || document?.url || official.sscasn};
   }

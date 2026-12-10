@@ -8,7 +8,6 @@ const loadSelectMod = () => mods.select ??= import('./searchable-select.js');
 const loadSearchMod = () => mods.search ??= import('./explorer-search.js');
 const loadNotesMod = () => mods.notes ??= import('./agency-notes.js');
 const loadDetailMod = () => mods.detail ??= import('./detail.js');
-const loadRekapMod = () => mods.rekap ??= import('./rekap.js');
 
 let analysisMod, insightMod, selectMod, searchMod, detailMod;
 
@@ -19,10 +18,12 @@ const content = $('#detail-content');
 const number = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 });
 const rupiah = new Intl.NumberFormat('id-ID', { style:'currency', currency:'IDR', maximumFractionDigits:0 });
 const officialLink = (url, name) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(name)}</a>`;
-const views = ['formasi', 'pelamar', 'dokumen', 'jadwal', 'rekap'];
+const views = ['formasi', 'semua', 'pelamar', 'dokumen', 'jadwal'];
+// #formasi and #semua are the same Jelajah page; the hash only picks the dataset.
+const sectionOf = view => (view === 'semua' ? 'formasi' : view);
 const pageSize = 24;
 
-let catalog, references, snapshots, records, byId, selected = new Set(), search, agencyNotes, agencyInfo, agenciesData;
+let catalog, references, snapshots, records, ilkomRecords, allRecords, scope = 'ilkom', byId, selected = new Set(), search, agencyNotes, agencyInfo, agenciesData;
 let relaxations = [];
 let visible = pageSize;
 let agencyLogos = {};
@@ -140,11 +141,29 @@ const loadCatalog = () => loaders.catalog ??= Promise.all([
 ]).then(([raw, sources, analysis]) => {
   analysisMod = analysis;
   catalog = hydrateCatalog(raw);
-  records = catalog.records.map(record => enrichRecord(record, analysis, sources));
+  records = ilkomRecords = catalog.records.map(record => enrichRecord(record, analysis, sources));
   byId = new Map(records.map(record => [record.id, record]));
   selected = new Set(saved('ilkom-compare', []).filter(id => byId.has(id)).slice(0, 4));
   return catalog;
 });
+
+// Every CPNS 2026 formasi, all jurusan. Loaded right after the Ilkom catalog, not on demand.
+// Ilkom formasi keep their existing objects so selections and computed analysis are shared.
+const loadAll = () => loaders.all ??= Promise.all([loadCatalog(), loadJson('data/semua/index.json')]).then(async ([, index]) => {
+  const files = await Promise.all(index.agencies.map((_, i) => loadJson(`data/semua/${i}.json`)));
+  allRecords = [];
+  for (const raw of files) {
+    for (const record of hydrateCatalog(raw).records) {
+      const known = byId.get(record.id);
+      allRecords.push(known || enrichRecord(record, analysisMod, references));
+    }
+  }
+  for (const record of allRecords) byId.set(record.id, record);
+  for (const id of saved('ilkom-compare', [])) if (byId.has(id) && selected.size < 4) selected.add(id);
+  allJurusan = [...new Set(allRecords.flatMap(r => r.pendidikan_list))];
+  return allRecords;
+});
+let allJurusan = [];
 
 function enrichRecord(record, analysis, sources) {
   return {
@@ -160,7 +179,7 @@ function enrichRecord(record, analysis, sources) {
 function getUmumSeats() {
   if (umumSeats) return umumSeats;
   umumSeats = new Map();
-  for (const r of records) {
+  for (const r of ilkomRecords) {
     if (r.jenis_formasi === 'UMUM') umumSeats.set(r.instansi, (umumSeats.get(r.instansi) || 0) + r.jumlah);
   }
   return umumSeats;
@@ -267,6 +286,7 @@ function compileFilters(filters) {
 
 function matches(record, rawFilters) {
   const f = rawFilters._compiled ? rawFilters : compileFilters(rawFilters);
+  if (f.prodi && scope === 'semua' && !record.pendidikan_list.includes(f.prodi)) return false;
   if (f.jalur && record.jenis_formasi !== f.jalur) return false;
   if (f.instansi && record.instansi !== f.instansi) return false;
   if (f._provinces && !f._provinces.has(record.region?.provinsi)) return false;
@@ -304,9 +324,10 @@ function applyFilters(profile) {
   $('#jalur').value = profile.jalur ?? 'UMUM';
   options($('#instansi'), records.map(r => r.instansi), 'Semua instansi', profile.instansi);
   options($('#provinsi'), records.map(r => r.region?.provinsi), 'Semua provinsi', profile.provinsi);
+  if (scope === 'semua') options($('#prodi'), allJurusan, 'Semua jurusan', profile.prodi);
   cityOptions(profile.kota);
   for (const field of form.elements) {
-    if (!field.name || !(field.name in profile) || ['jalur','instansi','provinsi','kota'].includes(field.name)) continue;
+    if (!field.name || !(field.name in profile) || ['jalur','instansi','provinsi','kota','prodi'].includes(field.name)) continue;
     if (field.type === 'radio') field.checked = field.value === String(profile[field.name]);
     else if (field.type === 'checkbox') field.checked = Boolean(profile[field.name]);
     else field.value = profile[field.name];
@@ -535,7 +556,7 @@ function updateCompare() {
   const toggle = $('#compare-toggle');
   toggle.innerHTML = `${icon('compare')} Bandingkan (${selected.size})`;
   toggle.disabled = !selected.size;
-  $('#compare-tray').hidden = currentView() !== 'formasi' || !selected.size;
+  $('#compare-tray').hidden = sectionOf(currentView()) !== 'formasi' || !selected.size;
   $('#compare-status').textContent = `${selected.size} dari 4 formasi dipilih`;
 }
 
@@ -648,7 +669,7 @@ async function openCompare() {
   delete content.dataset.record;
   detailSections = [];
   detailTabButtons = [];
-  content.innerHTML = detailMod.renderCompareHtml(items, {escapeHtml, quantity, finance});
+  content.innerHTML = detailMod.renderCompareHtml(items, {escapeHtml, quantity, money, finance});
   if (!dialog.open) dialog.showModal();
 }
 
@@ -742,7 +763,7 @@ function renderDocuments() {
   view.innerHTML = `<div class="intro"><h1>Dokumen <em>seleksi</em></h1><p>Pengumuman instansi, jadwal, dan dasar hukum CPNS 2026.</p></div>
     <label class="field">Cari instansi atau dokumen<input type="search" id="doc-search" placeholder="Contoh Kejaksaan"></label><div class="document-layout"><ul class="doclist" id="doc-list"></ul><section id="doc-preview" hidden aria-label="Pratinjau dokumen"></section></div>
     <section class="agency-directory"><h2>Ringkasan seleksi per instansi</h2><div id="agency-directory"></div></section>`;
-  const activeAgencies = new Set(records.map(record => record.instansi));
+  const activeAgencies = new Set(ilkomRecords.map(record => record.instansi));
   const names = new Set([...activeAgencies].map(normal));
   const docs = [
     {name:'KepmenPANRB No. 674 Tahun 2026 · mekanisme dan ambang batas SKD', url:analysisMod.official.selection},
@@ -870,7 +891,6 @@ function wireFormasiEvents() {
   });
   $('#export-results').addEventListener('click', exportResults);
   $('#compare-open').addEventListener('click', openCompare);
-  $('#source').textContent = `${quantity(records.length)} formasi dari ${quantity(catalog.records_scanned)} entri sumber`;
   form.addEventListener('input', event => {
     if (event.target.id === 'provinsi') cityOptions($('#kota').value);
     renderResults();
@@ -974,6 +994,38 @@ function currentView() {
   return views.includes(hash) ? hash : 'formasi';
 }
 
+const SCOPE_TEXT = {
+  ilkom: ['Khusus <strong>S-1 Ilmu Komputer</strong>. Bandingkan penempatan, penghasilan, dan syarat seleksi.', 'Filter formasi'],
+  semua: ['<strong>Semua jurusan</strong>, seluruh formasi CPNS 2026 dari SSCASN. Bandingkan penempatan, penghasilan, jenjang karier, dan syarat seleksi.', 'Semua jurusan'],
+};
+
+// Switch the Jelajah page between the Ilkom catalog and every formasi, keeping the filters in place.
+async function setScope(next) {
+  if (next === 'semua' && !allRecords) {
+    $('#source').textContent = 'Memuat seluruh formasi semua jurusan…';
+    await loadAll();
+  }
+  const changed = next !== scope;
+  scope = next;
+  records = next === 'semua' ? allRecords : ilkomRecords;
+  document.documentElement.dataset.scope = next;
+  const [lead, heading] = SCOPE_TEXT[next];
+  $('#scope-lead').innerHTML = lead;
+  $('#filter-title').textContent = heading;
+  $('#degree-lock').hidden = next === 'semua';
+  $('#prodi-field').hidden = next !== 'semua';
+  $('#source').textContent = next === 'semua'
+    ? `${quantity(records.length)} formasi · ${quantity(allJurusan.length)} jurusan · ${quantity(new Set(records.map(r => r.instansi)).size)} instansi`
+    : `${quantity(records.length)} formasi dari ${quantity(catalog.records_scanned)} entri sumber`;
+  if (!changed) return;
+  search = null;
+  regionsRendered = false;
+  if ($('#region-panel').open) ensureRegionsRendered();
+  const keep = currentFilters();
+  applyFilters({...keep, prodi: next === 'semua' ? keep.prodi : ''});
+  renderResults();
+}
+
 async function ensureView(view) {
   if (initializedViews.has(view)) return;
   initializedViews.add(view);
@@ -981,15 +1033,6 @@ async function ensureView(view) {
     if (view === 'jadwal') {
       await loadReferences();
       renderSchedule();
-    } else if (view === 'rekap') {
-      const [, rekap, analysis, insight] = await Promise.all([loadCatalog(), loadRekapMod(), loadAnalysis(), loadInsight(), loadLogos(), loadReferences()]);
-      // The detail dialog's close button is otherwise wired only by the Jelajah view.
-      dialog.querySelector('.close').addEventListener('click', () => dialog.close());
-      await rekap.renderRekap($('#rekap'), {
-        escapeHtml, quantity, money, agencyMark, analysis, insight, loadJson,
-        prepare: raw => hydrateCatalog(raw).records.map(record => enrichRecord(record, analysis, references)),
-        openDetail: record => showDetail(record),
-      });
     } else if (view === 'pelamar') {
       const [,, sel] = await Promise.all([loadCatalog(), loadSnapshots(), loadSelectMod()]);
       selectMod = sel;
@@ -1002,6 +1045,7 @@ async function ensureView(view) {
       selectMod = sel;
       wireFormasiEvents();
       // Warm secondary data & modules in the background right after first paint
+      loadAll().catch(error => console.error(error));
       Promise.all([loadAgencies(), loadSnapshots(), loadSearchMod(), loadInsight(), loadDetailMod()]).then(([,, srch, ins, det]) => {
         searchMod = srch;
         insightMod = ins;
@@ -1023,15 +1067,18 @@ async function ensureView(view) {
 
 function route() {
   const current = currentView();
+  const section = sectionOf(current);
   delete document.documentElement.dataset.initialView;
-  document.querySelectorAll('[data-view]').forEach(view => { view.hidden = view.id !== current; });
+  document.querySelectorAll('[data-view]').forEach(view => { view.hidden = view.id !== section; });
   document.querySelectorAll('.header nav a').forEach(link => {
     if (link.hash === `#${current}`) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
-  $('#compare-tray').hidden = current !== 'formasi' || !selected.size;
-  if (current !== 'formasi') window.scrollTo(0, 0);
-  ensureView(current);
+  $('#compare-tray').hidden = section !== 'formasi' || !selected.size;
+  if (section !== 'formasi') window.scrollTo(0, 0);
+  ensureView(section).then(() => {
+    if (section === 'formasi' && initializedViews.has('formasi')) setScope(current === 'semua' ? 'semua' : 'ilkom');
+  });
 }
 
 window.addEventListener('hashchange', route);
