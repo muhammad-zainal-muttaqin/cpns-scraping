@@ -1,10 +1,10 @@
-import { loadCatalogBin } from './store.js?v=7';
-import { official, chance, workload } from './analysis.js?v=7';
-import { createStoreSearch, describeIntent, norm } from './search.js?v=7';
+import { loadCatalogBin } from './store.js?v=8';
+import { official, chance, workload } from './analysis.js?v=8';
+import { createStoreSearch, describeIntent, norm } from './search.js?v=8';
 import {
   escapeHtml, quantity, money, officialLink, icon, cardCssRules, mapPoint,
   enhanceSearchableSelect, refreshSearchableSelect, setVirtualOptions, renderAgencySummary, renderDetailView, renderCompareHtml,
-} from './ui.js?v=7';
+} from './ui.js?v=8';
 
 const $ = sel => document.querySelector(sel);
 const form = $('#filters'), dialog = $('#detail'), content = $('#detail-content');
@@ -37,7 +37,7 @@ $('#theme-toggle').addEventListener('click', () => {
 let store, search, scope = 'ilkom', selected = new Set();
 let escInst = [], escJab = [], escJenis = [], escLok = [], salText = [], langTag = [], selTag = [], carTag = [], hasLogo = [];
 let lastIndices = new Int32Array(0), relaxations = [];
-let vActive = false, vCols = 2, vStride = 264, vTotalRows = 0, vStart = -1, vEnd = -1, vTop = 0, vRaf = 0;
+let vActive = false, vCols = 2, vStride = 280, vTotalRows = 0, vStart = -1, vEnd = -1, vTop = 0, vRaf = 0;
 const vRows = new Map();
 let vWrap = null, vWin = null;
 let lastRegionKey = null, regionButtons = [], detailRecord = null, detailPos = -1;
@@ -272,6 +272,11 @@ function resetVirtual() {
   if (vRaf) { cancelAnimationFrame(vRaf); vRaf = 0; }
 }
 
+const virtualLayout = () => {
+  const w = window.innerWidth;
+  return w <= 540 ? [1, 298] : w <= 1080 ? [2, 332] : [2, 284];
+};
+
 function renderAllCards(count) {
   resetVirtual();
   if (count <= REAL_DOM_LIMIT) {
@@ -281,8 +286,7 @@ function renderAllCards(count) {
     elResults.innerHTML = html;
     return;
   }
-  vCols = window.innerWidth <= 540 ? 1 : 2;
-  vStride = vCols === 1 ? 274 : 264;
+  [vCols, vStride] = virtualLayout();
   vTotalRows = Math.ceil(count / vCols);
   if (!vWrap) {
     vWrap = document.createElement('div');
@@ -517,8 +521,8 @@ function wireFormasi() {
   window.addEventListener('resize', () => {
     detailOffsets = null;
     if (!vActive) return;
-    const nextCols = window.innerWidth <= 540 ? 1 : 2;
-    if (nextCols !== vCols) renderAllCards(lastIndices.length);
+    const [nextCols, nextStride] = virtualLayout();
+    if (nextCols !== vCols || nextStride !== vStride) renderAllCards(lastIndices.length);
     else { syncVirtualOrigin(); updateVirtualWindow(); }
   }, { passive: true });
   $('#region-panel').addEventListener('toggle', e => {
@@ -762,7 +766,7 @@ function route() {
 window.addEventListener('hashchange', route);
 route();
 
-loadCatalogBin('data/catalog.bin?v=7').then(s => {
+loadCatalogBin('data/catalog.bin?v=8').then(s => {
   store = s;
   const st = document.createElement('style');
   st.textContent = cardCssRules(s.meta.instansi, s.meta.logos);

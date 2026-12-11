@@ -4,10 +4,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { decodeCatalogBin } from '../store.js?v=7';
-import * as A from '../analysis.js?v=7';
-import { createStoreSearch, norm, distance, tokenize, cut, describeIntent } from '../search.js?v=7';
-import { escapeHtml, renderDetailView, renderCompareHtml, renderAgencySummary } from '../ui.js?v=7';
+import { decodeCatalogBin } from '../store.js?v=8';
+import * as A from '../analysis.js?v=8';
+import { createStoreSearch, norm, distance, tokenize, cut, describeIntent } from '../search.js?v=8';
+import { escapeHtml, renderDetailView, renderCompareHtml, renderAgencySummary } from '../ui.js?v=8';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rawBuf = fs.readFileSync(path.join(ROOT, 'data/catalog.bin'));
