@@ -1,5 +1,5 @@
 // Zero-copy columnar store for data/catalog.bin (CPN3: all 28.7k formations, lossless, zero lazy load).
-import { initRules, careerForTitle, reqLangInfo, languageForParts, buildDocByAgency, selectionForPair } from './analysis.js?v=8';
+import { initRules, careerForTitle, reqLangInfo, languageForParts, buildDocByAgency, selectionForPair } from './analysis.js?v=9';
 
 const HEX = Array.from({ length: 256 }, (_, i) => i.toString(16).padStart(2, '0'));
 const BAL_NAMES = ['tight', 'medium', 'wide'];
@@ -13,7 +13,7 @@ async function inflateRaw(bytes) {
   return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
 }
 
-export async function loadCatalogBin(url = 'data/catalog.bin?v=8') {
+export async function loadCatalogBin(url = 'data/catalog.bin?v=9') {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`HTTP ${res.status} · ${url}`);
   return decodeCatalogBin(await res.arrayBuffer());
@@ -434,10 +434,10 @@ export async function decodeCatalogBin(buf) {
     ilkomAgencies.add(ag);
     if (jenis[i] === umumIdx) umumSeats.set(ag, (umumSeats.get(ag) || 0) + jumlah[i]);
   }
-  const snapshotMap0 = new Map((meta.snapshots[0]?.agencies || []).map(a => [a.instansi, a]));
+  const snapshotMap = new Map(meta.snapshot.agencies.map(a => [a.instansi, a]));
   const agencyInfo = new Map(meta.instansi_info.filter(a => a.instansi).map(a => [a.instansi, a]));
   function agencyStats(instansi) {
-    const snap = meta.snapshots[0], row = snapshotMap0.get(instansi), seats = meta.agency_capacity?.[instansi];
+    const snap = meta.snapshot, row = snapshotMap.get(instansi), seats = meta.agency_capacity?.[instansi];
     return row && seats ? { ...row, seats, ratio: row.submit / seats, label: snap.as_of_label, source: snap.source_url } : null;
   }
 

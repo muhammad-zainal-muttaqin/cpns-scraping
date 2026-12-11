@@ -15,7 +15,6 @@ ROOT = Path(__file__).resolve().parent
 EVENT_ID = '01a1f6d0-b9de-7098-8ffc-ea929f5ad285'
 API = f'https://api-rekrutmen.bkn.go.id/portal/api/spf/{EVENT_ID}'
 OFFICIAL_PAGE = 'https://sscasn.bkn.go.id/daftar-formasi/'
-MIRROR = 'https://casn.reqolbi.my.id/data/'
 DEGREE = 'S-1 ILMU KOMPUTER'
 HEADERS = {
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
@@ -461,8 +460,7 @@ def write_catalog_bin(all_records, ilkom_ids, meta_extra):
         'req_items': tables['req_items'], 'req_lists': tables['req_lists'], **meta_extra,
         'referensi': json.loads((ROOT / 'data' / 'referensi.json').read_text(encoding='utf-8')),
         'instansi_info': json.loads((ROOT / 'data' / 'instansi.json').read_text(encoding='utf-8')),
-        'snapshots': [json.loads((ROOT / 'data' / f).read_text(encoding='utf-8'))
-                      for f in ('pelamar-2026-12-08.json', 'pelamar-2026-12-04.json', 'pelamar-langitcasn.json')],
+        'snapshot': json.loads(max((ROOT / 'data').glob('pelamar-*.json')).read_text(encoding='utf-8')),
         'logos': json.loads((ROOT / 'assets' / 'logos' / 'index.json').read_text(encoding='utf-8')),
         'jf_data': load_jf_data(),
         'skb_rules': json.loads((ROOT / 'skb-rules.json').read_text(encoding='utf-8')),
@@ -573,7 +571,6 @@ def unpack_catalog_bin(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--skip-pelamar', action='store_true', help='jangan unduh statistik pelamar LangitCASN')
     parser.add_argument('--pack-only', type=Path, nargs='?', const=ROOT, help='kemas ulang data/catalog.bin dari berkas lokal')
     args = parser.parse_args()
     if args.pack_only is not None:
@@ -608,8 +605,6 @@ def main():
         'source': API, 'official_source': OFFICIAL_PAGE, 'source_date': now, 'downloaded_at': now,
         'records_scanned': len(records), 'records': match, 'agency_capacity': dict(capacity),
     })
-    if not args.skip_pelamar:
-        write_json('pelamar-langitcasn.json', fetch(MIRROR + 'pelamar_snapshot.json', {'Accept': 'application/json'}))
     write_catalog_bin(all_converted, {r['id'] for r in match}, {'records_scanned': len(records), 'agency_capacity': dict(capacity)})
     ids = {r['id'] for r in match}
     print(f'{len(records):,} entri dibaca, {len(match):,} cocok, {sum(r["jumlah"] for r in match):,} kursi')

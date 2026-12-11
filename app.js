@@ -1,10 +1,10 @@
-import { loadCatalogBin } from './store.js?v=8';
-import { official, chance, workload } from './analysis.js?v=8';
-import { createStoreSearch, describeIntent, norm } from './search.js?v=8';
+import { loadCatalogBin } from './store.js?v=9';
+import { official, chance, workload } from './analysis.js?v=9';
+import { createStoreSearch, describeIntent, norm } from './search.js?v=9';
 import {
   escapeHtml, quantity, money, officialLink, icon, cardCssRules, mapPoint,
   enhanceSearchableSelect, refreshSearchableSelect, setVirtualOptions, renderAgencySummary, renderDetailView, renderCompareHtml,
-} from './ui.js?v=8';
+} from './ui.js?v=9';
 
 const $ = sel => document.querySelector(sel);
 const form = $('#filters'), dialog = $('#detail'), content = $('#detail-content');
@@ -645,13 +645,11 @@ function renderStats() {
   if (!statsRendered) {
     statsRendered = true;
     view.innerHTML = `<div class="intro"><h1>Statistik <em>pelamar</em></h1><p>Perbandingan instansi yang membuka formasi S-1 Ilmu Komputer.</p></div>
-      <div class="toolbar"><label class="field">Cari instansi<input id="stats-search" type="search" placeholder="Contoh Kejaksaan"></label><label class="field">Snapshot<select id="snapshot"></select></label>
+      <div class="toolbar"><label class="field">Cari instansi<input id="stats-search" type="search" placeholder="Contoh Kejaksaan"></label>
       <label class="field">Urutkan<select id="stats-sort">${STATS_COLS.map(c => `<option value="${c.key}"${c.key === 'proxy' ? ' selected' : ''}>${c.opt || c.label}</option>`).join('')}</select></label></div>
       <div id="stats-table"><p class="muted">Jumlah pelamar dan submit mencakup seluruh jabatan di instansi. Rasio Ilkom memakai penyebut kursi jalur umum yang menerima S-1 Ilmu Komputer. Data ini menunjukkan persaingan tingkat instansi.</p>
         <div class="table-wrap" tabindex="0" aria-label="Tabel pelamar per instansi"><table><thead><tr>${STATS_COLS.map(c => `<th scope="col" class="${c.key === 'instansi' ? '' : 'num'}"><button type="button" class="stats-heading" data-sort="${c.key}">${c.label}<span class="stats-sort-indicator">${icon('sort')}</span></button></th>`).join('')}</tr></thead><tbody></tbody></table></div>
         <p class="source" id="stats-source"></p></div>`;
-    store.meta.snapshots.forEach((s, i) => $('#snapshot').add(new Option(s.as_of_label, i)));
-    $('#snapshot').addEventListener('change', renderStats);
     $('#stats-sort').addEventListener('change', e => { statsDir = STATS_COLS.find(c => c.key === e.target.value).dir; renderStats(); });
     $('#stats-search').addEventListener('input', renderStats);
     $('#stats-table thead').addEventListener('click', e => {
@@ -663,7 +661,7 @@ function renderStats() {
     });
     view.querySelectorAll('select').forEach(enhanceSearchableSelect);
   }
-  const snap = store.meta.snapshots[Number($('#snapshot').value)], seats = store.umumSeats;
+  const snap = store.meta.snapshot, seats = store.umumSeats;
   const sort = $('#stats-sort').value, q = normal($('#stats-search').value).trim(), dir = statsDir === 'ascending' ? 1 : -1;
   const rows = snap.agencies.filter(a => seats.has(a.instansi) && (!q || normal(a.instansi).includes(q)))
     .map(a => { const ilkom = seats.get(a.instansi), all = store.meta.agency_capacity?.[a.instansi]; return { ...a, ilkom, all, proxy: a.submit / ilkom, macro: all ? a.submit / all : null, completion: a.pelamar ? a.submit / a.pelamar * 100 : null }; })
@@ -766,7 +764,7 @@ function route() {
 window.addEventListener('hashchange', route);
 route();
 
-loadCatalogBin('data/catalog.bin?v=8').then(s => {
+loadCatalogBin('data/catalog.bin?v=9').then(s => {
   store = s;
   const st = document.createElement('style');
   st.textContent = cardCssRules(s.meta.instansi, s.meta.logos);
